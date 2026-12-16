@@ -52,6 +52,7 @@ import {
   hasWalkingPermission,
   requestWalkingPermission,
 } from '../music/useFocusSignals';
+import {canScheduleExactAlarms, canUseSadhanaFullScreen, openExactAlarmSettings, openSadhanaFullScreenSettings} from '../notification/notificationService';
 
 /**
  * A row's icon, from whichever set has the glyph.
@@ -97,6 +98,7 @@ const readMedia = async () =>
 // becomes Settings, and the path is printed below. Adding this here without
 // adding it to settingsPaths would have made a lockout with no way out.
 const ACTIVITY = 'activity';
+const SADHANA = 'sadhana';
 
 /**
  * Where to go once the Settings button appears, for media.
@@ -158,6 +160,11 @@ const activitySettingsSteps = () =>
     ? ['Settings → App Permissions', '  • Physical activity → Allow']
     : null;
 
+const sadhanaSettingsSteps = () =>
+  Platform.OS === 'android'
+    ? ['Apps → AudioTracker → Alarms & reminders → Allow']
+    : null;
+
 // A dialog the user actually saw cannot come back this fast — it waits for a
 // tap. A request that returns quicker than this and still says no is Android
 // answering on the user's behalf with nothing on screen, because it has
@@ -184,12 +191,13 @@ const PermissionGate = ({navigation}) => {
   const [busy, setBusy] = useState(null);
 
   const check = useCallback(async () => {
-    const [notifications, media, activity] = await Promise.all([
+    const [notifications, media, activity, sadhana] = await Promise.all([
       readNotifications(),
       readMedia(),
       hasWalkingPermission(),
+      Promise.resolve(canScheduleExactAlarms() && canUseSadhanaFullScreen()),
     ]);
-    setGranted({notifications, media, activity});
+    setGranted({notifications, media, activity, sadhana});
   }, []);
 
   useEffect(() => {
@@ -209,6 +217,9 @@ const PermissionGate = ({navigation}) => {
   const openSettings = useCallback(async key => {
     if (key === 'notifications') {
       await notifee.openNotificationSettings();
+    } else if (key === SADHANA) {
+      if (!canScheduleExactAlarms()) await openExactAlarmSettings();
+      else if (!canUseSadhanaFullScreen()) await openSadhanaFullScreenSettings();
     } else {
       await Linking.openSettings();
     }
@@ -231,6 +242,12 @@ const PermissionGate = ({navigation}) => {
           allowed = isAllowed(await notifee.requestPermission());
         } else if (key === ACTIVITY) {
           allowed = await requestWalkingPermission();
+        } else if (key === SADHANA) {
+          if (!canScheduleExactAlarms() || !canUseSadhanaFullScreen()) {
+            await openSettings(key);
+            return;
+          }
+          allowed = true;
         } else {
           allowed = await ensureMediaReadPermission();
         }
@@ -261,7 +278,11 @@ const PermissionGate = ({navigation}) => {
 
   const checked = granted !== null;
   const satisfied =
-    checked && granted.notifications && granted.media && granted.activity;
+    checked &&
+    granted.notifications &&
+    granted.media &&
+    granted.activity &&
+    granted.sadhana;
 
   // Both granted — which can happen on arrival, if they were turned on from
   // system settings while this screen waited, or the moment the second
@@ -294,6 +315,7 @@ const PermissionGate = ({navigation}) => {
     {key: 'media', lines: mediaSettingsSteps()},
     {key: 'notifications', lines: notificationSettingsSteps()},
     {key: ACTIVITY, lines: activitySettingsSteps()},
+    {key: SADHANA, lines: sadhanaSettingsSteps()},
   ];
 
   const rows = [
@@ -317,6 +339,12 @@ const PermissionGate = ({navigation}) => {
       iconSet: 'material',
       title: 'Focus mode',
       body: 'To allow your full attention while watching videos.',
+    },
+    {
+      key: SADHANA,
+      icon: 'alarm-outline',
+      title: 'Sadhana reminders',
+      body: 'Allow alarms and full-screen notifications for your daily Sadhana reminder.',
     },
   ];
 

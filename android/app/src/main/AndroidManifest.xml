@@ -18,6 +18,8 @@
          the step detector is how it tells a study session from a walk. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:remove="android:maxSdkVersion" />
 
     <!-- Verse detection only, and asked for when it is first switched on.
 
@@ -46,6 +48,13 @@
       android:requestLegacyExternalStorage="true"
       android:networkSecurityConfig="@xml/network_security_config"
       android:supportsRtl="true">
+      <activity
+        android:name=".SadhanaReminderActivity"
+        android:exported="false"
+        android:excludeFromRecents="true"
+        android:launchMode="singleTop"
+        android:theme="@style/AppTheme"
+        android:windowSoftInputMode="adjustResize" />
       <activity
         android:name=".MainActivity"
         android:label="@string/app_name"
@@ -180,6 +189,11 @@
        both. -->
   <service
     android:name=".PlaybackService"
+    android:exported="false"
+    android:foregroundServiceType="mediaPlayback"/>
+
+  <service
+    android:name=".SadhanaAlarmService"
     android:exported="false"
     android:foregroundServiceType="mediaPlayback"/>
 

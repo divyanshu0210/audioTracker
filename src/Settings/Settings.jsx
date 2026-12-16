@@ -15,6 +15,7 @@ import SignOutButton from '../auth/SignOutButton';
 import useBackupStore from '../stores/backupStore';
 import { navigationRef } from '../handlers/navigationRef';
 import { useNavigation } from '@react-navigation/core';
+import SadhanaReminderSettings from '../sadhanaReminder/SadhanaReminderSettings';
 const SettingsScreen = () => {
   const {settings, updateSettings} = useSettingsStore();
     const navigation = useNavigation();
@@ -34,7 +35,6 @@ const SettingsScreen = () => {
   const [newWatchTime, setNewWatchTime] = useState(
     settings.TARGET_NEW_WATCH_TIME.toString(),
   );
-
   const [notificationOpacity] = useState(new Animated.Value(0));
   const { backupRunning, syncRunning } = useBackupStore();
   const isBackupInProgress = backupRunning || syncRunning;
@@ -99,6 +99,8 @@ const SettingsScreen = () => {
           Settings saved successfully!
         </Text>
       </Animated.View>
+
+      <SadhanaReminderSettings />
 
       {/* Target Watch Time Section */}
       {/* <View style={styles.section}>

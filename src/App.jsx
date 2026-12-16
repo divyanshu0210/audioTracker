@@ -75,6 +75,7 @@ import {navigationRef} from './handlers/navigationRef';
 import GlobalOverlays from './components/modals/GlobalOverlays';
 import GlobalListeners from './handlers/GlobalLinkHandlers';
 import {track} from './utils/rerenderTracker';
+import SadhanaEntryScreen from './sadhanaReminder/SadhanaEntryScreen';
 
 // const Stack = createStackNavigator();
 const Stack = createNativeStackNavigator();
@@ -220,6 +221,7 @@ const RootNavigator = track(function RootNavigator() {
           component={NotificationList}
           // options={{headerShown: false}}
         />
+        <Stack.Screen name="SadhanaEntry" component={SadhanaEntryScreen} options={{headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false}} />
 
         <Stack.Screen
           name="FullHistoryScreen"

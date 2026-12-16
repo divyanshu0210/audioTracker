@@ -36,6 +36,7 @@ class MainApplication : Application(), ReactApplication {
               add(DriveStreamPackage())
               add(VerseRecognitionPackage())
               add(SplashPackage())
+              add(AlarmPermissionPackage())
              //  add(RNBackgroundFetchPackage())
             }
  

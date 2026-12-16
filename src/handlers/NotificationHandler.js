@@ -1,12 +1,33 @@
-import { useNavigation } from "@react-navigation/core";
-import notifee, {AndroidImportance, EventType} from '@notifee/react-native';
+import notifee, {EventType} from '@notifee/react-native';
 import { useEffect } from "react";
+import {AppState} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { navigationRef } from "./navigationRef";
 import {handleTransferNotificationAction} from '../notification/notificationService';
+import {setPendingRoute} from './navigationIntent';
 
 export function NotificationHandler() {
 
   useEffect(() => {
+    const openSadhana = () => {
+      const currentRoute = navigationRef.isReady() && navigationRef.getCurrentRoute()?.name;
+      if (!currentRoute || currentRoute === 'GoogleLoginScreen' || currentRoute === 'PermissionGate') {
+        setPendingRoute('SadhanaEntry');
+      } else if (currentRoute !== 'SadhanaEntry') {
+        navigationRef.navigate('SadhanaEntry');
+      }
+    };
+    const resume = AppState.addEventListener('change', async state => {
+      if (state !== 'active') return;
+      try {
+        if (await AsyncStorage.getItem('sadhana-reminder-open-pending')) {
+          await AsyncStorage.removeItem('sadhana-reminder-open-pending');
+          openSadhana();
+        }
+      } catch (error) {
+        console.warn('Could not open sadhana reminder:', error);
+      }
+    });
     const unsubscribe = notifee.onForegroundEvent(({type, detail}) => {
       handleTransferNotificationAction({type, detail});
       if (
@@ -15,9 +36,12 @@ export function NotificationHandler() {
       ) {
         navigationRef.navigate('Notifications');
       }
+      if (type === EventType.PRESS && ['open-sadhana', 'open-sadhana-screen'].includes(detail.pressAction?.id)) {
+        openSadhana();
+      }
     });
 
-    return unsubscribe;
+    return () => { unsubscribe(); resume.remove(); };
   }, []);
 
   return null;

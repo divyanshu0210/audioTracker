@@ -31,6 +31,10 @@ export const consumePendingRoute = () => {
  * consumePendingRoute is one-shot and reading it twice would lose it.
  */
 export const landAfterLogin = (navigation, {pendingRoute, user}) => {
+  if (pendingRoute === 'SadhanaEntry') {
+    navigation.reset({index: 1, routes: [{name: 'MainApp', params: {user}}, {name: 'SadhanaEntry'}]});
+    return;
+  }
   if (pendingRoute) {
     navigation.reset({
       index: 0,

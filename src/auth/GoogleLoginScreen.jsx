@@ -31,6 +31,7 @@ import {consumePendingRoute, landAfterLogin} from '../handlers/navigationIntent'
 import {hasMediaReadPermission} from '../utils/mediaFile';
 import notifee from '@notifee/react-native';
 import {isAllowed} from '../appNotification/notificationPermission';
+import {canScheduleExactAlarms, canUseSadhanaFullScreen, ensureSadhanaReminder} from '../notification/notificationService';
 import {hasWalkingPermission} from '../music/useFocusSignals';
 import {hideSplashScreen} from '../utils/splashScreen';
 
@@ -129,12 +130,14 @@ const GoogleLoginScreen = ({navigation}) => {
   // waiting on and nobody would ever be sent to it for.
   const hasAllPermissions = async () => {
     try {
-      const [media, notifications, activity] = await Promise.all([
+      const [media, notifications, activity, sadhana] = await Promise.all([
         hasMediaReadPermission(),
         notifee.getNotificationSettings().then(isAllowed),
         hasWalkingPermission(),
+        Promise.resolve(canScheduleExactAlarms()),
       ]);
-      return media && notifications && activity;
+      if (sadhana) await ensureSadhanaReminder();
+      return media && notifications && activity && sadhana && canUseSadhanaFullScreen();
     } catch (error) {
       // Unanswerable is not the same as granted, but sending someone to the
       // gate they can satisfy is the better failure: it reads the same two
@@ -161,7 +164,17 @@ const GoogleLoginScreen = ({navigation}) => {
       // straight on that screen WITHOUT MainApp in the stack, so MainApp's
       // heavy mount/data-loading is skipped entirely. It's built lazily when
       // the user leaves that screen via back (launchedDirectly → goHome).
-      const pendingRoute = consumePendingRoute();
+      const initialNotification = await notifee.getInitialNotification().catch(error => {
+        console.warn('Could not read the opening notification:', error);
+        return null;
+      });
+      const pendingSadhana = await AsyncStorage.getItem('sadhana-reminder-open-pending');
+      if (pendingSadhana) await AsyncStorage.removeItem('sadhana-reminder-open-pending');
+      const notificationRoute = initialNotification?.pressAction?.id === 'open-sadhana' || initialNotification?.notification?.data?.type === 'sadhana-reminder'
+        ? 'SadhanaEntry'
+        : pendingSadhana ? 'SadhanaEntry' : null;
+      const queuedRoute = consumePendingRoute();
+      const pendingRoute = notificationRoute || queuedRoute;
       landAfterLogin(navigation, {pendingRoute, user});
     } catch (e) {
       console.error('[Login] Post-restore nav error:', e);

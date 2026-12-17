@@ -28,6 +28,7 @@ import {
   useMenteeNotesStore,
   useMenteeNotesSync,
 } from '../appMentor/menteeNotesSync';
+import SadhanaWeeklyReport from './SadhanaWeeklyReport';
 
 const DayReport = ({route, navigation}) => {
   const [isLoading, setIsLoading] = useState(true);
@@ -258,6 +259,17 @@ const {notesList, setNotesList} = useNotesStore(
               />
             </View>
           </View>
+
+          {!mentee && (
+            <View style={styles.card}>
+              <View style={styles.cardHeader}>
+                <Text style={styles.cardTitle}>Sadhana Score</Text>
+              </View>
+              <View style={styles.cardContent}>
+                <SadhanaWeeklyReport dates={[date]} heading="Sadhana report" daily />
+              </View>
+            </View>
+          )}
         </ViewShot>
 
         {/* Notes Card — the mentor's own notes, or the mentee's read off

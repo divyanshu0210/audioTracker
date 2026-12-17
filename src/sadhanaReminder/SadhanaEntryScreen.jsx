@@ -22,73 +22,7 @@ import {
   showSadhanaReminderAgain,
   snoozeSadhanaReminder,
 } from '../notification/notificationService';
-
-// Add fields here. Use a unique, stable key, type 'text' or 'yesNo', and
-// required: false for optional fields. Text fields can also specify numeric:
-// 'integer' or 'decimal', a placeholder, suffix, and multiline. Set icon to
-// a MaterialIcons name; new fields without one use a default icon.
-const SADHANA_FIELDS = [
-  {key: 'wakebefore', label: 'WakeUp before 4am', type: 'yesNo', icon: 'wb-sunny'},
-  {key: 'fullMorningProgram', label: 'Full Morning Program', type: 'yesNo', icon: 'groups'},
-  {
-    key: 'chantingRounds',
-    label: 'Chanting rounds',
-    icon: 'self-improvement',
-    type: 'text',
-    numeric: 'integer',
-    placeholder: 'e.g. 16',
-    suffix: 'rounds',
-  },
-  {key: 'japaCompletebefore', label: 'Japa before 10am', type: 'yesNo', icon: 'schedule'},
-  {key: 'mangalArati', label: 'Mangal Arati', type: 'yesNo', icon: 'flare'},
-  {key: 'morningClass', label: 'Morning Class', type: 'yesNo', icon: 'hearing'},
-  {
-    key: 'bookReading',
-    label: 'SP Books Pathan',
-    icon: 'menu-book',
-    type: 'text',
-    numeric: 'decimal',
-    placeholder: 'e.g. 1.5',
-    suffix: 'hours',
-  },
-  {
-    key: 'personalHearing',
-    label: 'Personal Hearing',
-    icon: 'headphones',
-    type: 'text',
-    numeric: 'decimal',
-    placeholder: 'e.g. 1.5',
-    suffix: 'hours',
-  },
-  {
-    key: 'studyHours',
-    label: 'Study',
-    icon: 'book',
-    type: 'text',
-    numeric: 'decimal',
-    placeholder: 'e.g. 1.5',
-    suffix: 'hours',
-  },
-  {
-    key: 'sevaHours',
-    label: 'Seva',
-    icon: 'favorite',
-    type: 'text',
-    numeric: 'decimal',
-    placeholder: 'e.g. 2',
-    suffix: 'hours',
-  },
-  {key: 'sleepbefore', label: 'Sleep before 10pm', type: 'yesNo', icon: 'bedtime'},
-  {
-    key: 'notes',
-    label: 'Notes',
-    icon: 'notes',
-    type: 'text',
-    required: false,
-    placeholder: 'Add a note',
-    multiline: true,
-  },
-];
+import {SADHANA_FIELDS} from './sadhanaFields';
 
 const initialValues = saved =>
   Object.fromEntries(

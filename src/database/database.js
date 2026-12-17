@@ -23,6 +23,7 @@ export const resetDatabase = async () => {
     'images',
     'categories',
     'category_items',
+    'sadhana_scores',
   ];
 
   fastdb.transaction(
@@ -510,6 +511,29 @@ export const initDatabase = (db = null) => {
     tx.executeSql(
       `CREATE INDEX IF NOT EXISTS idx_category_items_deleted_at
    ON category_items(deleted_at);`,
+    );
+
+    tx.executeSql(
+      `CREATE TABLE IF NOT EXISTS sadhana_scores (
+        date TEXT PRIMARY KEY,
+        wakebefore INTEGER,
+        fullMorningProgram INTEGER,
+        chantingRounds REAL,
+        japaCompletebefore INTEGER,
+        mangalArati INTEGER,
+        morningClass INTEGER,
+        yoga INTEGER,
+        bookReading REAL,
+        personalHearing REAL,
+        studyHours REAL,
+        sevaHours REAL,
+        sleepbefore INTEGER,
+        notes TEXT,
+        updated_at TEXT NOT NULL
+      );`,
+      [],
+      () => console.log('Sadhana scores table created successfully'),
+      error => console.error('Error creating sadhana scores table:', error),
     );
 
     tx.executeSql(

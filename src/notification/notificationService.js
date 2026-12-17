@@ -5,6 +5,8 @@ import {Linking} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getDriveCopyId} from '../database/sharedDriveCopies';
 import {driveFileLink} from '../Linking/utils/shareLink';
+import {SADHANA_FIELDS} from '../sadhanaReminder/sadhanaFields';
+import {getSadhanaScore} from '../database/sadhanaScores';
 
 const uploadChannelId = 'device-upload';
 const uploadReadyChannelId = 'device-upload-ready';
@@ -17,6 +19,8 @@ const SADHANA_DAILY_ID = 'sadhana-daily-reminder';
 const SADHANA_SNOOZE_ID = 'sadhana-snooze-reminder';
 const SADHANA_ACTIVITY = 'com.audiotracker.SadhanaReminderActivity';
 const SADHANA_VERSION_KEY = 'sadhana-reminder-notification-version';
+export const SADHANA_ACTIVE_DATE_KEY = 'sadhana-active-date';
+const SADHANA_START_DATE_KEY = 'sadhana-reminder-start-date';
 const SADHANA_VERSION = '7';
 
 // A silent channel leaves alarm playback entirely to SadhanaAlarmService.
@@ -37,6 +41,75 @@ const sadhanaNotification = (id, channelId) => ({
   },
 });
 
+const todayKey = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+};
+
+const addDate = (date, days) => {
+  const value = new Date(`${date}T12:00:00`);
+  value.setDate(value.getDate() + days);
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+};
+
+const getScore = async date => {
+  return getSadhanaScore(date);
+};
+
+const isScoreComplete = score =>
+  score && SADHANA_FIELDS.filter(field => field.required !== false).every(field => {
+    const value = score[field.key];
+    return field.type === 'yesNo'
+      ? typeof value === 'boolean'
+      : value !== null && value !== undefined && String(value).trim() !== '';
+  });
+
+const hasReminderTimePassed = async () => {
+  const saved = await AsyncStorage.getItem('sadhana-reminder-time');
+  const {hour = 21, minute = 30} = saved ? JSON.parse(saved) : {};
+  const now = new Date();
+  const scheduled = new Date(now);
+  scheduled.setHours(hour, minute, 0, 0);
+  return now >= scheduled;
+};
+
+const getOldestPendingSadhanaDate = async () => {
+  const today = todayKey();
+  const start = (await AsyncStorage.getItem(SADHANA_START_DATE_KEY)) || today;
+  if (start > today) return null;
+
+  const currentDayIsDue = await hasReminderTimePassed();
+  for (let date = start; date <= today; date = addDate(date, 1)) {
+    if (date === today && !currentDayIsDue) break;
+    if (!isScoreComplete(await getScore(date))) return date;
+  }
+  return null;
+};
+
+export async function showNextPendingSadhanaReminder() {
+  const date = await getOldestPendingSadhanaDate();
+  if (!date) {
+    await AsyncStorage.removeItem(SADHANA_ACTIVE_DATE_KEY);
+    return false;
+  }
+  // A recovered overdue card replaces any stale snooze trigger. The daily
+  // schedule remains untouched, so changing the queue never changes tomorrow's
+  // configured reminder time.
+  const displayed = await notifee.getDisplayedNotifications();
+  const dailyIsAlreadyDisplayed = displayed.some(
+    item => item.notification?.id === SADHANA_DAILY_ID,
+  );
+  if (!dailyIsAlreadyDisplayed) await cancelSadhanaRetry();
+  const channelId = await sadhanaChannel();
+  await AsyncStorage.setItem(SADHANA_ACTIVE_DATE_KEY, date);
+  await notifee.displayNotification({
+    ...sadhanaNotification(dailyIsAlreadyDisplayed ? SADHANA_DAILY_ID : SADHANA_SNOOZE_ID, channelId),
+    body: `Complete your Sadhana for ${date}.`,
+    data: {type: 'sadhana-reminder', date},
+  });
+  return true;
+}
+
 export async function dismissSadhanaNotifications() {
   if (Platform.OS === 'android') {
     await NativeModules.AlarmPermissionModule?.stopSadhanaAlarm?.();
@@ -49,7 +122,12 @@ export async function dismissSadhanaNotifications() {
 
 async function scheduleSadhanaRetry(minutes) {
   const channelId = await sadhanaChannel();
-  await notifee.createTriggerNotification(sadhanaNotification(SADHANA_SNOOZE_ID, channelId), {
+  const date = (await AsyncStorage.getItem(SADHANA_ACTIVE_DATE_KEY)) || todayKey();
+  await notifee.createTriggerNotification({
+    ...sadhanaNotification(SADHANA_SNOOZE_ID, channelId),
+    body: `Complete your Sadhana for ${date}.`,
+    data: {type: 'sadhana-reminder', date},
+  }, {
     type: TriggerType.TIMESTAMP,
     timestamp: Date.now() + minutes * 60 * 1000,
     alarmManager: {allowWhileIdle: true},
@@ -73,7 +151,13 @@ export async function cancelSadhanaRetry() {
 
 export async function showSadhanaReminderAgain() {
   const channelId = await sadhanaChannel();
-  await notifee.displayNotification(sadhanaNotification(SADHANA_SNOOZE_ID, channelId));
+  const date = (await AsyncStorage.getItem(SADHANA_ACTIVE_DATE_KEY)) || todayKey();
+  await AsyncStorage.setItem(SADHANA_ACTIVE_DATE_KEY, date);
+  await notifee.displayNotification({
+    ...sadhanaNotification(SADHANA_SNOOZE_ID, channelId),
+    body: `Complete your Sadhana for ${date}.`,
+    data: {type: 'sadhana-reminder', date},
+  });
   if (Platform.OS === 'android') {
     ToastAndroid.show('Sadhana reminder shown again', ToastAndroid.SHORT);
   }
@@ -82,6 +166,10 @@ export async function showSadhanaReminderAgain() {
 export async function handleSadhanaNotificationEvent({type, detail}) {
   if (detail?.notification?.data?.type !== 'sadhana-reminder') return;
   if (type === EventType.DELIVERED && Platform.OS === 'android') {
+    const date = detail.notification.id === SADHANA_DAILY_ID
+      ? todayKey()
+      : detail.notification.data?.date || todayKey();
+    await AsyncStorage.setItem(SADHANA_ACTIVE_DATE_KEY, date);
     await NativeModules.AlarmPermissionModule?.startSadhanaAlarm?.(detail.notification.id);
   } else if (type === EventType.DISMISSED) {
     if (Platform.OS === 'android') await NativeModules.AlarmPermissionModule?.stopSadhanaAlarm?.();
@@ -92,6 +180,7 @@ export async function handleSadhanaNotificationEvent({type, detail}) {
 export async function completeSadhanaReminder() {
   await cancelSadhanaRetry();
   await dismissSadhanaNotifications();
+  await showNextPendingSadhanaReminder();
 }
 
 export const canScheduleExactAlarms = () => {
@@ -192,6 +281,9 @@ export async function scheduleSadhanaReminder({hour = 21, minute = 30} = {}) {
     if (next.getTime() <= Date.now()) next.setDate(next.getDate() + 1);
     await notifee.createTriggerNotification(sadhanaNotification(SADHANA_DAILY_ID, channelId), {type: TriggerType.TIMESTAMP, timestamp: next.getTime(), repeatFrequency: RepeatFrequency.DAILY, alarmManager: true});
     await AsyncStorage.setItem('sadhana-reminder-time', JSON.stringify({hour, minute}));
+    if (!(await AsyncStorage.getItem(SADHANA_START_DATE_KEY))) {
+      await AsyncStorage.setItem(SADHANA_START_DATE_KEY, todayKey());
+    }
     await AsyncStorage.setItem(SADHANA_VERSION_KEY, SADHANA_VERSION);
     return true;
   } catch (error) { console.warn('Could not schedule sadhana reminder:', error?.message || error); }
@@ -214,18 +306,31 @@ export async function ensureSadhanaReminder() {
       if (existing.trigger?.timestamp) {
         const date = new Date(existing.trigger.timestamp);
         if (version !== SADHANA_VERSION) {
-          return scheduleSadhanaReminder({hour: date.getHours(), minute: date.getMinutes()});
+          await scheduleSadhanaReminder({hour: date.getHours(), minute: date.getMinutes()});
         }
         await AsyncStorage.setItem('sadhana-reminder-time', JSON.stringify({hour: date.getHours(), minute: date.getMinutes()}));
       }
+      if (!(await AsyncStorage.getItem(SADHANA_START_DATE_KEY))) {
+        await AsyncStorage.setItem(SADHANA_START_DATE_KEY, todayKey());
+      }
+      await showNextPendingSadhanaReminder();
       return true;
     }
     const saved = await AsyncStorage.getItem('sadhana-reminder-time');
-    return scheduleSadhanaReminder(saved ? JSON.parse(saved) : undefined);
+    const scheduled = await scheduleSadhanaReminder(saved ? JSON.parse(saved) : undefined);
+    if (scheduled) await showNextPendingSadhanaReminder();
+    return scheduled;
   } catch (error) {
     console.warn('Could not ensure sadhana reminder:', error?.message || error);
     return false;
   }
+}
+
+// Called by the Android boot headless task. A user id prevents a device that
+// has never signed in from creating a reminder before the app is configured.
+export async function recoverSadhanaAfterBoot() {
+  if (!(await AsyncStorage.getItem('userId'))) return false;
+  return ensureSadhanaReminder();
 }
 
 // A notification that stays on screen and is rewritten in place, for work that

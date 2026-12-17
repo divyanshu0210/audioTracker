@@ -37,6 +37,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
@@ -141,6 +142,12 @@ const ContinueWatchingSheet = forwardRef((props, ref) => {
   const expand = useCallback(async () => {
     if (openedRef.current) return;
     openedRef.current = true;
+
+    // A notification can cold-start the app while Home is mounting. In that
+    // case the notification handler may not have navigated to Sadhana yet,
+    // but this one-shot launch marker already tells us that Home is not the
+    // user's intended destination.
+    if (await AsyncStorage.getItem('sadhana-reminder-open-pending')) return;
 
     // Opened by a link or a share: the user came here to see one specific
     // thing, and the handler is already navigating to it. "Where was I" is

@@ -5,11 +5,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { navigationRef } from "./navigationRef";
 import {handleTransferNotificationAction} from '../notification/notificationService';
 import {setPendingRoute} from './navigationIntent';
+import {useAppState} from '../contexts/AppStateContext';
 
 export function NotificationHandler() {
+  const {closeAllBottomSheets} = useAppState();
 
   useEffect(() => {
     const openSadhana = () => {
+      // A notification is a direct destination, so remove every global sheet
+      // before changing routes.
+      closeAllBottomSheets();
       const currentRoute = navigationRef.isReady() && navigationRef.getCurrentRoute()?.name;
       if (!currentRoute || currentRoute === 'GoogleLoginScreen' || currentRoute === 'PermissionGate') {
         setPendingRoute('SadhanaEntry');
@@ -42,7 +47,7 @@ export function NotificationHandler() {
     });
 
     return () => { unsubscribe(); resume.remove(); };
-  }, []);
+  }, [closeAllBottomSheets]);
 
   return null;
 }

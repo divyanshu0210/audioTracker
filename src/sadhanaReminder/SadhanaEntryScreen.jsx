@@ -15,12 +15,14 @@ import {
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {getSadhanaScore, saveSadhanaScore as saveSadhanaScoreRow} from '../database/sadhanaScores';
 import {
   completeSadhanaReminder,
   cancelSadhanaRetry,
   dismissSadhanaNotifications,
   showSadhanaReminderAgain,
   snoozeSadhanaReminder,
+  SADHANA_ACTIVE_DATE_KEY,
 } from '../notification/notificationService';
 import {SADHANA_FIELDS} from './sadhanaFields';
 
@@ -41,12 +43,6 @@ const initialValues = saved =>
     }),
   );
 
-const keyFor = async date =>
-  `sadhana-score:${(await AsyncStorage.getItem('userId')) || 'local'}:${date}`;
-const getSadhanaScore = async date => {
-  const raw = await AsyncStorage.getItem(await keyFor(date));
-  return raw ? JSON.parse(raw) : null;
-};
 const saveSadhanaScore = async (date, score, previous) => {
   const values = Object.fromEntries(
     SADHANA_FIELDS.map(field => [
@@ -62,7 +58,7 @@ const saveSadhanaScore = async (date, score, previous) => {
     date,
     updatedAt: new Date().toISOString(),
   };
-  await AsyncStorage.setItem(await keyFor(date), JSON.stringify(value));
+  await saveSadhanaScoreRow(date, value);
 };
 const todayKey = () => {
   const now = new Date();
@@ -160,7 +156,7 @@ const SadhanaEntryScreen = ({navigation, route}) => {
       console.warn('Could not dismiss sadhana reminder:', error),
     );
   };
-  const date = route?.params?.date || todayKey();
+  const [date, setDate] = useState(route?.params?.date || todayKey());
   const [values, setValues] = useState(() => initialValues());
   const [previousScore, setPreviousScore] = useState(null);
   const [loadingScore, setLoadingScore] = useState(true);
@@ -168,6 +164,15 @@ const SadhanaEntryScreen = ({navigation, route}) => {
   const [busy, setBusy] = useState(false);
   const retryScheduling = useRef(Promise.resolve());
   const handled = useRef(false);
+  useEffect(() => {
+    if (route?.params?.date) {
+      setDate(route.params.date);
+      return;
+    }
+    AsyncStorage.getItem(SADHANA_ACTIVE_DATE_KEY).then(saved => {
+      if (saved) setDate(saved);
+    });
+  }, [route?.params?.date]);
   useEffect(() => {
     let away = false;
     const queue = operation => {

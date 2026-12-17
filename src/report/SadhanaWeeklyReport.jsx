@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {SADHANA_FIELDS} from '../sadhanaReminder/sadhanaFields';
+import {getSadhanaScore} from '../database/sadhanaScores';
 
 const fieldDefinitions = SADHANA_FIELDS.map(field => ({
   ...field,
@@ -18,6 +18,14 @@ const isComplete = score =>
     (score[key] !== null && score[key] !== undefined && String(score[key]).trim() !== ''),
   );
 
+const wasFilledSameDay = (score, date) => {
+  if (!isComplete(score) || !score.updatedAt) return false;
+  const submitted = new Date(score.updatedAt);
+  if (Number.isNaN(submitted.getTime())) return false;
+  const localDate = `${submitted.getFullYear()}-${String(submitted.getMonth() + 1).padStart(2, '0')}-${String(submitted.getDate()).padStart(2, '0')}`;
+  return localDate === date;
+};
+
 const numberValue = value => {
   const number = Number(value);
   return Number.isFinite(number) ? number : 0;
@@ -27,17 +35,15 @@ const formatNumber = value =>
   Number.isInteger(value) ? String(value) : value.toFixed(1);
 
 const loadScores = async dates => {
-  const userId = (await AsyncStorage.getItem('userId')) || 'local';
   const entries = await Promise.all(
     dates.map(async date => {
-      const raw = await AsyncStorage.getItem(`sadhana-score:${userId}:${date}`);
-      return [date, raw ? JSON.parse(raw) : null];
+      return [date, await getSadhanaScore(date)];
     }),
   );
   return Object.fromEntries(entries);
 };
 
-const SadhanaWeeklyReport = ({dates, heading = 'Sadhana report fully filled', daily = false}) => {
+const SadhanaWeeklyReport = ({dates, heading, daily = false}) => {
   const [scores, setScores] = useState(null);
 
   useEffect(() => {
@@ -54,20 +60,20 @@ const SadhanaWeeklyReport = ({dates, heading = 'Sadhana report fully filled', da
   if (!scores) return <ActivityIndicator style={styles.loading} color="#1976d2" />;
 
   const values = dates.map(date => scores[date]);
-  const completedDays = values.filter(isComplete).length;
-  const dailyScore = values[0];
-  const dailyComplete = isComplete(dailyScore);
+  const sameDayCount = dates.filter(date => wasFilledSameDay(scores[date], date)).length;
   return (
     <View style={styles.container}>
       <View style={styles.sectionHeading}>
-        <Text style={styles.sectionTitle}>{heading}</Text>
-        {daily ? (
-          <Text style={[styles.dailyStatus, dailyComplete ? styles.present : styles.absent]}>
-            {dailyComplete ? 'P' : 'A'}
+        <Text style={styles.sectionTitle}>{heading || (daily ? 'Sadhana Scores' : 'Weekly Sadhana Scores')}</Text>
+        <View style={styles.headerStat}>
+          <Text style={styles.headerStatLabel}>Submitted same day</Text>
+          <Text style={[
+            daily ? styles.dailyStatus : styles.completedCount,
+            daily && (sameDayCount ? styles.present : styles.absent),
+          ]}>
+            {daily ? (sameDayCount ? 'Yes' : 'No') : `${sameDayCount}/${dates.length} days`}
           </Text>
-        ) : (
-          <Text style={styles.completedCount}>{completedDays}/{dates.length} days</Text>
-        )}
+        </View>
       </View>
 
       <View style={styles.fieldsTable}>
@@ -115,6 +121,8 @@ const styles = StyleSheet.create({
   loading: {paddingVertical: 20},
   sectionHeading: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 5, marginBottom: 8},
   sectionTitle: {fontSize: 13, fontWeight: '700', color: '#333'},
+  headerStat: {flexDirection: 'row', alignItems: 'center', marginLeft: 8},
+  headerStatLabel: {fontSize: 9, color: '#6b7280', marginRight: 5},
   completedCount: {fontSize: 13, fontWeight: '800', color: '#1976d2'},
   dailyStatus: {fontSize: 18, fontWeight: '900'},
   present: {color: '#16803c'},

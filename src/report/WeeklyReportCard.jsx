@@ -57,8 +57,7 @@ const WeeklyReportCard = ({currentWeek}) => {
             endDate={currentWeek[currentWeek.length - 1]}
           />
           <View style={styles.sectionDivider} />
-          <Text style={styles.sectionTitle}>Sadhana Report</Text>
-          <SadhanaWeeklyReport dates={currentWeek} />
+          <SadhanaWeeklyReport dates={currentWeek} heading="Weekly Sadhana Scores" />
         </>
       )}
     </View>
@@ -67,7 +66,6 @@ const WeeklyReportCard = ({currentWeek}) => {
 
 const styles = {
   sectionDivider: {height: 1, backgroundColor: '#e5e7eb', marginVertical: 12},
-  sectionTitle: {fontSize: 15, fontWeight: '800', color: '#333', marginHorizontal: 10, marginBottom: 6},
 };
 
 export default WeeklyReportCard;

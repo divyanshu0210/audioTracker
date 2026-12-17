@@ -262,11 +262,8 @@ const {notesList, setNotesList} = useNotesStore(
 
           {!mentee && (
             <View style={styles.card}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.cardTitle}>Sadhana Score</Text>
-              </View>
               <View style={styles.cardContent}>
-                <SadhanaWeeklyReport dates={[date]} heading="Sadhana report" daily />
+                <SadhanaWeeklyReport dates={[date]} heading="Sadhana Scores" daily />
               </View>
             </View>
           )}

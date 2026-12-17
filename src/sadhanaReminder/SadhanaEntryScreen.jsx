@@ -26,6 +26,8 @@ import {
   dismissSadhanaNotifications,
   showSadhanaReminderAgain,
   snoozeSadhanaReminder,
+  getOldestPendingSadhanaDate,
+  getYesterdaySadhanaDate,
   SADHANA_ACTIVE_DATE_KEY,
 } from '../notification/notificationService';
 import {SADHANA_FIELDS} from './sadhanaFields';
@@ -65,11 +67,6 @@ const saveSadhanaScore = async (date, score, previous) => {
   };
   await saveSadhanaScoreRow(date, value);
 };
-const todayKey = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-};
-
 const snoozeStyles = StyleSheet.create({
   row: {
     flexDirection: 'row',
@@ -170,7 +167,7 @@ const SadhanaEntryScreen = ({navigation, route}) => {
       console.warn('Could not dismiss sadhana reminder:', error),
     );
   };
-  const [date, setDate] = useState(route?.params?.date || todayKey());
+  const [date, setDate] = useState(route?.params?.date || null);
   const [values, setValues] = useState(() => initialValues());
   const [previousScore, setPreviousScore] = useState(null);
   const [loadingScore, setLoadingScore] = useState(true);
@@ -183,9 +180,22 @@ const SadhanaEntryScreen = ({navigation, route}) => {
       setDate(route.params.date);
       return;
     }
-    AsyncStorage.getItem(SADHANA_ACTIVE_DATE_KEY).then(saved => {
-      if (saved) setDate(saved);
+    let active = true;
+    getOldestPendingSadhanaDate({includeYesterday: true}).then(async pending => {
+      if (!active) return;
+      if (pending) {
+        await AsyncStorage.setItem(SADHANA_ACTIVE_DATE_KEY, pending);
+        if (active) setDate(pending);
+      } else {
+        await dismissSadhanaNotifications();
+        if (navigation?.canGoBack?.()) navigation.goBack();
+        else BackHandler.exitApp();
+      }
+    }).catch(error => {
+      console.warn('Could not load pending Sadhana date:', error);
+      if (active) Alert.alert('Could not load report', 'Please reopen the reminder and try again.');
     });
+    return () => { active = false; };
   }, [route?.params?.date]);
   useEffect(() => {
     if (manualQueue) return;
@@ -235,6 +245,7 @@ const SadhanaEntryScreen = ({navigation, route}) => {
     };
   }, [manualQueue]);
   useEffect(() => {
+    if (!date) return;
     let active = true;
     setLoadingScore(true);
     getSadhanaScore(date)
@@ -358,11 +369,11 @@ const SadhanaEntryScreen = ({navigation, route}) => {
             )}
             <View style={styles.headerText}>
               <Text style={styles.title}>Sadhana scores</Text>
-              <Text style={styles.date}>{date}{date === todayKey() ? ' (Today)' : ''}</Text>
+              <Text style={styles.date}>{date}{date === getYesterdaySadhanaDate() ? ' (Yesterday)' : ''}</Text>
             </View>
           </View>
         <ScrollView contentContainerStyle={styles.content}>
-          {date < todayKey() && (
+          {date && date < getYesterdaySadhanaDate() && (
             <View style={styles.pastDateBanner}>
               <MaterialIcons name="info-outline" size={20} color="#a45b0a" />
               <Text style={styles.pastDateBannerText}>

@@ -21,7 +21,7 @@ const SADHANA_ACTIVITY = 'com.audiotracker.SadhanaReminderActivity';
 const SADHANA_VERSION_KEY = 'sadhana-reminder-notification-version';
 export const SADHANA_ACTIVE_DATE_KEY = 'sadhana-active-date';
 const SADHANA_START_DATE_KEY = 'sadhana-reminder-start-date';
-const SADHANA_VERSION = '7';
+const SADHANA_VERSION = '8';
 let manualSadhanaSession = null;
 
 // A silent channel leaves alarm playback entirely to SadhanaAlarmService.
@@ -31,7 +31,7 @@ const sadhanaChannel = () =>
 const sadhanaNotification = (id, channelId) => ({
   id,
   title: 'Time to record your sadhana',
-  body: 'Tap to enter chanting, arati, study and seva for today.',
+  body: 'Tap to record your Sadhana for the previous day.',
   data: {type: 'sadhana-reminder'},
   android: {
     channelId,
@@ -52,6 +52,8 @@ const addDate = (date, days) => {
   value.setDate(value.getDate() + days);
   return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
 };
+
+export const getYesterdaySadhanaDate = () => addDate(todayKey(), -1);
 
 const getScore = async date => {
   return getSadhanaScore(date);
@@ -74,22 +76,22 @@ const hasReminderTimePassed = async () => {
   return now >= scheduled;
 };
 
-export const getOldestPendingSadhanaDate = async ({includeToday = false, startDate} = {}) => {
-  const today = todayKey();
-  const configuredStart = (await AsyncStorage.getItem(SADHANA_START_DATE_KEY)) || today;
+export const getOldestPendingSadhanaDate = async ({includeYesterday = false, startDate} = {}) => {
+  const yesterday = getYesterdaySadhanaDate();
+  const configuredStart = (await AsyncStorage.getItem(SADHANA_START_DATE_KEY)) || yesterday;
   const start = startDate && startDate < configuredStart ? startDate : configuredStart;
-  if (start > today) return null;
+  if (start > yesterday) return null;
 
-  const currentDayIsDue = includeToday || await hasReminderTimePassed();
-  for (let date = start; date <= today; date = addDate(date, 1)) {
-    if (date === today && !currentDayIsDue) break;
+  const yesterdayIsDue = includeYesterday || await hasReminderTimePassed();
+  for (let date = start; date <= yesterday; date = addDate(date, 1)) {
+    if (date === yesterday && !yesterdayIsDue) break;
     if (!isScoreComplete(await getScore(date))) return date;
   }
   return null;
 };
 
-export async function showNextPendingSadhanaReminder() {
-  const date = await getOldestPendingSadhanaDate();
+export async function showNextPendingSadhanaReminder({includeYesterday = false} = {}) {
+  const date = await getOldestPendingSadhanaDate({includeYesterday});
   if (!date) {
     await AsyncStorage.removeItem(SADHANA_ACTIVE_DATE_KEY);
     return false;
@@ -124,7 +126,7 @@ export async function dismissSadhanaNotifications() {
 
 async function scheduleSadhanaRetry(minutes) {
   const channelId = await sadhanaChannel();
-  const date = (await AsyncStorage.getItem(SADHANA_ACTIVE_DATE_KEY)) || todayKey();
+  const date = (await AsyncStorage.getItem(SADHANA_ACTIVE_DATE_KEY)) || getYesterdaySadhanaDate();
   await notifee.createTriggerNotification({
     ...sadhanaNotification(SADHANA_SNOOZE_ID, channelId),
     body: `Complete your Sadhana for ${date}.`,
@@ -153,7 +155,8 @@ export async function cancelSadhanaRetry() {
 
 export async function showSadhanaReminderAgain() {
   const channelId = await sadhanaChannel();
-  const date = (await AsyncStorage.getItem(SADHANA_ACTIVE_DATE_KEY)) || todayKey();
+  const date = await getOldestPendingSadhanaDate({includeYesterday: true});
+  if (!date) return;
   await AsyncStorage.setItem(SADHANA_ACTIVE_DATE_KEY, date);
   await notifee.displayNotification({
     ...sadhanaNotification(SADHANA_SNOOZE_ID, channelId),
@@ -172,9 +175,11 @@ export async function handleSadhanaNotificationEvent({type, detail}) {
     return;
   }
   if (type === EventType.DELIVERED && Platform.OS === 'android') {
-    const date = detail.notification.id === SADHANA_DAILY_ID
-      ? todayKey()
-      : detail.notification.data?.date || todayKey();
+    const date = await getOldestPendingSadhanaDate({includeYesterday: true});
+    if (!date) {
+      await dismissSadhanaNotifications();
+      return;
+    }
     await AsyncStorage.setItem(SADHANA_ACTIVE_DATE_KEY, date);
     await NativeModules.AlarmPermissionModule?.startSadhanaAlarm?.(detail.notification.id);
   } else if (type === EventType.DISMISSED) {
@@ -229,22 +234,17 @@ export async function endManualSadhanaSession() {
 export async function completeSadhanaReminder() {
   await cancelSadhanaRetry();
   await dismissSadhanaNotifications();
-  await showNextPendingSadhanaReminder();
+  await showNextPendingSadhanaReminder({includeYesterday: true});
 }
 
 // Manual catch-up advances inside the entry screen instead of showing another
 // full-screen notification between cards.
 export async function completeManualSadhanaEntry(date, startDate) {
-  if (date === todayKey() && !(await hasReminderTimePassed())) {
-    const saved = await AsyncStorage.getItem('sadhana-reminder-time');
-    const scheduled = await scheduleSadhanaReminder(saved ? JSON.parse(saved) : undefined);
-    if (!scheduled) throw new Error('Could not update the daily reminder');
-  }
   if ((await AsyncStorage.getItem(SADHANA_ACTIVE_DATE_KEY)) === date) {
     await cancelSadhanaRetry();
     await dismissSadhanaNotifications();
   }
-  const next = await getOldestPendingSadhanaDate({includeToday: true, startDate});
+  const next = await getOldestPendingSadhanaDate({includeYesterday: true, startDate});
   if (next) await AsyncStorage.setItem(SADHANA_ACTIVE_DATE_KEY, next);
   else await AsyncStorage.removeItem(SADHANA_ACTIVE_DATE_KEY);
   return next;
@@ -345,11 +345,11 @@ export async function scheduleSadhanaReminder({hour = 21, minute = 30, skipToday
     await notifee.requestPermission();
     const channelId = await sadhanaChannel();
     const next = new Date(); next.setHours(hour, minute, 0, 0);
-    if (skipToday || next.getTime() <= Date.now() || isScoreComplete(await getScore(todayKey()))) next.setDate(next.getDate() + 1);
+    if (skipToday || next.getTime() <= Date.now() || !(await getOldestPendingSadhanaDate({includeYesterday: true}))) next.setDate(next.getDate() + 1);
     await notifee.createTriggerNotification(sadhanaNotification(SADHANA_DAILY_ID, channelId), {type: TriggerType.TIMESTAMP, timestamp: next.getTime(), repeatFrequency: RepeatFrequency.DAILY, alarmManager: true});
     await AsyncStorage.setItem('sadhana-reminder-time', JSON.stringify({hour, minute}));
     if (!(await AsyncStorage.getItem(SADHANA_START_DATE_KEY))) {
-      await AsyncStorage.setItem(SADHANA_START_DATE_KEY, todayKey());
+      await AsyncStorage.setItem(SADHANA_START_DATE_KEY, getYesterdaySadhanaDate());
     }
     await AsyncStorage.setItem(SADHANA_VERSION_KEY, SADHANA_VERSION);
     return true;
@@ -363,10 +363,21 @@ export async function ensureSadhanaReminder() {
     const existing = triggers.find(item => item.notification?.id === 'sadhana-daily-reminder' || item.id === 'sadhana-daily-reminder');
     const version = await AsyncStorage.getItem(SADHANA_VERSION_KEY);
     if (version !== SADHANA_VERSION) {
+      const start = await AsyncStorage.getItem(SADHANA_START_DATE_KEY);
+      const yesterday = getYesterdaySadhanaDate();
+      if (!start || start > yesterday) await AsyncStorage.setItem(SADHANA_START_DATE_KEY, yesterday);
       const pendingSnooze = triggers.find(item => item.notification?.id === SADHANA_SNOOZE_ID || item.id === SADHANA_SNOOZE_ID);
       if (pendingSnooze?.trigger?.timestamp > Date.now()) {
         const channelId = await sadhanaChannel();
-        await notifee.createTriggerNotification(sadhanaNotification(SADHANA_SNOOZE_ID, channelId), pendingSnooze.trigger);
+        const date = await getOldestPendingSadhanaDate({includeYesterday: true});
+        if (date) {
+          await AsyncStorage.setItem(SADHANA_ACTIVE_DATE_KEY, date);
+          await notifee.createTriggerNotification({
+            ...sadhanaNotification(SADHANA_SNOOZE_ID, channelId),
+            body: `Complete your Sadhana for ${date}.`,
+            data: {type: 'sadhana-reminder', date},
+          }, pendingSnooze.trigger);
+        } else await cancelSadhanaRetry();
       }
     }
     if (existing) {
@@ -378,7 +389,7 @@ export async function ensureSadhanaReminder() {
         await AsyncStorage.setItem('sadhana-reminder-time', JSON.stringify({hour: date.getHours(), minute: date.getMinutes()}));
       }
       if (!(await AsyncStorage.getItem(SADHANA_START_DATE_KEY))) {
-        await AsyncStorage.setItem(SADHANA_START_DATE_KEY, todayKey());
+        await AsyncStorage.setItem(SADHANA_START_DATE_KEY, getYesterdaySadhanaDate());
       }
       await showNextPendingSadhanaReminder();
       return true;

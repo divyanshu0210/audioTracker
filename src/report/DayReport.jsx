@@ -30,7 +30,7 @@ import {
 } from '../appMentor/menteeNotesSync';
 import SadhanaWeeklyReport from './SadhanaWeeklyReport';
 import {getSadhanaScore} from '../database/sadhanaScores';
-import {beginManualSadhanaSession, endManualSadhanaSession, getOldestPendingSadhanaDate, SADHANA_ACTIVE_DATE_KEY} from '../notification/notificationService';
+import {beginManualSadhanaSession, endManualSadhanaSession, getOldestPendingSadhanaDate, getYesterdaySadhanaDate, SADHANA_ACTIVE_DATE_KEY} from '../notification/notificationService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const DayReport = ({route, navigation}) => {
@@ -41,8 +41,7 @@ const DayReport = ({route, navigation}) => {
   const [sadhanaFilled, setSadhanaFilled] = useState(null);
   const [sadhanaRefresh, setSadhanaRefresh] = useState(0);
   const sadhanaDates = useMemo(() => [date], [date]);
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const yesterday = getYesterdaySadhanaDate();
 const {notesList, setNotesList} = useNotesStore(
   useShallow(state => ({
     notesList: state.notesList,
@@ -57,7 +56,7 @@ const {notesList, setNotesList} = useNotesStore(
 
   const startSadhanaCatchUp = async () => {
     try {
-      const oldest = await getOldestPendingSadhanaDate({includeToday: true, startDate: date});
+      const oldest = await getOldestPendingSadhanaDate({includeYesterday: true, startDate: date});
       if (!oldest) return;
       await beginManualSadhanaSession();
       await AsyncStorage.setItem(SADHANA_ACTIVE_DATE_KEY, oldest);
@@ -301,17 +300,24 @@ const {notesList, setNotesList} = useNotesStore(
 
           <View style={styles.card}>
             <View style={styles.cardContent}>
-              <SadhanaWeeklyReport
-                dates={sadhanaDates}
-                refreshKey={sadhanaRefresh}
-                heading="Sadhana Scores"
-                daily
-                remoteUserId={mentee?.id}
-                mentorId={userInfo?.id}
-                onFill={!mentee && date <= today && sadhanaFilled === false
-                  ? startSadhanaCatchUp
-                  : undefined}
-              />
+              {!mentee && date > yesterday && sadhanaFilled === false ? (
+                <View style={styles.unavailableSadhana}>
+                  <Text style={styles.unavailableSadhanaTitle}>Sadhana Scores</Text>
+                  <Text style={styles.unavailableSadhanaText}>Today's report will be available tomorrow.</Text>
+                </View>
+              ) : (
+                <SadhanaWeeklyReport
+                  dates={sadhanaDates}
+                  refreshKey={sadhanaRefresh}
+                  heading="Sadhana Scores"
+                  daily
+                  remoteUserId={mentee?.id}
+                  mentorId={userInfo?.id}
+                  onFill={!mentee && date <= yesterday && sadhanaFilled === false
+                    ? startSadhanaCatchUp
+                    : undefined}
+                />
+              )}
             </View>
           </View>
         </ViewShot>
@@ -421,6 +427,9 @@ const styles = StyleSheet.create({
   cardContent: {
     padding: 10,
   },
+  unavailableSadhana: {paddingHorizontal: 10, paddingVertical: 8},
+  unavailableSadhanaTitle: {fontSize: 13, fontWeight: '700', color: '#333'},
+  unavailableSadhanaText: {fontSize: 12, color: '#6b7280', marginTop: 6},
 
   // Empty state
   emptyText: {

@@ -19,12 +19,15 @@ const isComplete = score =>
     (score[key] !== null && score[key] !== undefined && String(score[key]).trim() !== ''),
   );
 
-const wasFilledSameDay = (score, date) => {
+const wasFilledByNextDay = (score, date) => {
   if (!isComplete(score) || !score.updatedAt) return false;
   const submitted = new Date(score.updatedAt);
   if (Number.isNaN(submitted.getTime())) return false;
   const localDate = `${submitted.getFullYear()}-${String(submitted.getMonth() + 1).padStart(2, '0')}-${String(submitted.getDate()).padStart(2, '0')}`;
-  return localDate === date;
+  const next = new Date(`${date}T12:00:00`);
+  next.setDate(next.getDate() + 1);
+  const nextDate = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+  return localDate >= date && localDate <= nextDate;
 };
 
 const numberValue = value => {
@@ -61,7 +64,7 @@ const SadhanaWeeklyReport = ({dates, heading, daily = false, remoteUserId, mento
   if (!scores) return <ActivityIndicator style={styles.loading} color="#1976d2" />;
 
   const values = dates.map(date => scores[date]);
-  const sameDayCount = dates.filter(date => wasFilledSameDay(scores[date], date)).length;
+  const onTimeCount = dates.filter(date => wasFilledByNextDay(scores[date], date)).length;
   return (
     <View style={styles.container}>
       <View style={styles.sectionHeading}>
@@ -74,12 +77,12 @@ const SadhanaWeeklyReport = ({dates, heading, daily = false, remoteUserId, mento
           )}
         </View>
         <View style={styles.headerStat}>
-          <Text style={styles.headerStatLabel}>Submitted same day</Text>
+          <Text style={styles.headerStatLabel}>Submitted by next day</Text>
           <Text style={[
             daily ? styles.dailyStatus : styles.completedCount,
-            daily && (sameDayCount ? styles.present : styles.absent),
+            daily && (onTimeCount ? styles.present : styles.absent),
           ]}>
-            {daily ? (sameDayCount ? 'Yes' : 'No') : `${sameDayCount}/${dates.length} days`}
+            {daily ? (onTimeCount ? 'Yes' : 'No') : `${onTimeCount}/${dates.length} days`}
           </Text>
         </View>
       </View>

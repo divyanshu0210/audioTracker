@@ -362,6 +362,15 @@ const SadhanaEntryScreen = ({navigation, route}) => {
             </View>
           </View>
         <ScrollView contentContainerStyle={styles.content}>
+          {date < todayKey() && (
+            <View style={styles.pastDateBanner}>
+              <MaterialIcons name="info-outline" size={20} color="#a45b0a" />
+              <Text style={styles.pastDateBannerText}>
+                This Sadhana report is from an earlier day and still needs to be filled.{'\n'}
+                <Text style={styles.pastDateBannerHint}>Save to continue to more recent reports.</Text>
+              </Text>
+            </View>
+          )}
           {SADHANA_FIELDS.map(field => {
             const label =
               field.required === false
@@ -465,6 +474,9 @@ const styles = StyleSheet.create({
   flex: {flex: 1},
   container: {flex: 1, backgroundColor: '#f5f5f5'},
   content: {padding: 16, paddingBottom: 24},
+  pastDateBanner: {flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff3df', borderRadius: 10, padding: 12, marginBottom: 14},
+  pastDateBannerText: {flex: 1, color: '#824b0b', fontSize: 13, fontWeight: '600'},
+  pastDateBannerHint: {fontSize: 11, fontWeight: '400'},
   header: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -29,6 +29,7 @@ import {
   useMenteeNotesSync,
 } from '../appMentor/menteeNotesSync';
 import SadhanaWeeklyReport from './SadhanaWeeklyReport';
+import MenteeYouTubeSearches from './MenteeYouTubeSearches';
 import {getSadhanaScore} from '../database/sadhanaScores';
 import {beginManualSadhanaSession, endManualSadhanaSession, getOldestPendingSadhanaDate, getYesterdaySadhanaDate, SADHANA_ACTIVE_DATE_KEY} from '../notification/notificationService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -367,6 +368,9 @@ const {notesList, setNotesList} = useNotesStore(
               </View>
             )}
           </View>
+        )}
+        {(mentee?.id || (__DEV__ && !mentee)) && (
+          <MenteeYouTubeSearches local={!mentee} menteeId={mentee?.id} mentorId={userInfo?.id} startDate={date} endDate={date} />
         )}
       </ScrollView>
     </SafeAreaView>

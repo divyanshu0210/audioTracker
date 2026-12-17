@@ -520,8 +520,8 @@ const CalendarProgress = () => {
               loading={hourlyLoading}
             />
 
-            {currentWeek && !mentee && (
-              <WeeklyReportCard currentWeek={currentWeek} />
+            {currentWeek && (
+              <WeeklyReportCard currentWeek={currentWeek} mentee={mentee} mentorId={userInfo?.id} />
             )}
           </View>
         )}

@@ -3,8 +3,6 @@ package com.audiotracker.menteenotes;
 import android.content.Context;
 import android.util.Log;
 
-import com.audiotracker.backup.BackupUtils;
-
 import io.requery.android.database.sqlite.SQLiteDatabase;
 
 import org.json.JSONArray;
@@ -33,11 +31,6 @@ public final class MenteeNotesSync {
 
     private MenteeNotesSync() {}
 
-    /** Every mentee. For the periodic backstop and for app startup. */
-    public static void syncAll(Context context) {
-        syncAll(context, null);
-    }
-
     /**
      * `onlyMenteeId` limits the pass to one mentee. Never throws — see runOne.
      *
@@ -61,13 +54,7 @@ public final class MenteeNotesSync {
      * What stops a burst doing the same work twice is the enqueue policy,
      * one level up, where it belongs.
      */
-    public static void syncAll(Context context, String onlyMenteeId) {
-        String userId = BackupUtils.getUserId(context);
-        if (userId == null) {
-            Log.d(TAG, "No user — nothing to sync");
-            return;
-        }
-
+    public static void syncAll(Context context, String userId, SQLiteDatabase db, String onlyMenteeId) {
         JSONArray mentees;
         try {
             mentees = MenteeNotesNet.fetchMentees(context, userId);
@@ -77,11 +64,9 @@ public final class MenteeNotesSync {
         }
         if (mentees == null || mentees.length() == 0) return;
 
-        SQLiteDatabase db = null;
         try {
-            db = BackupUtils.openDatabase(context, userId);
-            // Here and not at login: a user with no mentees never reaches
-            // this line, and so never carries the tables.
+            // The worker owns the connection; create notes tables only when
+            // there are mentees to inspect.
             MenteeNotesDb.ensureTables(db);
 
             for (int i = 0; i < mentees.length(); i++) {
@@ -106,8 +91,6 @@ public final class MenteeNotesSync {
             }
         } catch (Exception e) {
             Log.e(TAG, "syncAll failed", e);
-        } finally {
-            if (db != null) db.close();
         }
     }
 

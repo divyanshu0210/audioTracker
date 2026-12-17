@@ -51,6 +51,28 @@ public final class SadhanaScoreSync {
         }
     }
 
+    public static void syncYouTubeSearches(Context context, String userId, SQLiteDatabase db) throws Exception {
+        db.execSQL("CREATE TABLE IF NOT EXISTS youtube_search_history (query_key TEXT PRIMARY KEY, query TEXT NOT NULL, searched_at TEXT, local_date TEXT)");
+        JSONArray searches = new JSONArray();
+        try (Cursor cursor = db.rawQuery("SELECT query_key, query, searched_at, local_date FROM youtube_search_history WHERE searched_at IS NOT NULL AND local_date IS NOT NULL", null)) {
+            while (cursor.moveToNext()) {
+                JSONObject item = new JSONObject();
+                item.put("queryKey", cursor.getString(0));
+                item.put("query", cursor.getString(1));
+                item.put("searchedAt", cursor.getString(2));
+                item.put("date", cursor.getString(3));
+                searches.put(item);
+            }
+        }
+        if (searches.length() == 0) return;
+        String base = MenteeNotesNet.baseUrl(context);
+        if (base == null || userId == null) throw new Exception("No backend url or user id recorded yet");
+        JSONObject body = new JSONObject();
+        body.put("user", userId);
+        body.put("searches", searches);
+        MenteeNotesNet.httpPost(base + "/report/youtube-searches/", null, body.toString());
+    }
+
     private static void uploadSadhanaScores(
             Context context, String userId, JSONArray scores) throws Exception {
         String base = MenteeNotesNet.baseUrl(context);

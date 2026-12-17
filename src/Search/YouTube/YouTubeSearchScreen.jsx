@@ -4,6 +4,7 @@ import {
   FlatList,
   Image,
   Keyboard,
+  SectionList,
   StyleSheet,
   Text,
   TextInput,
@@ -30,6 +31,27 @@ const FILTERS = [
   {key: 'playlist', label: 'Playlists'},
   {key: 'channel', label: 'Channels'},
 ];
+
+const formatSearchDate = value => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
+const groupSearchHistory = history => {
+  const groups = new Map();
+  history.slice(0, 17).forEach(item => {
+    const title = item.searchedAt ? formatSearchDate(item.searchedAt) : '';
+    const label = title || 'Date unavailable';
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(item);
+  });
+  return Array.from(groups, ([title, data]) => ({title, data}));
+};
 
 export function YouTubeSearchResult({item, onPress}) {
   const thumbnail = item.thumbnail ? {uri: item.thumbnail} : undefined;
@@ -257,15 +279,19 @@ export default function YouTubeSearchScreen() {
           </TouchableOpacity>
         </View>
       ) : !submittedQuery ? (
-        <FlatList
-          data={searchHistory}
-          keyExtractor={item => item.toLocaleLowerCase()}
+        <SectionList
+          sections={groupSearchHistory(searchHistory)}
+          keyExtractor={item => item.query.toLocaleLowerCase()}
+          stickySectionHeadersEnabled={false}
+          renderSectionHeader={({section}) => (
+            <Text style={styles.historyDate}>{section.title}</Text>
+          )}
           renderItem={({item}) => (
             <TouchableOpacity
               style={styles.historyRow}
-              onPress={() => runSearch(item)}>
+              onPress={() => runSearch(item.query)}>
               <MaterialIcons name="history" size={21} color="#777" />
-              <Text style={styles.historyText} numberOfLines={1}>{item}</Text>
+              <Text style={styles.historyText} numberOfLines={1}>{item.query}</Text>
               <MaterialIcons name="north-west" size={18} color="#909090" />
             </TouchableOpacity>
           )}
@@ -362,8 +388,9 @@ const styles = StyleSheet.create({
   historyHeading: {color: '#606060', fontSize: 14, fontWeight: '600'},
   clearHistoryButton: {paddingHorizontal: 8, paddingVertical: 5},
   clearHistoryText: {fontSize: 13, fontWeight: '600', color: '#606060'},
-  historyRow: {minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16},
+  historyRow: {minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16},
   historyText: {flex: 1, color: '#202124', fontSize: 14},
+  historyDate: {color: '#777', fontSize: 10, fontWeight: '600', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 1},
   resultsContent: {paddingBottom: 24},
   mediaResult: {
     minHeight: 96,

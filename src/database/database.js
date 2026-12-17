@@ -24,6 +24,7 @@ export const resetDatabase = async () => {
     'categories',
     'category_items',
     'sadhana_scores',
+    'youtube_search_history',
   ];
 
   fastdb.transaction(
@@ -511,6 +512,15 @@ export const initDatabase = (db = null) => {
     tx.executeSql(
       `CREATE INDEX IF NOT EXISTS idx_category_items_deleted_at
    ON category_items(deleted_at);`,
+    );
+
+    tx.executeSql(
+      `CREATE TABLE IF NOT EXISTS youtube_search_history (
+        query_key TEXT PRIMARY KEY,
+        query TEXT NOT NULL,
+        searched_at TEXT,
+        local_date TEXT
+      );`,
     );
 
     tx.executeSql(

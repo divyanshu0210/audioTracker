@@ -4,8 +4,9 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import WatchTimePieChart from './WatchTimePieChart';
 import WeekReport from './WeekReport';
 import SadhanaWeeklyReport from './SadhanaWeeklyReport';
+import MenteeYouTubeSearches from './MenteeYouTubeSearches';
 
-const WeeklyReportCard = ({currentWeek}) => {
+const WeeklyReportCard = ({currentWeek, mentee, mentorId}) => {
   const [weeklyExpanded, setWeeklyExpanded] = useState(false);
 
   if (!currentWeek) return null;
@@ -48,16 +49,29 @@ const WeeklyReportCard = ({currentWeek}) => {
 
       {weeklyExpanded && (
         <>
-          <WatchTimePieChart
-            startDate={currentWeek[0]}
-            endDate={currentWeek[currentWeek.length - 1]}
-          />
-          <WeekReport
-            startDate={currentWeek[0]}
-            endDate={currentWeek[currentWeek.length - 1]}
-          />
-          <View style={styles.sectionDivider} />
-          <SadhanaWeeklyReport dates={currentWeek} heading="Weekly Sadhana Scores" />
+          {!mentee && (
+            <>
+              <WatchTimePieChart
+                startDate={currentWeek[0]}
+                endDate={currentWeek[currentWeek.length - 1]}
+              />
+              <WeekReport
+                startDate={currentWeek[0]}
+                endDate={currentWeek[currentWeek.length - 1]}
+              />
+              <View style={styles.sectionDivider} />
+              <SadhanaWeeklyReport dates={currentWeek} heading="Weekly Sadhana Scores" />
+            </>
+          )}
+          {(mentee?.id || (__DEV__ && !mentee)) && (
+            <MenteeYouTubeSearches
+              local={!mentee}
+              menteeId={mentee?.id}
+              mentorId={mentorId}
+              startDate={currentWeek[0]}
+              endDate={currentWeek[currentWeek.length - 1]}
+            />
+          )}
         </>
       )}
     </View>

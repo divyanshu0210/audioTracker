@@ -153,18 +153,16 @@ public class MenteeNotesWorker extends Worker {
                             getApplicationContext(), userId);
             try {
                 SadhanaScoreSync.sync(getApplicationContext(), userId, db);
+
+                // Sharing and notes run before search sync, so a search upload
+                // failure does not prevent them from making progress.
+                MentorSharing.reconcile(getApplicationContext());
+                if (menteeId != null) {
+                    MenteeNotesSync.syncAll(getApplicationContext(), userId, db, menteeId);
+                }
+                SadhanaScoreSync.syncYouTubeSearches(getApplicationContext(), userId, db);
             } finally {
                 db.close();
-            }
-
-            // Always: granting a mentor access to this user's own backup is
-            // theirs to do and nobody else's, and nothing downstream can
-            // happen until it has.
-            MentorSharing.reconcile(getApplicationContext());
-
-            // Only when somebody asked for this mentee.
-            if (menteeId != null) {
-                MenteeNotesSync.syncAll(getApplicationContext(), menteeId);
             }
 
             // So a day report that is open right now re-reads its rows. The

@@ -282,6 +282,7 @@ export const markNotificationsAsViewed = async () => {
 };
 
 export const formatNotification = notification => {
+  if (notification?.message) return notification.message;
   const senderName = notification?.sender_name || 'Someone';
   const type = notification?.type;
 
@@ -294,6 +295,8 @@ export const formatNotification = notification => {
       return `You have received new assignments from ${senderName}.`;
     case 'report':
       return `${senderName} has submitted a report for your review.`;
+    case 'sadhana':
+      return `${senderName} has submitted a Sadhana report.`;
     case 'approved':
       return `${senderName} has approved your request.`;
     case 'rejected':
@@ -314,6 +317,8 @@ const getTitleByType = type => {
       return 'New Assignment';
     case 'report':
       return 'Report Submitted';
+    case 'sadhana':
+      return 'Sadhana Report Submitted';
     case 'approved':
     case 'rejected':
     case 'cancelled':

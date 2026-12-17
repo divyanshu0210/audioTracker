@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {SADHANA_FIELDS} from '../sadhanaReminder/sadhanaFields';
 import {getSadhanaScore} from '../database/sadhanaScores';
 import {fetchSadhanaScoresFromBackend} from '../appMentorBackend/reportMgt';
@@ -45,19 +45,18 @@ const loadScores = async (dates, remoteUserId, mentorId) => {
   return Object.fromEntries(entries);
 };
 
-const SadhanaWeeklyReport = ({dates, heading, daily = false, remoteUserId, mentorId}) => {
+const SadhanaWeeklyReport = ({dates, heading, daily = false, remoteUserId, mentorId, onFill, refreshKey}) => {
   const [scores, setScores] = useState(null);
 
   useEffect(() => {
     let active = true;
-    setScores(null);
     loadScores(dates, remoteUserId, mentorId).then(result => {
       if (active) setScores(result);
-    });
+    }).catch(error => console.warn('Could not load Sadhana scores:', error));
     return () => {
       active = false;
     };
-  }, [dates, remoteUserId, mentorId]);
+  }, [dates, remoteUserId, mentorId, refreshKey]);
 
   if (!scores) return <ActivityIndicator style={styles.loading} color="#1976d2" />;
 
@@ -66,7 +65,14 @@ const SadhanaWeeklyReport = ({dates, heading, daily = false, remoteUserId, mento
   return (
     <View style={styles.container}>
       <View style={styles.sectionHeading}>
-        <Text style={styles.sectionTitle}>{heading || (daily ? 'Sadhana Scores' : 'Weekly Sadhana Scores')}</Text>
+        <View style={styles.headingActions}>
+          <Text style={styles.sectionTitle}>{heading || (daily ? 'Sadhana Scores' : 'Weekly Sadhana Scores')}</Text>
+          {onFill && (
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Fill Sadhana scores" onPress={onFill} style={styles.fillButton}>
+              <Text style={styles.fillButtonText}>Fill</Text>
+            </TouchableOpacity>
+          )}
+        </View>
         <View style={styles.headerStat}>
           <Text style={styles.headerStatLabel}>Submitted same day</Text>
           <Text style={[
@@ -94,7 +100,7 @@ const SadhanaWeeklyReport = ({dates, heading, daily = false, remoteUserId, mento
               ? field.averagePerDay
                 ? daily
                   ? `${formatNumber(total)} rounds`
-                  : `${formatNumber(total / dates.length)} rnds/day`
+                  : `${formatNumber(total)} rnds (${formatNumber(total / dates.length)} rnds/day)`
                 : `${formatNumber(total)} ${field.suffix}`
               : values[0]?.[field.key]?.trim() || '—';
 
@@ -123,6 +129,9 @@ const styles = StyleSheet.create({
   loading: {paddingVertical: 20},
   sectionHeading: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 5, marginBottom: 8},
   sectionTitle: {fontSize: 13, fontWeight: '700', color: '#333'},
+  headingActions: {flexDirection: 'row', alignItems: 'center', gap: 6},
+  fillButton: {backgroundColor: '#1976d2', borderRadius: 6, paddingHorizontal: 9, paddingVertical: 5},
+  fillButtonText: {color: '#fff', fontSize: 11, fontWeight: '700'},
   headerStat: {flexDirection: 'row', alignItems: 'center', marginLeft: 8},
   headerStatLabel: {fontSize: 9, color: '#6b7280', marginRight: 5},
   completedCount: {fontSize: 13, fontWeight: '800', color: '#1976d2'},
@@ -132,7 +141,7 @@ const styles = StyleSheet.create({
   fieldsTable: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between'},
   fieldRow: {width: '48.5%', minHeight: 34, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#f7f9fb', borderRadius: 6, paddingHorizontal: 7, marginBottom: 5},
   fieldLabel: {flex: 1, fontSize: 10, color: '#4b5563', marginRight: 4},
-  fieldValue: {fontSize: 10, fontWeight: '700', color: '#1976d2'},
+  fieldValue: {fontSize: 10, fontWeight: '700', color: '#1976d2', textAlign: 'right'},
   notesRow: {width: '100%', alignItems: 'flex-start', paddingVertical: 8},
   notesValue: {flex: 1, textAlign: 'right', color: '#4b5563', fontWeight: '500'},
 });

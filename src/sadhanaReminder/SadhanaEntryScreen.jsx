@@ -14,10 +14,14 @@ import {
   View,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import {GoogleSignin} from '@react-native-google-signin/google-signin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import UserAvatar from '../appMentor/UserAvatar';
 import {getSadhanaScore, saveSadhanaScore as saveSadhanaScoreRow} from '../database/sadhanaScores';
 import {
   completeSadhanaReminder,
+  completeManualSadhanaEntry,
+  endManualSadhanaSession,
   cancelSadhanaRetry,
   dismissSadhanaNotifications,
   showSadhanaReminderAgain,
@@ -149,6 +153,15 @@ const Field = ({
   </View>
 );
 const SadhanaEntryScreen = ({navigation, route}) => {
+  const manualQueue = route?.params?.manualQueue === true;
+  const [profile] = useState(() => {
+    try {
+      return GoogleSignin.getCurrentUser()?.user || null;
+    } catch (error) {
+      console.warn('Could not load Sadhana profile:', error);
+      return null;
+    }
+  });
   const startedFilling = useRef(false);
   const stopReminderSound = () => {
     if (startedFilling.current) return;
@@ -175,6 +188,7 @@ const SadhanaEntryScreen = ({navigation, route}) => {
     });
   }, [route?.params?.date]);
   useEffect(() => {
+    if (manualQueue) return;
     let away = false;
     const queue = operation => {
       retryScheduling.current = retryScheduling.current
@@ -211,7 +225,15 @@ const SadhanaEntryScreen = ({navigation, route}) => {
       unsubscribeBlur?.();
       unsubscribeFocus?.();
     };
-  }, [navigation]);
+  }, [navigation, manualQueue]);
+  useEffect(() => {
+    if (!manualQueue) return;
+    return () => {
+      endManualSadhanaSession().catch(error =>
+        console.warn('Could not restore Sadhana reminders:', error),
+      );
+    };
+  }, [manualQueue]);
   useEffect(() => {
     let active = true;
     setLoadingScore(true);
@@ -234,12 +256,13 @@ const SadhanaEntryScreen = ({navigation, route}) => {
     };
   }, [date]);
   useEffect(() => {
+    if (manualQueue) return;
     const subscription = BackHandler.addEventListener(
       'hardwareBackPress',
       () => true,
     );
     return () => subscription.remove();
-  }, []);
+  }, [manualQueue]);
   const isValidNumber = (value, integer = false) => {
     const text = value.trim();
     if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(text)) return false;
@@ -273,16 +296,26 @@ const SadhanaEntryScreen = ({navigation, route}) => {
     try {
       await retryScheduling.current;
       await saveSadhanaScore(date, values, previousScore);
-      await uploadSadhanaScore({
+      const nextDate = manualQueue
+        ? await completeManualSadhanaEntry(date, route.params.queueStartDate)
+        : null;
+      if (!manualQueue) await completeSadhanaReminder();
+      uploadSadhanaScore({
         ...values,
         date,
         updatedAt: new Date().toISOString(),
       }).catch(error => console.warn('Could not upload Sadhana score:', error));
-      await completeSadhanaReminder();
-      close();
+      if (nextDate) {
+        startedFilling.current = false;
+        setLoadingScore(true);
+        setValues(initialValues());
+        setPreviousScore(null);
+        setDate(nextDate);
+        handled.current = false;
+      } else close();
     } catch (error) {
       handled.current = false;
-      if (AppState.currentState === 'background') {
+      if (!manualQueue && AppState.currentState === 'background') {
         showSadhanaReminderAgain().catch(retryError => console.warn('Could not show sadhana reminder:', retryError));
       }
       Alert.alert('Could not save', 'Please try again.');
@@ -318,12 +351,14 @@ const SadhanaEntryScreen = ({navigation, route}) => {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}>
           <View style={styles.header}>
-            <View style={styles.headerIcon}>
-              <MaterialIcons name="self-improvement" size={25} color="#1976d2" />
-            </View>
+            {profile ? <UserAvatar user={profile} size={44} /> : (
+              <View style={styles.headerIcon}>
+                <MaterialIcons name="person" size={25} color="#1976d2" />
+              </View>
+            )}
             <View style={styles.headerText}>
               <Text style={styles.title}>Sadhana scores</Text>
-              <Text style={styles.date}>{date}</Text>
+              <Text style={styles.date}>{date}{date === todayKey() ? ' (Today)' : ''}</Text>
             </View>
           </View>
         <ScrollView contentContainerStyle={styles.content}>
@@ -384,7 +419,11 @@ const SadhanaEntryScreen = ({navigation, route}) => {
           })}
         </ScrollView>
           <View style={styles.actionsRow}>
-          <View style={snoozeStyles.row}>
+          {manualQueue ? (
+            <TouchableOpacity onPress={close} disabled={busy} style={[styles.laterButton, styles.manualCancelButton]}>
+              <Text style={styles.laterText}>Cancel</Text>
+            </TouchableOpacity>
+          ) : <View style={snoozeStyles.row}>
             <TouchableOpacity
               accessibilityLabel="Decrease snooze time"
               disabled={busy || snoozeMinutes <= 2}
@@ -410,7 +449,7 @@ const SadhanaEntryScreen = ({navigation, route}) => {
               style={[snoozeStyles.step, (busy || snoozeMinutes >= 10) && snoozeStyles.stepDisabled]}>
               <Text style={snoozeStyles.stepText}>+</Text>
             </TouchableOpacity>
-          </View>
+          </View>}
           <TouchableOpacity
             disabled={busy || !canSave}
             onPress={save}
@@ -443,14 +482,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerText: {flex: 1, marginLeft: 12},
+  headerText: {flex: 1, marginLeft: 10, marginRight: 6},
   title: {
-    fontSize: 23,
-    lineHeight: 28,
-    color: '#333',
-    fontWeight: '800',
+    fontSize: 14,
+    color: '#4b5563',
+    fontWeight: '700',
   },
-  date: {fontSize: 13, color: '#616161', marginTop: 2},
+  date: {fontSize: 16, lineHeight: 23, color: '#1565c0', fontWeight: '800'},
   field: {flexDirection: 'row', alignItems: 'center', marginBottom: 10},
   label: {flex: 1, fontSize: 14, fontWeight: '700', color: '#444'},
   fieldLabel: {width: '44%', paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 6},
@@ -497,6 +535,7 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   saveText: {color: '#fff', fontSize: 15, fontWeight: '800'},
+  manualCancelButton: {flex: 0, width: '50%'},
   laterButton: {
     flex: 1,
     minHeight: 44,

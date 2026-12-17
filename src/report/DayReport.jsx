@@ -29,12 +29,20 @@ import {
   useMenteeNotesSync,
 } from '../appMentor/menteeNotesSync';
 import SadhanaWeeklyReport from './SadhanaWeeklyReport';
+import {getSadhanaScore} from '../database/sadhanaScores';
+import {beginManualSadhanaSession, endManualSadhanaSession, getOldestPendingSadhanaDate, SADHANA_ACTIVE_DATE_KEY} from '../notification/notificationService';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const DayReport = ({route, navigation}) => {
   const [isLoading, setIsLoading] = useState(true);
   const {date, mentee} = route.params;
   const [videos, setVideos] = useState([]);
   const [menteeNotes, setMenteeNotes] = useState([]);
+  const [sadhanaFilled, setSadhanaFilled] = useState(null);
+  const [sadhanaRefresh, setSadhanaRefresh] = useState(0);
+  const sadhanaDates = useMemo(() => [date], [date]);
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 const {notesList, setNotesList} = useNotesStore(
   useShallow(state => ({
     notesList: state.notesList,
@@ -46,6 +54,21 @@ const {notesList, setNotesList} = useNotesStore(
   const {userInfo} = useAppState();
 
   const viewShotRef = useRef();
+
+  const startSadhanaCatchUp = async () => {
+    try {
+      const oldest = await getOldestPendingSadhanaDate({includeToday: true, startDate: date});
+      if (!oldest) return;
+      await beginManualSadhanaSession();
+      await AsyncStorage.setItem(SADHANA_ACTIVE_DATE_KEY, oldest);
+      navigation.navigate('SadhanaEntry', {date: oldest, manualQueue: true, queueStartDate: date});
+    } catch (error) {
+      await endManualSadhanaSession().catch(restoreError =>
+        console.warn('Could not restore Sadhana reminders:', restoreError),
+      );
+      console.warn('Could not open Sadhana catch-up:', error);
+    }
+  };
 
   // A mentee's day is assembled on their phone and only reaches the server when
   // their player closes, so what is on screen here goes out of date without
@@ -89,6 +112,21 @@ const {notesList, setNotesList} = useNotesStore(
     useCallback(() => {
       fetchData();
     }, [fetchData]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      if (!mentee) {
+        getSadhanaScore(date).then(score => {
+          if (active) {
+            setSadhanaFilled(Boolean(score));
+            setSadhanaRefresh(value => value + 1);
+          }
+        }).catch(error => console.warn('Could not load Sadhana score:', error));
+      }
+      return () => { active = false; };
+    }, [date, mentee]),
   );
 
   // And while the mentor simply sits here reading it. Videos only - the notes
@@ -264,11 +302,15 @@ const {notesList, setNotesList} = useNotesStore(
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <SadhanaWeeklyReport
-                dates={[date]}
+                dates={sadhanaDates}
+                refreshKey={sadhanaRefresh}
                 heading="Sadhana Scores"
                 daily
                 remoteUserId={mentee?.id}
                 mentorId={userInfo?.id}
+                onFill={!mentee && date <= today && sadhanaFilled === false
+                  ? startSadhanaCatchUp
+                  : undefined}
               />
             </View>
           </View>

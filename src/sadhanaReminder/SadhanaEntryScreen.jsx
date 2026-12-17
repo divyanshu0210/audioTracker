@@ -25,6 +25,7 @@ import {
   SADHANA_ACTIVE_DATE_KEY,
 } from '../notification/notificationService';
 import {SADHANA_FIELDS} from './sadhanaFields';
+import {uploadSadhanaScore} from '../appMentorBackend/reportMgt';
 
 const initialValues = saved =>
   Object.fromEntries(
@@ -272,6 +273,11 @@ const SadhanaEntryScreen = ({navigation, route}) => {
     try {
       await retryScheduling.current;
       await saveSadhanaScore(date, values, previousScore);
+      await uploadSadhanaScore({
+        ...values,
+        date,
+        updatedAt: new Date().toISOString(),
+      }).catch(error => console.warn('Could not upload Sadhana score:', error));
       await completeSadhanaReminder();
       close();
     } catch (error) {

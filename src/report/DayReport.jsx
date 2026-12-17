@@ -43,6 +43,7 @@ const {notesList, setNotesList} = useNotesStore(
 );
   const [showNotes, setShowNotes] = useState(false);
   const {settings} = useSettingsStore();
+  const {userInfo} = useAppState();
 
   const viewShotRef = useRef();
 
@@ -260,13 +261,17 @@ const {notesList, setNotesList} = useNotesStore(
             </View>
           </View>
 
-          {!mentee && (
-            <View style={styles.card}>
-              <View style={styles.cardContent}>
-                <SadhanaWeeklyReport dates={[date]} heading="Sadhana Scores" daily />
-              </View>
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <SadhanaWeeklyReport
+                dates={[date]}
+                heading="Sadhana Scores"
+                daily
+                remoteUserId={mentee?.id}
+                mentorId={userInfo?.id}
+              />
             </View>
-          )}
+          </View>
         </ViewShot>
 
         {/* Notes Card — the mentor's own notes, or the mentee's read off

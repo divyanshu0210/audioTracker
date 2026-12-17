@@ -146,6 +146,17 @@ public class MenteeNotesWorker extends Worker {
             // pair can complete in fewer rounds.
             String menteeId = getInputData().getString(KEY_MENTEE_ID);
 
+            String userId = com.audiotracker.backup.BackupUtils.getUserId(getApplicationContext());
+            if (userId == null) throw new IllegalStateException("No signed-in user");
+            io.requery.android.database.sqlite.SQLiteDatabase db =
+                    com.audiotracker.backup.BackupUtils.openDatabase(
+                            getApplicationContext(), userId);
+            try {
+                SadhanaScoreSync.sync(getApplicationContext(), userId, db);
+            } finally {
+                db.close();
+            }
+
             // Always: granting a mentor access to this user's own backup is
             // theirs to do and nobody else's, and nothing downstream can
             // happen until it has.

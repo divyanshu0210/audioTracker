@@ -14,6 +14,16 @@ const withDb = async () => {
   return databasePromise;
 };
 
+const asSqlTimestamp = value => {
+  const date = value ? new Date(value) : new Date();
+  return date.toISOString().replace('T', ' ').slice(0, 19);
+};
+
+const asIsoTimestamp = value => {
+  if (!value) return value;
+  return value.includes('T') ? `${value}Z` : `${value.replace(' ', 'T')}Z`;
+};
+
 const query = (db, sql, args = []) =>
   new Promise((resolve, reject) => {
     db.readTransaction(tx => {
@@ -46,7 +56,7 @@ const execute = (db, sql, args = []) =>
 
 const rowToScore = row => {
   if (!row) return null;
-  const score = {date: row.date, updatedAt: row.updated_at};
+  const score = {date: row.date, updatedAt: asIsoTimestamp(row.updated_at)};
   SADHANA_FIELDS.forEach(field => {
     const value = row[field.key];
     score[field.key] = field.type === 'yesNo'
@@ -64,7 +74,7 @@ const scoreArgs = (date, score) => [
     if (field.type === 'yesNo') return value ? 1 : 0;
     return field.numeric ? Number(value) : value;
   }),
-  score.updatedAt || new Date().toISOString(),
+  asSqlTimestamp(score.updatedAt),
 ];
 
 const columns = SADHANA_FIELDS.map(field => field.key).join(', ');

@@ -29,6 +29,34 @@ export async function uploadVideoReport(data) {
   }
 }
 
+export async function uploadSadhanaScore(score) {
+  const userId = await AsyncStorage.getItem('userId');
+  if (!userId || !score?.date) return null;
+  const response = await fetch(`${BASE_URL}/report/upload-sadhana-score/`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({...score, user: userId}),
+  });
+  if (!response.ok) {
+    throw new Error((await response.text()) || 'Failed to upload Sadhana score');
+  }
+  return response.json();
+}
+
+export const fetchSadhanaScoresFromBackend = async (userId, mentorId, dates) => {
+  if (!userId || !dates?.length) return {};
+  const sorted = [...dates].sort();
+  const response = await axios.get(`${BASE_URL}/report/sadhana-scores/`, {
+    params: {
+      userId,
+      mentor_id: mentorId,
+      from: sorted[0],
+      to: sorted[sorted.length - 1],
+    },
+  });
+  return Object.fromEntries((response.data || []).map(score => [score.date, score]));
+};
+
 export const saveDatatoBackend = async item => {
   try {
     const videoId = item.source_id;

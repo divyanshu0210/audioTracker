@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {SADHANA_FIELDS} from '../sadhanaReminder/sadhanaFields';
 import {getSadhanaScore} from '../database/sadhanaScores';
+import {fetchSadhanaScoresFromBackend} from '../appMentorBackend/reportMgt';
 
 const fieldDefinitions = SADHANA_FIELDS.map(field => ({
   ...field,
@@ -34,7 +35,8 @@ const numberValue = value => {
 const formatNumber = value =>
   Number.isInteger(value) ? String(value) : value.toFixed(1);
 
-const loadScores = async dates => {
+const loadScores = async (dates, remoteUserId, mentorId) => {
+  if (remoteUserId) return fetchSadhanaScoresFromBackend(remoteUserId, mentorId, dates);
   const entries = await Promise.all(
     dates.map(async date => {
       return [date, await getSadhanaScore(date)];
@@ -43,19 +45,19 @@ const loadScores = async dates => {
   return Object.fromEntries(entries);
 };
 
-const SadhanaWeeklyReport = ({dates, heading, daily = false}) => {
+const SadhanaWeeklyReport = ({dates, heading, daily = false, remoteUserId, mentorId}) => {
   const [scores, setScores] = useState(null);
 
   useEffect(() => {
     let active = true;
     setScores(null);
-    loadScores(dates).then(result => {
+    loadScores(dates, remoteUserId, mentorId).then(result => {
       if (active) setScores(result);
     });
     return () => {
       active = false;
     };
-  }, [dates]);
+  }, [dates, remoteUserId, mentorId]);
 
   if (!scores) return <ActivityIndicator style={styles.loading} color="#1976d2" />;
 

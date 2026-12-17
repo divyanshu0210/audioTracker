@@ -25,6 +25,7 @@ const TABLE_ORDER = [
   'category_items',
   'notes',
   'video_watch_history',
+  'sadhana_scores',
   'images',
 ];
 
@@ -130,6 +131,7 @@ const TABLES_WITH_UPDATED_AT = new Set([
   'images',
   'shared_drive_copies',
   'device_file_meta',
+  'sadhana_scores',
 ]);
 
 // A backup written before updated_at existed has no such column, so the insert
@@ -262,6 +264,10 @@ const insertData = (data, label, tx) => {
           ? `ON CONFLICT(id) DO UPDATE SET ${updatable
               .map(c => `${c} = excluded.${c}`)
               .join(', ')}${freshnessGuard}`
+          : table === 'sadhana_scores' && cols.includes('date') && updatable.length
+            ? `ON CONFLICT(date) DO UPDATE SET ${updatable
+                .map(c => `${c} = excluded.${c}`)
+                .join(', ')}${freshnessGuard}`
           : 'ON CONFLICT DO NOTHING';
 
       tx.executeSql(

@@ -40,7 +40,7 @@ public final class MenteeNotesNet {
 
     private MenteeNotesNet() {}
 
-    private static String baseUrl(Context context) {
+    static String baseUrl(Context context) {
         SharedPreferences prefs =
                 context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         return prefs.getString(KEY_BASE_URL, null);

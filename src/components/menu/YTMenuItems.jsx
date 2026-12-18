@@ -9,12 +9,17 @@ import { useMediaStore } from '../../stores/useMediaStore';
 import {updateItemFields} from '../../database/U';
 import useDownloadStore from '../../stores/useDownloadStore';
 import {chooseYouTubeDownload, getYouTubeLocalFilePath} from '../../Search/YouTube/youtubeDownload';
+import {getYouTubeDownloadSourceId} from '../../Search/YouTube/youtubeDownloadSource';
 
 // Not rendered at all while a mentor is inside a mentee's category - BaseMenu
 // decides that now, for every type at once.
 const YTMenuItems = ({item, screen, hideMenu, visible}) => {
   const [downloadPath, setDownloadPath] = useState(item.file_path || null);
   const downloadsVersion = useDownloadStore(state => state.downloadsVersion);
+  const isDownloading = useDownloadStore(state => {
+    const active = state.downloads[getYouTubeDownloadSourceId(item.source_id)];
+    return active?.status === 'queued' || active?.status === 'downloading';
+  });
   const {setItems} = useMediaStore(
   useShallow(state => ({
     setItems: state.setItems,
@@ -110,7 +115,7 @@ const YTMenuItems = ({item, screen, hideMenu, visible}) => {
 
       {item.type === 'youtube_video' && (
         <>
-          {downloadPath && !String(downloadPath).startsWith('http') ? (
+          {!isDownloading && (downloadPath && !String(downloadPath).startsWith('http') ? (
             <MenuItem onPress={handleRemoveDownload}>
               <Text style={styles.menuItemText}>Remove Download</Text>
             </MenuItem>
@@ -118,7 +123,7 @@ const YTMenuItems = ({item, screen, hideMenu, visible}) => {
             <MenuItem onPress={handleDownload}>
               <Text style={styles.menuItemText}>Download</Text>
             </MenuItem>
-          )}
+          ))}
           {item.out_show === 1 && screen === 'out' && renderDelete()}
         </>
       )}

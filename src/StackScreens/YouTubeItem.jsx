@@ -1,11 +1,12 @@
 import React from 'react';
 import {Image, StyleSheet, Text, View} from 'react-native';
 import PlaylistThumbnail from '../components/PlaylistThumbnail';
-import {ItemTypes} from '../contexts/constants';
 import {AssignmentSubtitle} from '../appMentor/AssignmentStatusStrip';
+import YouTubeDownloadProgress, {useYouTubeDownloadState} from '../Search/YouTube/YouTubeDownloadProgress';
 
 function YouTubeItem({item}) {
   const isPlaylist = item.type === 'youtube_playlist';
+  const download = useYouTubeDownloadState(isPlaylist ? null : item.source_id);
 
   const thumbnailUri = item.thumbnail
     ? {uri: item.thumbnail}
@@ -37,7 +38,7 @@ function YouTubeItem({item}) {
 
         <AssignmentSubtitle sourceId={item.source_id} isContainer={isPlaylist} />
       </View>
-      {/* <BaseMenu item={item} screen={screenType} type={ItemTypes.YOUTUBE}/> */}
+      {!isPlaylist && <YouTubeDownloadProgress videoId={item.source_id} download={download} />}
     </View>
   );
 }

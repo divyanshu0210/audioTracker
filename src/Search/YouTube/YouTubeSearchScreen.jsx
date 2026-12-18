@@ -26,6 +26,7 @@ import {
 } from './youtubeSearch';
 import {persistYouTubeVideosForPlayback} from './youtubeItems';
 import {chooseYouTubeDownload} from './youtubeDownload';
+import YouTubeDownloadProgress, {isYouTubeDownloadActive, useYouTubeDownloadState} from './YouTubeDownloadProgress';
 
 const FILTERS = [
   {key: 'all', label: 'All'},
@@ -56,6 +57,7 @@ const groupSearchHistory = history => {
 };
 
 export function YouTubeSearchResult({item, onPress, onDownload}) {
+  const download = useYouTubeDownloadState(item.kind === 'video' ? item.source_id || item.id : null);
   const thumbnail = item.thumbnail ? {uri: item.thumbnail} : undefined;
   const isChannel = item.kind === 'channel';
 
@@ -101,7 +103,11 @@ export function YouTubeSearchResult({item, onPress, onDownload}) {
             : [item.views, item.published].filter(Boolean).join(' · ')}
         </Text>
       </View>
-      {item.kind === 'video' && onDownload && (
+      {item.kind === 'video' && isYouTubeDownloadActive(download) ? (
+        <View style={styles.downloadButton}>
+          <YouTubeDownloadProgress videoId={item.source_id || item.id} download={download} />
+        </View>
+      ) : item.kind === 'video' && onDownload ? (
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel={`Download ${item.title}`}
@@ -112,7 +118,7 @@ export function YouTubeSearchResult({item, onPress, onDownload}) {
           style={styles.downloadButton}>
           <MaterialIcons name="file-download" size={23} color="#606060" />
         </TouchableOpacity>
-      )}
+      ) : null}
     </TouchableOpacity>
   );
 }

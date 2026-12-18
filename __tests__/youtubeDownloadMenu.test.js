@@ -34,7 +34,10 @@ beforeEach(() => {
   updateItemFields.mockResolvedValue();
 });
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  useDownloadStore.getState().removeDownload('youtube_download:abc');
+  jest.restoreAllMocks();
+});
 
 test('refreshes after download and removal even when the item prop is stale', async () => {
   let tree;
@@ -67,6 +70,24 @@ test('rechecks the database when opening a menu with an outdated item', async ()
   });
   await ReactTestRenderer.act(async () => {
     tree.update(<YTMenuItems item={staleItem} visible hideMenu={jest.fn()} />);
+  });
+  expect(label(tree)).toBe('Download');
+  tree.unmount();
+});
+
+test('hides download actions while the YouTube transfer is queued or downloading', async () => {
+  let tree;
+  await ReactTestRenderer.act(async () => {
+    tree = ReactTestRenderer.create(<YTMenuItems item={item} visible hideMenu={jest.fn()} />);
+    useDownloadStore.getState().setDownload('youtube_download:abc', {status: 'queued'});
+  });
+  expect(tree.root.findAllByType('MenuItem')).toHaveLength(0);
+  await ReactTestRenderer.act(async () => {
+    useDownloadStore.getState().setDownload('youtube_download:abc', {status: 'downloading', progress: 50});
+  });
+  expect(tree.root.findAllByType('MenuItem')).toHaveLength(0);
+  await ReactTestRenderer.act(async () => {
+    useDownloadStore.getState().removeDownload('youtube_download:abc');
   });
   expect(label(tree)).toBe('Download');
   tree.unmount();

@@ -4,6 +4,7 @@ import {upsertItem} from '../../database/C';
 import {enqueueDownload} from '../../backgroundService/backgroundDownloadService';
 import {getYouTubeDownloadFormat} from './youtubeSearch';
 import {durationToSeconds} from './youtubeItems';
+import {getYouTubeDownloadSourceId} from './youtubeDownloadSource';
 
 const safePart = value => String(value || 'youtube').replace(/[^a-zA-Z0-9._-]/g, '_');
 
@@ -46,7 +47,7 @@ export const enqueueYouTubeDownload = async (video, mediaType = 'video') => {
   }
   await enqueueDownload({
     id: item.id,
-    sourceId: `youtube_download:${sourceId}`,
+    sourceId: getYouTubeDownloadSourceId(sourceId),
     title: video.title || item.title,
     url: format.url,
     localPath,

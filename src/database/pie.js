@@ -25,7 +25,7 @@ export const fetchWatchTimeData = (startDate, endDate) => {
         SELECT 
           i.type,
           ym.channel_title,
-          SUM(vwh.newWatchTimePerDay) AS time
+          SUM(vwh.unfltrdWatchTimePerDay) AS time
         FROM video_watch_history vwh
         JOIN items i 
           ON i.source_id = vwh.videoId
@@ -80,7 +80,7 @@ export const fetchWatchTimeData = (startDate, endDate) => {
 
           if (totals.iskcon > 0) {
             chartData.push({
-              name: 'Iskcon',
+              name: 'ISKCON',
               time: totals.iskcon,
               color: ISKCON_COLOR,
             });

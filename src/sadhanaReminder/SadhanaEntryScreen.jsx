@@ -32,6 +32,7 @@ import {
 } from '../notification/notificationService';
 import {SADHANA_FIELDS} from './sadhanaFields';
 import {uploadSadhanaScore} from '../appMentorBackend/reportMgt';
+import {useAppState} from '../contexts/AppStateContext';
 
 const initialValues = saved =>
   Object.fromEntries(
@@ -151,6 +152,8 @@ const Field = ({
 );
 const SadhanaEntryScreen = ({navigation, route}) => {
   const manualQueue = route?.params?.manualQueue === true;
+  const appState = useAppState();
+  const closeAllBottomSheets = appState?.closeAllBottomSheets || (() => {});
   const [profile] = useState(() => {
     try {
       return GoogleSignin.getCurrentUser()?.user || null;
@@ -175,6 +178,15 @@ const SadhanaEntryScreen = ({navigation, route}) => {
   const [busy, setBusy] = useState(false);
   const retryScheduling = useRef(Promise.resolve());
   const handled = useRef(false);
+
+  // Sadhana is a direct, full-screen destination. This guard covers every
+  // entry path: notification, report Fill button, cold-start routing, and a
+  // direct navigation action. It also covers sheets that were opened before
+  // the route transition began.
+  useEffect(() => {
+    closeAllBottomSheets();
+  }, [closeAllBottomSheets]);
+
   useEffect(() => {
     if (route?.params?.date) {
       setDate(route.params.date);

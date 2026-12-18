@@ -10,9 +10,7 @@ const SummaryCard = ({
   const totalRepeated = totalUnfiltered - totalWatch;
 
   const formatTime = seconds => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}m ${secs}s`;
+    return `${Math.round(seconds / 60)}m`;
   };
 
   return (
@@ -62,33 +60,32 @@ const styles = StyleSheet.create({
   },
   cardContent: {
     padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   summaryRow: {
     flexDirection: 'row',
-    marginBottom: 10,
+    marginRight: 6,
   },
   summaryLabel: {
-    fontSize: 16,
+    fontSize: 12,
     fontWeight: 'bold',
     color: '#000',
   },
   summaryValue: {
-    fontSize: 16,
+    fontSize: 12,
     fontWeight: '500',
     color: '#000',
   },
   timeBadgeContainer: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginTop: 8,
+    flex: 1,
+    gap: 4,
   },
   timeBadge: {
     flex: 1,
-    minWidth: '30%',
-    paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingVertical: 7,
+    paddingHorizontal: 3,
     borderRadius: 12,
     alignItems: 'center',
   },

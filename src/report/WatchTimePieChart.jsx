@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import {PieChart} from 'react-native-gifted-charts';
+import {Text as SvgText} from 'react-native-svg';
 import PropTypes from 'prop-types';
 import {fetchWatchTimeData} from '../database/pie';
 import {useFocusEffect} from '@react-navigation/core';
@@ -28,14 +29,14 @@ const WatchTimePieChart = ({startDate, endDate}) => {
       const youtubeChannels = [];
 
       data.forEach(item => {
-        if (item.name === 'Device' || item.name === 'Drive') return;
+        if (['Device', 'Drive', 'ISKCON'].includes(item.name)) return;
         youtubeTotal += item.time;
         youtubeChannels.push({
           value: item.time,
           label: item.name,
           color: item.color,
           text: `${(item.time / 60).toFixed(1)}`,
-          textSize: 11,
+          textSize: 10,
           fontWeight: '600',
         });
       });
@@ -48,19 +49,19 @@ const WatchTimePieChart = ({startDate, endDate}) => {
                 label: 'Youtube',
                 color: '#FF4C4C',
                 text: `${(youtubeTotal / 60).toFixed(1)}`,
-                textSize: 11,
+                textSize: 10,
                 fontWeight: '600',
               },
             ]
           : []),
         ...data
-          .filter(d => d.name === 'Device' || d.name === 'Drive')
+          .filter(d => ['Device', 'Drive', 'ISKCON'].includes(d.name))
           .map(d => ({
             value: d.time,
             label: d.name,
             color: d.color,
             text: `${(d.time / 60).toFixed(1)}`,
-            textSize: 11,
+            textSize: 10,
             fontWeight: '600',
           })),
       ];
@@ -124,44 +125,61 @@ const handleSliceClick = index => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Weekly Sources</Text>
-      <Text style={styles.subheading}>
-        {isDrilledDown
-          ? 'Watch Time per YouTube Channel'
-          : 'Watch Time Breakdown per Sources'}
-      </Text>
-      {!isDrilledDown && baseData.some(item => item.label === 'Youtube') && (
-        <Text style={[styles.subheading, {fontSize: 10}]}>
-          (Click for More Details)
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>Weekly Sources</Text>
+        <Text style={styles.subheading}>
+          {isDrilledDown
+            ? 'Watch Time per YouTube Channel'
+            : `Watch Time per Sources${
+                baseData.some(item => item.label === 'Youtube')
+                  ? ' \n(Click for More Details)'
+                  : ''
+              }`}
         </Text>
-      )}
+      </View>
 
-      <PieChart
-        data={pieData}
-        donut
-        showText
-        // showValuesAsLabelsOutside
-        // showTextBackground={false}
-        textColor="white"
-        radius={80}
-        innerRadius={35}
-        centerLabelComponent={() => (
-          <View style={styles.centerLabel}>
-            <Text style={styles.totalLabel}>
-              {isDrilledDown ? 'YT Total' : 'Total'}
-            </Text>
-            <Text style={styles.totalTime}>{totalMinutes} min</Text>
-          </View>
-        )}
-        onPress={(item, index) => handleSliceClick(index)}
-      />
-      <View style={styles.legendContainer}>
-        {pieData.map((item, index) => (
-          <View key={index} style={styles.legendItem}>
-            <View style={[styles.legendColor, {backgroundColor: item.color}]} />
-            <Text style={styles.legendText}>{item.label}</Text>
-          </View>
-        ))}
+      <View style={styles.chartRow}>
+        <PieChart
+          data={pieData}
+          donut
+          showExternalLabels
+          externalLabelComponent={item => (
+            <SvgText
+              fill={item.color || '#333'}
+              fontSize={9}
+              fontWeight="600">
+              {item.value > 0 ? item.text : ''}
+            </SvgText>
+          )}
+          labelLineConfig={{
+            length: 8,
+            tailLength: 8,
+            labelComponentWidth: 24,
+            labelComponentHeight: 12,
+            labelComponentMargin: 2,
+            avoidOverlappingOfLabels: true,
+          }}
+          textColor="white"
+          radius={62}
+          innerRadius={28}
+          centerLabelComponent={() => (
+            <View style={styles.centerLabel}>
+              <Text style={styles.totalLabel}>
+                {isDrilledDown ? 'YT Total' : 'Total'}
+              </Text>
+              <Text style={styles.totalTime}>{totalMinutes} min</Text>
+            </View>
+          )}
+          onPress={(item, index) => handleSliceClick(index)}
+        />
+        <View style={styles.legendContainer}>
+          {pieData.map((item, index) => (
+            <View key={index} style={styles.legendItem}>
+              <View style={[styles.legendColor, {backgroundColor: item.color}]} />
+              <Text style={styles.legendText}>{item.label}</Text>
+            </View>
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -175,7 +193,7 @@ const getYtColor = i =>
 
 const styles = StyleSheet.create({
   container: {
-    padding: 12,
+    padding: 8,
     borderRadius: 12,
     // marginHorizontal: 10,
     // marginBottom: 10,
@@ -188,16 +206,29 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 12,
     fontWeight: '600',
-    marginBottom: 10,
-    alignSelf: 'flex-start',
     color: '#333',
   },
+  headerRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
   subheading: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '500',
-    marginBottom: 6,
     color: 'gray',
-    alignSelf: 'center',
+    flex: 1,
+    textAlign: 'right',
+    marginLeft: 8,
+  },
+  chartRow: {
+    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
   },
   centerLabel: {
     alignItems: 'center',
@@ -205,32 +236,33 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     color: '#000',
-    fontSize: 14,
+    fontSize: 11,
     fontWeight: 'bold',
   },
   totalTime: {
     color: '#000',
-    fontSize: 14,
+    fontSize: 11,
   },
   legendContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    position: 'absolute',
+    right: 0,
+    width: 76,
+    alignItems: 'flex-start',
     justifyContent: 'center',
-    marginTop: 10,
   },
   legendItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    margin: 5,
+    marginVertical: 2,
   },
   legendColor: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    marginRight: 5,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    marginRight: 3,
   },
   legendText: {
-    fontSize: 12,
+    fontSize: 10,
     color:'#000',
   },
 });

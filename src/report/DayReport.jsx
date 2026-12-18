@@ -33,6 +33,7 @@ import MenteeYouTubeSearches from './MenteeYouTubeSearches';
 import {getSadhanaScore} from '../database/sadhanaScores';
 import {beginManualSadhanaSession, endManualSadhanaSession, getOldestPendingSadhanaDate, getYesterdaySadhanaDate, SADHANA_ACTIVE_DATE_KEY} from '../notification/notificationService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import DotsLoader from '../components/DotsLoader';
 
 const DayReport = ({route, navigation}) => {
   const [isLoading, setIsLoading] = useState(true);
@@ -226,7 +227,7 @@ const {notesList, setNotesList} = useNotesStore(
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text style={{marginTop: 20, textAlign: 'center'}}>Loading...</Text>
+        <DotsLoader />
       </SafeAreaView>
     );
   }

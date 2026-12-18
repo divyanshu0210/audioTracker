@@ -46,6 +46,7 @@ export const DownloadCard = ({
 }) => {
   const isList = variant === 'list';
   const isActive = !!download;
+  const isYouTubeAudio = item.type === 'youtube_video' && item.mimeType?.startsWith('audio/');
 
   const progress = download?.progress;
   const statusText =
@@ -111,7 +112,7 @@ export const DownloadCard = ({
         <View style={styles.sourceRow}>
           {getFileIcon(iconInput(item), 11, 20)}
           <Text style={styles.sourceText}>
-            {isActive ? statusText : sourceLabelFor(item)}
+            {isActive ? statusText : sourceLabelFor(item)}{isYouTubeAudio ? ' (Audio)' : ''}
           </Text>
         </View>
       </View>

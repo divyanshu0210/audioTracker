@@ -3,10 +3,13 @@ import {Image, StyleSheet, Text, View} from 'react-native';
 import PlaylistThumbnail from '../components/PlaylistThumbnail';
 import {AssignmentSubtitle} from '../appMentor/AssignmentStatusStrip';
 import YouTubeDownloadProgress, {useYouTubeDownloadState} from '../Search/YouTube/YouTubeDownloadProgress';
+import useYouTubeDownloaded from '../Search/YouTube/useYouTubeDownloaded';
+import {DownloadedBadge} from '../contexts/fileIconHelper';
 
 function YouTubeItem({item}) {
   const isPlaylist = item.type === 'youtube_playlist';
   const download = useYouTubeDownloadState(isPlaylist ? null : item.source_id);
+  const downloaded = useYouTubeDownloaded(isPlaylist ? null : item.source_id);
 
   const thumbnailUri = item.thumbnail
     ? {uri: item.thumbnail}
@@ -17,7 +20,10 @@ function YouTubeItem({item}) {
       {isPlaylist ? (
         <PlaylistThumbnail uri={{uri: item.thumbnail}} />
       ) : (
-        <Image source={thumbnailUri} style={styles.thumbnail} />
+        <View style={styles.thumbnailFrame}>
+          <Image source={thumbnailUri} style={styles.thumbnail} />
+          {downloaded && <View style={styles.badgeAnchor}><DownloadedBadge /></View>}
+        </View>
       )}
 
       <View style={styles.itemDetails}>
@@ -60,6 +66,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: '#ccc',
   },
+  thumbnailFrame: {position: 'relative'},
+  badgeAnchor: {position: 'absolute', bottom: -1, right: -1, width: 14, height: 14},
   itemDetails: {
     flex: 1,
     justifyContent: 'center',

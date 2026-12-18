@@ -27,6 +27,8 @@ import {
 import {persistYouTubeVideosForPlayback} from './youtubeItems';
 import {chooseYouTubeDownload} from './youtubeDownload';
 import YouTubeDownloadProgress, {isYouTubeDownloadActive, useYouTubeDownloadState} from './YouTubeDownloadProgress';
+import useYouTubeDownloaded from './useYouTubeDownloaded';
+import {DownloadedBadge} from '../../contexts/fileIconHelper';
 
 const FILTERS = [
   {key: 'all', label: 'All'},
@@ -58,6 +60,7 @@ const groupSearchHistory = history => {
 
 export function YouTubeSearchResult({item, onPress, onDownload}) {
   const download = useYouTubeDownloadState(item.kind === 'video' ? item.source_id || item.id : null);
+  const downloaded = useYouTubeDownloaded(item.kind === 'video' ? item.source_id || item.id : null);
   const thumbnail = item.thumbnail ? {uri: item.thumbnail} : undefined;
   const isChannel = item.kind === 'channel';
 
@@ -84,8 +87,9 @@ export function YouTubeSearchResult({item, onPress, onDownload}) {
         ) : (
           <View>
             <Image source={thumbnail} style={styles.videoThumbnail} />
+            {downloaded && <View style={styles.downloadedBadgeAnchor}><DownloadedBadge /></View>}
             {!!item.duration && (
-              <Text style={styles.durationBadge}>{item.duration}</Text>
+              <Text style={[styles.durationBadge, downloaded && styles.downloadedDurationBadge]}>{item.duration}</Text>
             )}
           </View>
         )}
@@ -432,6 +436,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   downloadButton: {padding: 8, marginLeft: 2},
+  downloadedBadgeAnchor: {position: 'absolute', bottom: -1, right: -1, width: 14, height: 14},
+  downloadedDurationBadge: {right: 22},
   thumbnailFrame: {width: 140, height: 80, justifyContent: 'center', alignItems: 'center'},
   videoThumbnail: {width: 140, height: 80, borderRadius: 8, backgroundColor: '#eee'},
   resultText: {flex: 1, justifyContent: 'center'},

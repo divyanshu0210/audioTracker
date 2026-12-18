@@ -23,6 +23,11 @@ public class AlarmPermissionModule extends ReactContextBaseJavaModule {
         return "AlarmPermissionModule";
     }
 
+    @ReactMethod
+    public void finishSadhanaBootRecovery(String token, boolean success) {
+        SadhanaBootWorker.finishRecovery(token, success);
+    }
+
     @ReactMethod(isBlockingSynchronousMethod = true)
     public boolean canScheduleExactAlarms() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {

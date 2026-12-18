@@ -1,5 +1,5 @@
 import 'react-native-url-polyfill/auto';
-import {AppRegistry} from 'react-native';
+import {AppRegistry, NativeModules} from 'react-native';
 import App from './src/App';
 import {name as appName} from './app.json';
 import "./src/appNotification/appFCMNotification/firebase-messaging.js"; 
@@ -20,7 +20,17 @@ notifee.onBackgroundEvent(async event => {
   await handleSadhanaNotificationEvent(event);
 });
 
-AppRegistry.registerHeadlessTask('SadhanaBoot', () => recoverSadhanaAfterBoot);
+AppRegistry.registerHeadlessTask('SadhanaBoot', () => async ({token}) => {
+  let success = false;
+  try {
+    // No signed-in account means there is no configured reminder to restore.
+    success = !(await AsyncStorage.getItem('userId')) || await recoverSadhanaAfterBoot();
+  } catch (error) {
+    console.warn('Sadhana boot recovery failed:', error);
+  } finally {
+    NativeModules.AlarmPermissionModule?.finishSadhanaBootRecovery(token, success);
+  }
+});
 notifee.onForegroundEvent(event => {
   handleSadhanaNotificationEvent(event).catch(error =>
     console.warn('Could not reschedule dismissed sadhana reminder:', error),

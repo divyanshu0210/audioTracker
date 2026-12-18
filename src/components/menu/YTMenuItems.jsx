@@ -1,10 +1,13 @@
 import React from 'react';
-import {Alert, StyleSheet, Text, View} from 'react-native';
+import {Alert, StyleSheet, Text, ToastAndroid, View} from 'react-native';
+import RNFS from 'react-native-fs';
 import {MenuDivider, MenuItem} from 'react-native-material-menu';
 import {useAppState} from '../../contexts/AppStateContext';
 import {deleteYTItemFromDB, softDeleteItem} from '../../database/D';
 import { useShallow } from 'zustand/react/shallow';
 import { useMediaStore } from '../../stores/useMediaStore';
+import {updateItemFields} from '../../database/U';
+import {enqueueYouTubeDownload, getYouTubeLocalFilePath} from '../../Search/YouTube/youtubeDownload';
 
 // Not rendered at all while a mentor is inside a mentee's category - BaseMenu
 // decides that now, for every type at once.
@@ -47,6 +50,28 @@ const YTMenuItems = ({item, screen, hideMenu}) => {
     }
   };
 
+  const handleDownload = async () => {
+    hideMenu();
+    try {
+      await enqueueYouTubeDownload(item);
+    } catch (error) {
+      console.error('YouTube download failed:', error);
+      Alert.alert('Download failed', error?.message || 'Could not prepare the video.');
+    }
+  };
+
+  const handleRemoveDownload = async () => {
+    hideMenu();
+    const path = item.file_path || getYouTubeLocalFilePath(item.source_id, item.title);
+    try {
+      if (path && await RNFS.exists(path)) await RNFS.unlink(path);
+      if (item.id) await updateItemFields(item.id, {file_path: null});
+      ToastAndroid.show('Download removed', ToastAndroid.SHORT);
+    } catch (error) {
+      Alert.alert('Remove failed', error?.message || 'Could not remove the download.');
+    }
+  };
+
   const renderDelete = () => (
     <MenuItem
       onPress={() => {
@@ -71,7 +96,18 @@ const YTMenuItems = ({item, screen, hideMenu}) => {
       )}
 
       {item.type === 'youtube_video' && (
-        <>{item.out_show === 1 && screen === 'out' && renderDelete()}</>
+        <>
+          {item.file_path && !String(item.file_path).startsWith('http') ? (
+            <MenuItem onPress={handleRemoveDownload}>
+              <Text style={styles.menuItemText}>Remove Download</Text>
+            </MenuItem>
+          ) : (
+            <MenuItem onPress={handleDownload}>
+              <Text style={styles.menuItemText}>Download</Text>
+            </MenuItem>
+          )}
+          {item.out_show === 1 && screen === 'out' && renderDelete()}
+        </>
       )}
     </View>
   );

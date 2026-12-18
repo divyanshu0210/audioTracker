@@ -12,6 +12,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {continueYouTubeSearch, getYouTubeCollection} from './youtubeSearch';
 import {YouTubeSearchResult} from './YouTubeSearchScreen';
 import {persistYouTubeVideosForPlayback} from './youtubeItems';
+import {enqueueYouTubeDownload} from './youtubeDownload';
 
 export default function YouTubeCollectionScreen() {
   const navigation = useNavigation();
@@ -112,6 +113,14 @@ export default function YouTubeCollectionScreen() {
     });
   };
 
+  const downloadItem = async item => {
+    try {
+      await enqueueYouTubeDownload(item);
+    } catch (error) {
+      console.warn('YouTube download failed:', error?.message || error);
+    }
+  };
+
   const pageTitle = collection?.title || fallbackTitle || 'YouTube';
   const showPlaylistFilter = kind === 'channel';
 
@@ -155,7 +164,11 @@ export default function YouTubeCollectionScreen() {
           data={items}
           keyExtractor={item => item.key}
           renderItem={({item}) => (
-            <YouTubeSearchResult item={item} onPress={() => openItem(item)} />
+            <YouTubeSearchResult
+              item={item}
+              onPress={() => openItem(item)}
+              onDownload={item.kind === 'video' ? () => downloadItem(item) : null}
+            />
           )}
           ListEmptyComponent={
             <Text style={styles.stateText}>

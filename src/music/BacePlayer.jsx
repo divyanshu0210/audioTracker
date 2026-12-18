@@ -698,8 +698,12 @@ const BacePlayer = () => {
 
   // Helper function to get item properties
   const getItemProperties = item => {
-    const TIME_FACTOR = item?.type !== 'youtube_video' ? 1000 : 1;
-    const source_type = item?.type;
+    const isDownloadedYouTube =
+      item?.type === 'youtube_video' &&
+      !!item?.file_path &&
+      !String(item.file_path).startsWith('http');
+    const TIME_FACTOR = item?.type !== 'youtube_video' || isDownloadedYouTube ? 1000 : 1;
+    const source_type = isDownloadedYouTube ? 'youtube_download' : item?.type;
     const videoId = item?.source_id;
     return {TIME_FACTOR, source_type, videoId};
   };
@@ -717,7 +721,7 @@ const BacePlayer = () => {
       console.log('bace player ', currentItem);
       setHasPlaybackStarted(false);
       currentItemTitleRef.current = currentItem.title;
-      canPlayInBackgroundRef.current = currentItem.type !== 'youtube_video';
+      canPlayInBackgroundRef.current = source_type !== 'youtube_video';
       setNotesList([]);
       setActiveItem({
         sourceId: currentItem.source_id,
@@ -725,7 +729,8 @@ const BacePlayer = () => {
         item: currentItem,
       });
       const tempIsAudio =
-        source_type !== 'youtube_video' && isAudioFile(currentItem?.mimeType);
+        source_type !== 'youtube_video' && source_type !== 'youtube_download' &&
+        isAudioFile(currentItem?.mimeType);
       setIsAudio(tempIsAudio);
       isVideoRef.current = !tempIsAudio;
 

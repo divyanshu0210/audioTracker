@@ -224,6 +224,11 @@
     android:foregroundServiceType="dataSync"
     tools:node="merge" />
 
+    <service
+      android:name="app.notifee.core.ForegroundService"
+      android:foregroundServiceType="dataSync"
+      tools:replace="android:foregroundServiceType" />
+
  
 
     </application>

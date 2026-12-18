@@ -28,6 +28,7 @@ class MainApplication : Application(), ReactApplication {
               // add(MyReactNativePackage())
               //add(ShellPackage()) 
               add(FileMetaPackage())
+              add(YouTubeEvaluatorPackage())
               add(BackupModulePackage())
               add(PlaybackServicePackage())
               add(PipPackage())

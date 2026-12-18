@@ -76,7 +76,7 @@ export const downloadResumable = async ({
   while (true) {
     if (await shouldPause?.()) throw new TransferPausedError();
     const end = written + CHUNK_SIZE - 1;
-    const response = await RNFetchBlob.config({fileCache: true}).fetch(
+    const response = await RNFetchBlob.config({fileCache: true, timeout: 30000}).fetch(
       'GET',
       url,
       {...headers, Range: `bytes=${written}-${end}`},
@@ -86,7 +86,8 @@ export const downloadResumable = async ({
     const responsePath = response.path?.();
     const range = header(info.headers, 'content-range');
     const rangeMatch = range && /bytes\s+(\d+)-(\d+)\/(\d+|\*)/i.exec(String(range));
-    const responseTotalBytes = rangeMatch?.[3] !== '*' ? Number(rangeMatch[3]) : responseTotal(response);
+    const responseTotalBytes = rangeMatch && rangeMatch[3] !== '*'
+      ? Number(rangeMatch[3]) : (status === 200 ? responseTotal(response) : 0);
     if (responseTotalBytes > 0) total = responseTotalBytes;
 
     // Some hosts ignore Range. Restart once rather than appending a complete
@@ -102,8 +103,18 @@ export const downloadResumable = async ({
       await RNFS.unlink(responsePath).catch(() => {});
       throw new Error(`Download failed (HTTP ${status})`);
     }
+    if (status === 206 && (!rangeMatch || Number(rangeMatch[1]) !== written)) {
+      await RNFS.unlink(responsePath).catch(() => {});
+      throw new Error('Download returned an invalid byte range');
+    }
     const body = await RNFS.readFile(responsePath, 'base64');
     const chunkBytes = Number((await RNFS.stat(responsePath)).size) || 0;
+    if (!chunkBytes ||
+        (rangeMatch && chunkBytes !== Number(rangeMatch[2]) - Number(rangeMatch[1]) + 1) ||
+        (status === 200 && responseTotalBytes > 0 && chunkBytes !== responseTotalBytes)) {
+      await RNFS.unlink(responsePath).catch(() => {});
+      throw new Error('Download returned an incomplete chunk');
+    }
     await RNFS.appendFile(partPath, body, 'base64');
     await RNFS.unlink(responsePath).catch(() => {});
     const received = Number((await RNFS.stat(partPath)).size) || written;
@@ -111,7 +122,8 @@ export const downloadResumable = async ({
     await writeJson(checkpointKey, {written, total});
     onProgress?.({written, total});
 
-    if ((total > 0 && written >= total) || status === 200 || chunkBytes < CHUNK_SIZE) break;
+    if ((total > 0 && written >= total) || status === 200) break;
+    if (!total && chunkBytes < CHUNK_SIZE) break;
   }
 
   await RNFS.unlink(stripScheme(localPath)).catch(() => {});

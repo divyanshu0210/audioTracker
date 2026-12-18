@@ -1,6 +1,6 @@
 import {upsertItem} from '../../database/C';
 
-const durationToSeconds = duration => {
+export const durationToSeconds = duration => {
   if (Number.isFinite(duration)) return duration;
   if (typeof duration !== 'string') return null;
 

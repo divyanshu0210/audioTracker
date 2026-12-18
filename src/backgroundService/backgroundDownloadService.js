@@ -1,4 +1,4 @@
-import notifee, {AndroidImportance, AndroidStyle} from '@notifee/react-native';
+import notifee, {AndroidForegroundServiceType, AndroidImportance, AndroidStyle} from '@notifee/react-native';
 import RNFS from 'react-native-fs';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {updateItemFields} from '../database/U';
@@ -449,13 +449,26 @@ const resumableDownloadSingleFile = async file => {
   kindsInFlight.set(file.sourceId, 'download');
   setDownload(file.sourceId, {status: 'downloading', progress: 0});
   try {
+    let url = file.url;
+    let urlExpiresAt = 0;
+    try { urlExpiresAt = Number(new URL(url).searchParams.get('expire')) * 1000; } catch {}
+    if (file.youtubeVideoId && file.youtubeItag &&
+        (!url || !urlExpiresAt || urlExpiresAt < Date.now() + 60000 || file.retryCount)) {
+      // Signed URLs expire while a job is queued or paused. Resolve the same
+      // itag each time so an existing partial file never changes formats.
+      const {getYouTubeDownloadFormat} = await import('../Search/YouTube/youtubeSearch');
+      url = (await Promise.race([
+        getYouTubeDownloadFormat(file.youtubeVideoId, file.youtubeItag),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Video URL lookup timed out')), 30000)),
+      ])).url;
+    }
     const headers = {
       'Accept-Encoding': 'identity',
       ...(file.googleAuth ? {Authorization: `Bearer ${await getGoogleAccessToken()}`} : {}),
     };
     const result = await downloadResumable({
       sourceId: file.sourceId,
-      url: file.url,
+      url,
       localPath: file.localPath,
       headers,
       shouldPause: () => cancelledSources.has(file.sourceId) || pauseForPriorityShare(file),
@@ -469,7 +482,10 @@ const resumableDownloadSingleFile = async file => {
         updateServiceNotification();
       },
     });
-    await updateItemFields(file.id, {file_path: file.localPath});
+    await updateItemFields(file.id, {
+      file_path: file.localPath,
+      ...(file.youtubeVideoId ? {mimeType: 'video/mp4'} : {}),
+    });
     useDownloadStore.getState().notifyDownloadsChanged();
     if (file.type === 'device_file') {
       useMediaStore.getState().setDeviceFiles(prev =>
@@ -487,9 +503,18 @@ const resumableDownloadSingleFile = async file => {
       paused = true;
       setDownload(file.sourceId, {status: 'queued'});
     } else if (useDownloadStore.getState().downloads[file.sourceId]) {
-      keepQueued = true;
-      await deferRetry(file.sourceId);
-      setDownload(file.sourceId, {status: 'queued'});
+      // A permanently rejected YouTube URL must not retry forever while the
+      // notification claims the transfer is starting.
+      console.warn('Download transfer failed:', file.sourceId, error?.message);
+      if (file.youtubeVideoId && (Number(file.retryCount) || 0) >= 2) {
+        const reason = /HTTP \d+/.exec(error?.message || '')?.[0] || 'Could not download the video';
+        setDownload(file.sourceId, {status: 'failed', progress: 0, error: reason});
+        await onDisplayNotification('Download failed', `${file.title}: ${reason}`).catch(() => {});
+      } else {
+        keepQueued = true;
+        await deferRetry(file.sourceId);
+        setDownload(file.sourceId, {status: 'queued'});
+      }
     }
   } finally {
     if (!paused && !keepQueued) await removeFromQueue(file.sourceId);
@@ -608,6 +633,7 @@ const startDownloadService = async taskTitle => {
       android: {
         channelId,
         asForegroundService: true,
+        foregroundServiceTypes: [AndroidForegroundServiceType.FOREGROUND_SERVICE_TYPE_DATA_SYNC],
         ongoing: true,
         onlyAlertOnce: true,
         progress: {max: 100, current: 0, indeterminate: true},
@@ -646,6 +672,8 @@ export const enqueueDownload = async ({
   type,
   mimeType,
   googleAuth = false,
+  youtubeVideoId,
+  youtubeItag,
 }) => {
   const {setDownload} = useDownloadStore.getState();
 
@@ -656,7 +684,7 @@ export const enqueueDownload = async ({
     return;
   }
 
-  const file = {kind: 'download', priority: 'normal', id, sourceId, title, url, localPath, type, mimeType, googleAuth};
+  const file = {kind: 'download', priority: 'normal', id, sourceId, title, url, localPath, type, mimeType, googleAuth, youtubeVideoId, youtubeItag};
   await saveQueue([...queue, file]);
   // Stash title/type/mimeType in the store too so the Downloads screen can
   // render an in-progress card (status updates merge over this).
@@ -961,6 +989,7 @@ const safeUpdateNotification = async ({
       android: {
         channelId: shareActive ? shareChannelId : transferChannelId,
         asForegroundService: true,
+        foregroundServiceTypes: [AndroidForegroundServiceType.FOREGROUND_SERVICE_TYPE_DATA_SYNC],
         ongoing: true,
         onlyAlertOnce: true,
         style: {type: AndroidStyle.INBOX, lines: notificationLines},

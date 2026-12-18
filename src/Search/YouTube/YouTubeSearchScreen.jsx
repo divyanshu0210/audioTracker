@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  ToastAndroid,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -24,6 +25,7 @@ import {
   searchYouTube,
 } from './youtubeSearch';
 import {persistYouTubeVideosForPlayback} from './youtubeItems';
+import {enqueueYouTubeDownload} from './youtubeDownload';
 
 const FILTERS = [
   {key: 'all', label: 'All'},
@@ -53,7 +55,7 @@ const groupSearchHistory = history => {
   return Array.from(groups, ([title, data]) => ({title, data}));
 };
 
-export function YouTubeSearchResult({item, onPress}) {
+export function YouTubeSearchResult({item, onPress, onDownload}) {
   const thumbnail = item.thumbnail ? {uri: item.thumbnail} : undefined;
   const isChannel = item.kind === 'channel';
 
@@ -99,6 +101,18 @@ export function YouTubeSearchResult({item, onPress}) {
             : [item.views, item.published].filter(Boolean).join(' · ')}
         </Text>
       </View>
+      {item.kind === 'video' && onDownload && (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`Download ${item.title}`}
+          onPress={event => {
+            event?.stopPropagation?.();
+            onDownload();
+          }}
+          style={styles.downloadButton}>
+          <MaterialIcons name="file-download" size={23} color="#606060" />
+        </TouchableOpacity>
+      )}
     </TouchableOpacity>
   );
 }
@@ -209,6 +223,15 @@ export default function YouTubeSearchScreen() {
       kind: item.kind,
       title: item.title,
     });
+  };
+
+  const downloadResult = async item => {
+    try {
+      await enqueueYouTubeDownload(item);
+    } catch (downloadError) {
+      console.warn('YouTube download failed:', downloadError?.message || downloadError);
+      ToastAndroid.show(downloadError?.message || 'Could not prepare download', ToastAndroid.LONG);
+    }
   };
 
   const listHeader = (
@@ -323,7 +346,11 @@ export default function YouTubeSearchScreen() {
           data={results}
           keyExtractor={item => item.key}
           renderItem={({item}) => (
-            <YouTubeSearchResult item={item} onPress={() => openResult(item)} />
+            <YouTubeSearchResult
+              item={item}
+              onPress={() => openResult(item)}
+              onDownload={item.kind === 'video' ? () => downloadResult(item) : null}
+            />
           )}
           ListHeaderComponent={listHeader}
           ListEmptyComponent={
@@ -400,6 +427,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     gap: 10,
   },
+  downloadButton: {padding: 8, marginLeft: 2},
   thumbnailFrame: {width: 140, height: 80, justifyContent: 'center', alignItems: 'center'},
   videoThumbnail: {width: 140, height: 80, borderRadius: 8, backgroundColor: '#eee'},
   resultText: {flex: 1, justifyContent: 'center'},

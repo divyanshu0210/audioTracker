@@ -1,7 +1,9 @@
 import './textEncodingPolyfill';
-import {Innertube} from 'youtubei.js';
+import {Innertube, Platform} from 'youtubei.js';
+import {NativeModules} from 'react-native';
 
 let clientPromise;
+let downloadClientPromise;
 
 const randomUUID = () =>
   'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, character => {
@@ -26,10 +28,19 @@ function ensureRandomUUID() {
   }
 }
 
+function ensureStructuredClone() {
+  if (globalThis.structuredClone) return;
+  // youtubei.js's player sandbox expects this browser global. The values it
+  // clones here are plain player-parser data, so JSON cloning is sufficient
+  // for React Native versions that do not expose structuredClone.
+  globalThis.structuredClone = value => JSON.parse(JSON.stringify(value));
+}
+
 export async function getYouTubeClient() {
   if (!clientPromise) {
     clientPromise = (async () => {
       ensureRandomUUID();
+      ensureStructuredClone();
       return Innertube.create({
         retrieve_player: false,
         enable_safety_mode: true,
@@ -42,6 +53,71 @@ export async function getYouTubeClient() {
     });
   }
   return clientPromise;
+}
+
+// Keep download resolution separate from the search client. Search deliberately
+// avoids player requests and remains fast; download resolution asks for the
+// streaming formats returned with the video info.
+export async function getYouTubeDownloadClient() {
+  if (!downloadClientPromise) {
+    downloadClientPromise = (async () => {
+      ensureRandomUUID();
+      ensureStructuredClone();
+      const evaluator = NativeModules.YouTubeEvaluator;
+      if (!evaluator) throw new Error('Update the app to enable YouTube downloads');
+      Platform.load({...Platform.shim, eval: async data => {
+        const result = JSON.parse(JSON.parse(await evaluator.evaluate(data.output)));
+        if (result.error) throw new Error(`Video URL evaluation failed: ${result.error}`);
+        return result.value;
+      }});
+      return Innertube.create({
+        // The TV/MWeb clients commonly return a signed, muxed MP4 directly,
+        // so no player-code evaluation is needed for the normal download path.
+        client_type: 'MWEB',
+        retrieve_player: true,
+        enable_safety_mode: true,
+        lang: 'en',
+        location: 'US',
+      });
+    })().catch(error => {
+      downloadClientPromise = null;
+      throw error;
+    });
+  }
+  return downloadClientPromise;
+}
+
+export async function getYouTubeDownloadFormat(videoId, itag) {
+  if (!videoId) throw new Error('A YouTube video id is required');
+  const client = await getYouTubeDownloadClient();
+  let lastError;
+  for (const playbackClient of ['MWEB', 'TV_SIMPLY']) {
+    try {
+      const info = await client.getBasicInfo(videoId, {client: playbackClient});
+      const formats = [
+        ...(info?.streaming_data?.formats || []),
+        ...(info?.streaming_data?.adaptive_formats || []),
+      ];
+      const format = itag
+        ? formats.find(item => item.itag === Number(itag))
+        : formats.find(item =>
+            item.has_video &&
+            item.has_audio &&
+            item.mime_type?.startsWith('video/mp4') &&
+            (item.url || item.signature_cipher || item.cipher),
+          );
+      if (format && (format.url || format.signature_cipher || format.cipher)) {
+        const url = await format.decipher(client.session.player);
+        return {...format, url};
+      }
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error(
+    lastError?.message ||
+      'YouTube did not provide a directly downloadable combined video/audio MP4',
+  );
 }
 
 const readText = value => {

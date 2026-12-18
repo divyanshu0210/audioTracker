@@ -54,13 +54,37 @@ const WeeklyReportCard = ({currentWeek, mentee, mentorId}) => {
               <WatchTimePieChart
                 startDate={currentWeek[0]}
                 endDate={currentWeek[currentWeek.length - 1]}
+                remoteUserId={mentee?.id}
+                mentorId={mentorId}
+                dates={currentWeek}
               />
               <WeekReport
                 startDate={currentWeek[0]}
                 endDate={currentWeek[currentWeek.length - 1]}
+                remoteUserId={mentee?.id}
+                mentorId={mentorId}
+                dates={currentWeek}
               />
               <View style={styles.sectionDivider} />
               <SadhanaWeeklyReport dates={currentWeek} heading="Weekly Sadhana Scores" />
+            </>
+          )}
+          {mentee?.id && (
+            <>
+              <WatchTimePieChart
+                startDate={currentWeek[0]}
+                endDate={currentWeek[currentWeek.length - 1]}
+                remoteUserId={mentee.id}
+                mentorId={mentorId}
+                dates={currentWeek}
+              />
+              <WeekReport
+                startDate={currentWeek[0]}
+                endDate={currentWeek[currentWeek.length - 1]}
+                remoteUserId={mentee.id}
+                mentorId={mentorId}
+                dates={currentWeek}
+              />
             </>
           )}
           {mentee?.id && (

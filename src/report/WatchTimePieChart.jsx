@@ -10,9 +10,10 @@ import {PieChart} from 'react-native-gifted-charts';
 import {Text as SvgText} from 'react-native-svg';
 import PropTypes from 'prop-types';
 import {fetchWatchTimeData} from '../database/pie';
+import {fetchWeeklyWatchDataFromBackend} from '../appMentorBackend/reportMgt';
 import {useFocusEffect} from '@react-navigation/core';
 
-const WatchTimePieChart = ({startDate, endDate}) => {
+const WatchTimePieChart = ({startDate, endDate, remoteUserId, dates}) => {
   const [pieData, setPieData] = useState([]);
   const [baseData, setBaseData] = useState([]);
   const [detailedData, setDetailedData] = useState([]);
@@ -23,7 +24,9 @@ const WatchTimePieChart = ({startDate, endDate}) => {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await fetchWatchTimeData(startDate, endDate);
+      const data = remoteUserId
+        ? (await fetchWeeklyWatchDataFromBackend(dates, remoteUserId)).sources
+        : await fetchWatchTimeData(startDate, endDate);
 
       let youtubeTotal = 0;
       const youtubeChannels = [];
@@ -76,7 +79,7 @@ const WatchTimePieChart = ({startDate, endDate}) => {
     } finally {
       setLoading(false);
     }
-  }, [startDate, endDate]);
+  }, [startDate, endDate, remoteUserId, dates]);
 
   useFocusEffect(
     useCallback(() => {
@@ -101,23 +104,25 @@ const handleSliceClick = index => {
   // the initial load, when there is no chart data to preserve the layout.
   if (loading && pieData.length === 0) {
     return (
-      <ActivityIndicator size="large" color="#000" style={{marginTop: 20}} />
+      <View style={[styles.container, styles.loadingContainer]}>
+        <ActivityIndicator size="large" color="#000" />
+      </View>
     );
   }
 
   if (error && pieData.length === 0) {
     return (
-      <Text style={{textAlign: 'center', marginTop: 20, color: 'red'}}>
-        {error}
-      </Text>
+      <View style={[styles.container, styles.loadingContainer]}>
+        <Text style={{textAlign: 'center', color: 'red'}}>{error}</Text>
+      </View>
     );
   }
 
   if (pieData.length < 1) {
     return (
-      <Text style={{textAlign: 'center', marginTop: 20}}>
-        No watch data available
-      </Text>
+      <View style={[styles.container, styles.loadingContainer]}>
+        <Text style={{textAlign: 'center'}}>No watch data available</Text>
+      </View>
     );
   }
 
@@ -196,6 +201,7 @@ const getYtColor = i =>
 const styles = StyleSheet.create({
   container: {
     padding: 8,
+    minHeight: 190,
     borderRadius: 12,
     // marginHorizontal: 10,
     // marginBottom: 10,
@@ -204,6 +210,10 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  loadingContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     fontSize: 12,

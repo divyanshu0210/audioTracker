@@ -200,6 +200,70 @@ export const fetchWatchHistoryByDatefromBackend = async (date, userId) => {
   }
 };
 
+export const fetchWeeklyWatchDataFromBackend = async (dates, userId, mentorId) => {
+  if (!userId || !dates?.length) {
+    return {aggregated: [], totalWatchTime: 0, totalNewWatchTime: 0, totalUnfltrdWatchTime: 0, sources: []};
+  }
+
+  const sortedDates = [...dates].sort();
+  const response = await axios.get(`${BASE_URL}/report/watch-history-by-range/`, {
+    params: {
+      userId,
+      mentor_id: mentorId,
+      from: sortedDates[0],
+      to: sortedDates[sortedDates.length - 1],
+    },
+  });
+  const rows = (response.data || []).map(toWatchHistoryRow);
+  const byVideo = new Map();
+  const sourceTotals = new Map();
+
+  rows.forEach(row => {
+    const key = row.source_id || row.id || row.videoId;
+    const existing = byVideo.get(key);
+    const totalWatchTime = Number(row.watchTimePerDay || 0);
+    const totalNewWatchTime = Number(row.newWatchTimePerDay || 0);
+    const totalUnfltrdWatchTime = Number(row.unfltrdWatchTimePerDay || 0);
+    if (existing) {
+      existing.totalWatchTime += totalWatchTime;
+      existing.totalNewWatchTime += totalNewWatchTime;
+      existing.totalUnfltrdWatchTime += totalUnfltrdWatchTime;
+      existing.mergedIntervals = existing.mergedIntervals.concat(row.watchedIntervals || []);
+    } else {
+      byVideo.set(key, {
+        ...row,
+        videoId: row.source_id || row.videoId,
+        totalWatchTime,
+        totalNewWatchTime,
+        totalUnfltrdWatchTime,
+        mergedIntervals: row.watchedIntervals || [],
+      });
+    }
+
+    const source = row.type?.startsWith('youtube')
+      ? 'Youtube'
+      : row.type === 'device_file'
+        ? 'Device'
+        : row.type === 'iskcon_file'
+          ? 'ISKCON'
+          : 'Drive';
+    sourceTotals.set(source, (sourceTotals.get(source) || 0) + totalUnfltrdWatchTime);
+  });
+
+  const colors = {Youtube: '#FF4C4C', Device: '#00D97E', Drive: '#4D9FFF', ISKCON: '#FFB800'};
+  const sources = [...sourceTotals.entries()]
+    .filter(([, time]) => time > 0)
+    .map(([name, time]) => ({name, time, color: colors[name]}));
+
+  return {
+    aggregated: [...byVideo.values()],
+    totalWatchTime: rows.reduce((sum, row) => sum + Number(row.watchTimePerDay || 0), 0),
+    totalNewWatchTime: rows.reduce((sum, row) => sum + Number(row.newWatchTimePerDay || 0), 0),
+    totalUnfltrdWatchTime: rows.reduce((sum, row) => sum + Number(row.unfltrdWatchTimePerDay || 0), 0),
+    sources,
+  };
+};
+
 function prepareVideoReportPayload(videoItem, watchData, userId, driveCopyId) {
   const isYouTube = videoItem.type?.startsWith('youtube');
 

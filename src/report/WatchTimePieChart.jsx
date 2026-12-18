@@ -13,7 +13,7 @@ import {fetchWatchTimeData} from '../database/pie';
 import {fetchWeeklyWatchDataFromBackend} from '../appMentorBackend/reportMgt';
 import {useFocusEffect} from '@react-navigation/core';
 
-const WatchTimePieChart = ({startDate, endDate, remoteUserId, dates}) => {
+const WatchTimePieChart = ({startDate, endDate, remoteUserId, mentorId, dates}) => {
   const [pieData, setPieData] = useState([]);
   const [baseData, setBaseData] = useState([]);
   const [detailedData, setDetailedData] = useState([]);
@@ -25,8 +25,10 @@ const WatchTimePieChart = ({startDate, endDate, remoteUserId, dates}) => {
     try {
       setLoading(true);
       const data = remoteUserId
-        ? (await fetchWeeklyWatchDataFromBackend(dates, remoteUserId)).sources
+        ? (await fetchWeeklyWatchDataFromBackend(dates, remoteUserId, mentorId)).sources
         : await fetchWatchTimeData(startDate, endDate);
+
+      setError(null);
 
       let youtubeTotal = 0;
       const youtubeChannels = [];
@@ -79,7 +81,7 @@ const WatchTimePieChart = ({startDate, endDate, remoteUserId, dates}) => {
     } finally {
       setLoading(false);
     }
-  }, [startDate, endDate, remoteUserId, dates]);
+  }, [startDate, endDate, remoteUserId, mentorId, dates]);
 
   useFocusEffect(
     useCallback(() => {

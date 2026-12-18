@@ -340,7 +340,7 @@ export async function onDisplayNotification(title, body) {
   }
 }
 
-export async function scheduleSadhanaReminder({hour = 21, minute = 30, skipToday = false} = {}) {
+export async function scheduleSadhanaReminder({hour = 10, minute = 0, skipToday = false} = {}) {
   try {
     await notifee.requestPermission();
     const channelId = await sadhanaChannel();

@@ -97,13 +97,15 @@ const handleSliceClick = index => {
 };
 
 
-  if (loading) {
+  // Keep the previous chart mounted during refreshes. Only show the loader on
+  // the initial load, when there is no chart data to preserve the layout.
+  if (loading && pieData.length === 0) {
     return (
       <ActivityIndicator size="large" color="#000" style={{marginTop: 20}} />
     );
   }
 
-  if (error) {
+  if (error && pieData.length === 0) {
     return (
       <Text style={{textAlign: 'center', marginTop: 20, color: 'red'}}>
         {error}

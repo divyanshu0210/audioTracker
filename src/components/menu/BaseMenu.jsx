@@ -116,7 +116,7 @@ const {setSelectedNote} = useNotesStore(
           <DriveMenuItems item={item} screen={screen} hideMenu={hideMenu} />
         );
       case ItemTypes.YOUTUBE:
-        return <YTMenuItems item={item} screen={screen} hideMenu={hideMenu} />;
+        return <YTMenuItems item={item} screen={screen} hideMenu={hideMenu} visible={visible} />;
       case ItemTypes.ISKCON:
         return <IskconMenuItems item={item} hideMenu={hideMenu} />;
       default:

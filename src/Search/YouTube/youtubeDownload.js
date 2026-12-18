@@ -1,4 +1,4 @@
-import {ToastAndroid} from 'react-native';
+import {Alert, ToastAndroid} from 'react-native';
 import RNFS from 'react-native-fs';
 import {upsertItem} from '../../database/C';
 import {enqueueDownload} from '../../backgroundService/backgroundDownloadService';
@@ -7,17 +7,19 @@ import {durationToSeconds} from './youtubeItems';
 
 const safePart = value => String(value || 'youtube').replace(/[^a-zA-Z0-9._-]/g, '_');
 
-export const getYouTubeLocalFilePath = (sourceId, title) =>
-  `${RNFS.ExternalDirectoryPath}/youtube_${safePart(sourceId)}_${safePart(title)}.mp4`;
+export const getYouTubeLocalFilePath = (sourceId, title, extension = 'mp4') =>
+  `${RNFS.ExternalDirectoryPath}/youtube_${safePart(sourceId)}_${safePart(title)}.${extension}`;
 
-export const enqueueYouTubeDownload = async video => {
+export const enqueueYouTubeDownload = async (video, mediaType = 'video') => {
   const sourceId = video?.source_id || video?.id;
   if (!sourceId) throw new Error('This result has no YouTube video id');
 
-  const localPath = getYouTubeLocalFilePath(sourceId, video.title);
-  if (await RNFS.exists(localPath)) {
+  const existingPath = video.file_path && !String(video.file_path).startsWith('http') ? video.file_path : null;
+  const defaultPath = getYouTubeLocalFilePath(sourceId, video.title);
+  if ((existingPath && await RNFS.exists(existingPath)) ||
+      (mediaType === 'video' && await RNFS.exists(defaultPath))) {
     ToastAndroid.show('Already downloaded', ToastAndroid.SHORT);
-    return {alreadyDownloaded: true, localPath};
+    return {alreadyDownloaded: true, localPath: existingPath || defaultPath};
   }
 
   const item = await upsertItem({
@@ -29,8 +31,19 @@ export const enqueueYouTubeDownload = async video => {
     in_show: 0,
   });
   if (!item?.id) throw new Error('Could not save the YouTube item');
+  if (item.file_path && !String(item.file_path).startsWith('http') && await RNFS.exists(item.file_path)) {
+    ToastAndroid.show('Already downloaded. Remove the existing download to change format.', ToastAndroid.LONG);
+    return {alreadyDownloaded: true, localPath: item.file_path};
+  }
 
-  const format = await getYouTubeDownloadFormat(sourceId);
+  const format = await getYouTubeDownloadFormat(sourceId, undefined, mediaType);
+  const mimeType = (format.mime_type || 'video/mp4').split(';')[0];
+  const extension = mediaType === 'audio' ? (mimeType === 'audio/webm' ? 'webm' : 'm4a') : 'mp4';
+  const localPath = getYouTubeLocalFilePath(sourceId, video.title, extension);
+  if (await RNFS.exists(localPath)) {
+    ToastAndroid.show('Already downloaded', ToastAndroid.SHORT);
+    return {alreadyDownloaded: true, localPath};
+  }
   await enqueueDownload({
     id: item.id,
     sourceId: `youtube_download:${sourceId}`,
@@ -38,11 +51,20 @@ export const enqueueYouTubeDownload = async video => {
     url: format.url,
     localPath,
     type: 'youtube_video',
-    mimeType: format.mime_type || 'video/mp4',
+    mimeType,
     youtubeVideoId: sourceId,
     youtubeItag: format.itag,
   });
 
   ToastAndroid.show('Preparing YouTube download. See notification for details', ToastAndroid.LONG);
   return {alreadyDownloaded: false, localPath, item};
+};
+
+export const chooseYouTubeDownload = (video, onError) => {
+  const download = mediaType => enqueueYouTubeDownload(video, mediaType).catch(onError);
+  Alert.alert('Download', 'Choose a format', [
+    {text: 'Cancel', style: 'cancel'},
+    {text: 'Audio only', onPress: () => download('audio')},
+    {text: 'Video', onPress: () => download('video')},
+  ]);
 };

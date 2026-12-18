@@ -87,19 +87,34 @@ export async function getYouTubeDownloadClient() {
   return downloadClientPromise;
 }
 
-export async function getYouTubeDownloadFormat(videoId, itag) {
+export async function getYouTubeDownloadFormat(videoId, itag, mediaType = 'video') {
   if (!videoId) throw new Error('A YouTube video id is required');
   const client = await getYouTubeDownloadClient();
   let lastError;
-  for (const playbackClient of ['MWEB', 'TV_SIMPLY']) {
+  const playbackClients = mediaType === 'audio'
+    ? ['VISIONOS', 'MWEB', 'TV_SIMPLY']
+    : ['MWEB', 'TV_SIMPLY'];
+  for (const playbackClient of playbackClients) {
     try {
       const info = await client.getBasicInfo(videoId, {client: playbackClient});
       const formats = [
         ...(info?.streaming_data?.formats || []),
         ...(info?.streaming_data?.adaptive_formats || []),
       ];
+      const available = item => item.url || item.signature_cipher || item.cipher;
+      const audioFormats = formats.filter(item =>
+        item.has_audio && !item.has_video && !item.has_text &&
+        (item.mime_type?.startsWith('audio/mp4') || item.mime_type?.startsWith('audio/webm')) &&
+        available(item),
+      );
       const format = itag
         ? formats.find(item => item.itag === Number(itag))
+        : mediaType === 'audio'
+        ? audioFormats.find(item => item.itag === 139 && item.is_original) ||
+          audioFormats.find(item => item.itag === 139) ||
+          audioFormats.find(item => item.mime_type.startsWith('audio/mp4') && item.is_original) ||
+          audioFormats.find(item => item.mime_type.startsWith('audio/mp4')) ||
+          audioFormats.find(item => item.is_original) || audioFormats[0]
         : formats.find(item =>
             item.has_video &&
             item.has_audio &&
@@ -116,7 +131,9 @@ export async function getYouTubeDownloadFormat(videoId, itag) {
   }
   throw new Error(
     lastError?.message ||
-      'YouTube did not provide a directly downloadable combined video/audio MP4',
+      (mediaType === 'audio'
+        ? 'YouTube did not provide a directly downloadable audio format'
+        : 'YouTube did not provide a directly downloadable combined video/audio MP4'),
   );
 }
 

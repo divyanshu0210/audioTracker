@@ -729,8 +729,10 @@ const BacePlayer = () => {
         item: currentItem,
       });
       const tempIsAudio =
-        source_type !== 'youtube_video' && source_type !== 'youtube_download' &&
-        isAudioFile(currentItem?.mimeType);
+        source_type !== 'youtube_video' &&
+        (source_type === 'youtube_download'
+          ? /\.(m4a|webm)$/i.test(currentItem?.file_path || '')
+          : isAudioFile(currentItem?.mimeType));
       setIsAudio(tempIsAudio);
       isVideoRef.current = !tempIsAudio;
 

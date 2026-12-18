@@ -52,6 +52,24 @@ test('does not queue when a format cannot be resolved', async () => {
   expect(enqueueDownload).not.toHaveBeenCalled();
 });
 
+test('queues an audio-only stream with an audio file extension and MIME type', async () => {
+  getYouTubeDownloadFormat.mockResolvedValue({url: 'https://example.com/audio', mime_type: 'audio/mp4; codecs="mp4a.40.2"', itag: 140});
+  await enqueueYouTubeDownload({id: 'abc123', title: 'Example'}, 'audio');
+  expect(getYouTubeDownloadFormat).toHaveBeenCalledWith('abc123', undefined, 'audio');
+  expect(enqueueDownload).toHaveBeenCalledWith(expect.objectContaining({
+    localPath: '/app/files/youtube_abc123_Example.m4a',
+    mimeType: 'audio/mp4', youtubeItag: 140,
+  }));
+});
+
+test('does not replace an existing download in the database', async () => {
+  upsertItem.mockResolvedValue({id: 42, file_path: '/app/files/existing.mp4'});
+  RNFS.exists.mockResolvedValue(true);
+  await expect(enqueueYouTubeDownload({id: 'abc123', title: 'Example'}, 'audio'))
+    .resolves.toMatchObject({alreadyDownloaded: true, localPath: '/app/files/existing.mp4'});
+  expect(getYouTubeDownloadFormat).not.toHaveBeenCalled();
+});
+
 test('rejects a missing video id', async () => {
   await expect(enqueueYouTubeDownload({title: 'Example'})).rejects.toThrow('video id');
   expect(upsertItem).not.toHaveBeenCalled();

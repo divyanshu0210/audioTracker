@@ -4,6 +4,7 @@ import {
   FlatList,
   StyleSheet,
   Text,
+  ToastAndroid,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -12,7 +13,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {continueYouTubeSearch, getYouTubeCollection} from './youtubeSearch';
 import {YouTubeSearchResult} from './YouTubeSearchScreen';
 import {persistYouTubeVideosForPlayback} from './youtubeItems';
-import {enqueueYouTubeDownload} from './youtubeDownload';
+import {chooseYouTubeDownload} from './youtubeDownload';
 
 export default function YouTubeCollectionScreen() {
   const navigation = useNavigation();
@@ -113,12 +114,11 @@ export default function YouTubeCollectionScreen() {
     });
   };
 
-  const downloadItem = async item => {
-    try {
-      await enqueueYouTubeDownload(item);
-    } catch (error) {
+  const downloadItem = item => {
+    chooseYouTubeDownload(item, error => {
       console.warn('YouTube download failed:', error?.message || error);
-    }
+      ToastAndroid.show(error?.message || 'Could not prepare download', ToastAndroid.LONG);
+    });
   };
 
   const pageTitle = collection?.title || fallbackTitle || 'YouTube';

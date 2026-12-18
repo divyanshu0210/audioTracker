@@ -32,6 +32,35 @@ test('refreshes the specific format used for a partial download', async () => {
   expect(mockGetBasicInfo).toHaveBeenCalledWith('abc', {client: 'MWEB'});
 });
 
+test('selects an audio-only MP4 and deciphers its URL', async () => {
+  mockGetBasicInfo.mockResolvedValue({streaming_data: {adaptive_formats: [
+    {itag: 18, url: 'https://example.com/video', has_video: true, has_audio: true, mime_type: 'video/mp4'},
+    {itag: 140, url: 'https://example.com/audio', has_video: false, has_audio: true,
+      mime_type: 'audio/mp4; codecs="mp4a.40.2"', is_original: true,
+      decipher: jest.fn().mockResolvedValue('https://example.com/audio-deciphered')},
+  ]}});
+  await expect(getYouTubeDownloadFormat('abc', undefined, 'audio')).resolves.toMatchObject({
+    itag: 140, url: 'https://example.com/audio-deciphered',
+  });
+  expect(mockGetBasicInfo).toHaveBeenCalledWith('abc', {client: 'VISIONOS'});
+});
+
+test('prefers the tested audio format over a higher bitrate format', async () => {
+  mockGetBasicInfo.mockResolvedValue({streaming_data: {adaptive_formats: [
+    {itag: 140, url: 'https://example.com/high', has_audio: true, mime_type: 'audio/mp4', is_original: true},
+    {itag: 139, url: 'https://example.com/low', has_audio: true, mime_type: 'audio/mp4', is_original: true,
+      decipher: jest.fn().mockResolvedValue('https://example.com/low')},
+  ]}});
+  await expect(getYouTubeDownloadFormat('abc', undefined, 'audio')).resolves.toMatchObject({itag: 139});
+});
+
+test('rejects audio selection if only combined video is available', async () => {
+  mockGetBasicInfo.mockResolvedValue({streaming_data: {formats: [
+    {itag: 18, url: 'https://example.com/video', has_video: true, has_audio: true, mime_type: 'video/mp4'},
+  ]}});
+  await expect(getYouTubeDownloadFormat('abc', undefined, 'audio')).rejects.toThrow('audio format');
+});
+
 test('reports ciphered formats with no usable URL', async () => {
   mockGetBasicInfo.mockResolvedValue({streaming_data: {formats: [
     {itag: 18, url: '', has_video: true, has_audio: true, mime_type: 'video/mp4'},

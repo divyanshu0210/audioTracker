@@ -458,7 +458,11 @@ const resumableDownloadSingleFile = async file => {
       // itag each time so an existing partial file never changes formats.
       const {getYouTubeDownloadFormat} = await import('../Search/YouTube/youtubeSearch');
       url = (await Promise.race([
-        getYouTubeDownloadFormat(file.youtubeVideoId, file.youtubeItag),
+        getYouTubeDownloadFormat(
+          file.youtubeVideoId,
+          file.youtubeItag,
+          file.mimeType?.startsWith('audio/') ? 'audio' : 'video',
+        ),
         new Promise((_, reject) => setTimeout(() => reject(new Error('Video URL lookup timed out')), 30000)),
       ])).url;
     }
@@ -484,7 +488,7 @@ const resumableDownloadSingleFile = async file => {
     });
     await updateItemFields(file.id, {
       file_path: file.localPath,
-      ...(file.youtubeVideoId ? {mimeType: 'video/mp4'} : {}),
+      ...(file.youtubeVideoId ? {mimeType: file.mimeType || 'video/mp4'} : {}),
     });
     useDownloadStore.getState().notifyDownloadsChanged();
     if (file.type === 'device_file') {

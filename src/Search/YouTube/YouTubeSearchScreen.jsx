@@ -25,7 +25,7 @@ import {
   searchYouTube,
 } from './youtubeSearch';
 import {persistYouTubeVideosForPlayback} from './youtubeItems';
-import {enqueueYouTubeDownload} from './youtubeDownload';
+import {chooseYouTubeDownload} from './youtubeDownload';
 
 const FILTERS = [
   {key: 'all', label: 'All'},
@@ -225,13 +225,11 @@ export default function YouTubeSearchScreen() {
     });
   };
 
-  const downloadResult = async item => {
-    try {
-      await enqueueYouTubeDownload(item);
-    } catch (downloadError) {
+  const downloadResult = item => {
+    chooseYouTubeDownload(item, downloadError => {
       console.warn('YouTube download failed:', downloadError?.message || downloadError);
       ToastAndroid.show(downloadError?.message || 'Could not prepare download', ToastAndroid.LONG);
-    }
+    });
   };
 
   const listHeader = (

@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View} from 'react-native';
 import {SADHANA_FIELDS} from '../sadhanaReminder/sadhanaFields';
 import {getSadhanaScore} from '../database/sadhanaScores';
-import {fetchSadhanaScoresFromBackend} from '../appMentorBackend/reportMgt';
+import {commentSadhanaScores, fetchSadhanaScoresFromBackend} from '../appMentorBackend/reportMgt';
 
 const fieldDefinitions = SADHANA_FIELDS.map(field => ({
   ...field,
@@ -50,6 +50,8 @@ const loadScores = async (dates, remoteUserId, mentorId) => {
 
 const SadhanaWeeklyReport = ({dates, heading, daily = false, remoteUserId, mentorId, onFill, refreshKey}) => {
   const [scores, setScores] = useState(null);
+  const [comment, setComment] = useState('');
+  const [commentBusy, setCommentBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -60,6 +62,29 @@ const SadhanaWeeklyReport = ({dates, heading, daily = false, remoteUserId, mento
       active = false;
     };
   }, [dates, remoteUserId, mentorId, refreshKey]);
+
+  const submittedDates = dates.filter(date => scores?.[date]);
+
+  const submitComment = async () => {
+    const text = comment.trim();
+    if (!remoteUserId || !mentorId || !submittedDates.length || !text) return;
+    setCommentBusy(true);
+    try {
+      await commentSadhanaScores({
+        userId: remoteUserId,
+        mentorId,
+        dates: submittedDates,
+        comment: text,
+      });
+      const refreshed = await loadScores(dates, remoteUserId, mentorId);
+      setScores(refreshed);
+      setComment('');
+    } catch (error) {
+      console.warn('Could not send Sadhana comment:', error);
+    } finally {
+      setCommentBusy(false);
+    }
+  };
 
   if (!scores) return <ActivityIndicator style={styles.loading} color="#1976d2" />;
 
@@ -123,6 +148,41 @@ const SadhanaWeeklyReport = ({dates, heading, daily = false, remoteUserId, mento
           );
         })}
       </View>
+      {remoteUserId && mentorId && (
+        <View style={[styles.reviewBox, !submittedDates.length && styles.disabledReviewBox]}>
+          <View style={styles.reviewHeader}>
+            <Text style={styles.reviewTitle}>{daily ? 'Comment on this day' : 'Comment on this week'}</Text>
+            <Text style={styles.reviewStatus}>
+              {submittedDates.length
+                ? `${submittedDates.length} submitted day${submittedDates.length === 1 ? '' : 's'}`
+                : 'Not submitted'}
+            </Text>
+          </View>
+          {submittedDates.flatMap(date => (scores[date]?.comments || []).map(item => (
+            <View key={`${date}-${item.id}`} style={styles.existingComment}>
+              {!daily && <Text style={styles.commentDate}>{date}</Text>}
+              <Text style={styles.existingCommentText}>{item.remarks}</Text>
+            </View>
+          )))}
+          <TextInput
+            value={comment}
+            onChangeText={setComment}
+            placeholder="Write a comment"
+            placeholderTextColor="#777"
+            multiline
+            editable={submittedDates.length > 0 && !commentBusy}
+            style={styles.reviewInput}
+          />
+          <View style={styles.reviewActions}>
+            <TouchableOpacity
+              disabled={commentBusy || !comment.trim() || !submittedDates.length}
+              onPress={submitComment}
+              style={[styles.sendButton, (commentBusy || !comment.trim() || !submittedDates.length) && styles.disabledButton]}>
+              <Text style={styles.sendButtonText}>{commentBusy ? 'Sending…' : 'Send comment'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </View>
   );
 };
@@ -147,6 +207,20 @@ const styles = StyleSheet.create({
   fieldValue: {fontSize: 10, fontWeight: '700', color: '#1976d2', textAlign: 'right'},
   notesRow: {width: '100%', alignItems: 'flex-start', paddingVertical: 8},
   notesValue: {flex: 1, textAlign: 'right', color: '#4b5563', fontWeight: '500'},
+  reviewBox: {marginTop: 8, padding: 8, backgroundColor: '#fff8e1', borderRadius: 7, borderWidth: 1, borderColor: '#f0d889'},
+  disabledReviewBox: {backgroundColor: '#f1f3f5', borderColor: '#d1d5db', opacity: 0.85},
+  reviewHeader: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5},
+  reviewTitle: {fontSize: 11, fontWeight: '700', color: '#333'},
+  reviewStatus: {fontSize: 11, fontWeight: '700', color: '#b26a00'},
+  existingComment: {paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: '#f0e2b6'},
+  commentDate: {fontSize: 9, color: '#8a6d1d', marginBottom: 1},
+  existingCommentText: {fontSize: 10, color: '#4b5563'},
+  approved: {color: '#16803c'},
+  reviewInput: {minHeight: 34, maxHeight: 70, paddingHorizontal: 7, paddingVertical: 5, backgroundColor: '#fff', borderWidth: 1, borderColor: '#ddd', borderRadius: 5, color: '#000', fontSize: 11},
+  reviewActions: {flexDirection: 'row', justifyContent: 'flex-end', gap: 6, marginTop: 6},
+  sendButton: {paddingHorizontal: 10, paddingVertical: 6, borderRadius: 5, backgroundColor: '#16803c'},
+  sendButtonText: {fontSize: 10, fontWeight: '700', color: '#fff'},
+  disabledButton: {opacity: 0.5},
 });
 
 export default SadhanaWeeklyReport;

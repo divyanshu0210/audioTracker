@@ -57,6 +57,16 @@ export const fetchSadhanaScoresFromBackend = async (userId, mentorId, dates) => 
   return Object.fromEntries((response.data || []).map(score => [score.date, score]));
 };
 
+export const commentSadhanaScores = async ({userId, mentorId, dates, comment}) => {
+  const response = await axios.post(`${BASE_URL}/report/review-sadhana-score/`, {
+    userId,
+    mentorId,
+    dates,
+    comment,
+  });
+  return response.data;
+};
+
 export const saveDatatoBackend = async item => {
   try {
     const videoId = item.source_id;

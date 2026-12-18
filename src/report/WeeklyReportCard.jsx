@@ -63,6 +63,14 @@ const WeeklyReportCard = ({currentWeek, mentee, mentorId}) => {
               <SadhanaWeeklyReport dates={currentWeek} heading="Weekly Sadhana Scores" />
             </>
           )}
+          {mentee?.id && (
+            <SadhanaWeeklyReport
+              dates={currentWeek}
+              heading="Weekly Sadhana Scores"
+              remoteUserId={mentee.id}
+              mentorId={mentorId}
+            />
+          )}
           {(mentee?.id || (__DEV__ && !mentee)) && (
             <MenteeYouTubeSearches
               local={!mentee}

@@ -29,6 +29,8 @@ import {useAppState} from '../contexts/AppStateContext';
 import { navigationRef } from '../handlers/navigationRef';
 import {useMenteeRefresh} from '../appMentor/useMenteeStatusRefresh';
 import DotsLoader from '../components/DotsLoader';
+import {getSadhanaScore} from '../database/sadhanaScores';
+import {fetchSadhanaScoresFromBackend} from '../appMentorBackend/reportMgt';
 
 const ACHIEVEMENT_BANDS = [
   {min: 100, color: '#1B5E20'}, // Goal crushed
@@ -82,7 +84,41 @@ const CalendarProgress = () => {
   const {userInfo} = useAppState();
   const [hourlyMap, setHourlyMap] = useState([]);
   const [hourlyLoading, setHourlyLoading] = useState(true);
+  const [sadhanaScores, setSadhanaScores] = useState({});
   const hourlyRequestRef = useRef(0);
+
+  const getMonthDates = useCallback(month => {
+    const [year, monthNumber] = month.split('-').map(Number);
+    const lastDay = new Date(year, monthNumber, 0).getDate();
+    return Array.from({length: lastDay}, (_, index) =>
+      `${year}-${String(monthNumber).padStart(2, '0')}-${String(index + 1).padStart(2, '0')}`,
+    );
+  }, []);
+
+  const loadSadhanaScores = useCallback(async () => {
+    const dates = getMonthDates(currentMonth);
+    try {
+      if (mentee?.id) {
+        setSadhanaScores(
+          await fetchSadhanaScoresFromBackend(mentee.id, userInfo?.id, dates),
+        );
+        return;
+      }
+      const entries = await Promise.all(
+        dates.map(async date => [date, await getSadhanaScore(date)]),
+      );
+      setSadhanaScores(Object.fromEntries(entries));
+    } catch (error) {
+      console.warn('Could not load Sadhana calendar status:', error);
+      setSadhanaScores({});
+    }
+  }, [currentMonth, getMonthDates, mentee?.id, userInfo?.id]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadSadhanaScores();
+    }, [loadSadhanaScores]),
+  );
 
   // Whichever week the bar chart is showing, so swiping it moves both. Wait
   // until the chart reports its week instead of briefly showing a separate
@@ -427,6 +463,12 @@ const CalendarProgress = () => {
             };
             const isToday = dateKey === today;
             const isSelected = dateKey === selectedDate;
+            const sadhanaScore = sadhanaScores[dateKey];
+            const sadhanaStatus = sadhanaScore
+              ? mentee && sadhanaScore.reviewStatus === 'approved'
+                ? 'approved'
+                : 'filled'
+              : 'empty';
             // Get the color based on achievement percentage
             const achievementColor = getAchievementColor(
               dayData.totalUnfltrdWatchTime,
@@ -466,6 +508,9 @@ const CalendarProgress = () => {
                       ]}>
                       {date.day}
                     </Text>
+                    {!isFutureDate && (
+                      <View style={[styles.sadhanaStatusDot, styles[`sadhanaStatus_${sadhanaStatus}`]]} />
+                    )}
                   </View>
 
                   <View style={styles.spacer} />
@@ -557,6 +602,7 @@ const styles = StyleSheet.create({
     height: 18,
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
   },
   dayText: {
     fontSize: 12,
@@ -571,6 +617,23 @@ const styles = StyleSheet.create({
     color: 'black',
     // marginVertical: 2,
   },
+  sadhanaStatusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    position: 'absolute',
+    right: -4,
+    bottom: -2,
+    borderWidth: 1,
+    borderColor: '#fff',
+  },
+  sadhanaStatus_empty: {backgroundColor: '#d1d5db'},
+  sadhanaStatus_filled: {backgroundColor: '#f59e0b'},
+  sadhanaStatus_approved: {backgroundColor: '#16a34a'},
+  sadhanaLegend: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2, marginBottom: 6},
+  sadhanaLegendTitle: {fontSize: 9, fontWeight: '700', color: '#374151'},
+  sadhanaLegendItem: {flexDirection: 'row', alignItems: 'center', gap: 3},
+  sadhanaLegendText: {fontSize: 9, color: '#6b7280'},
   intensityBar: {
     height: 4,
     width: '80%',

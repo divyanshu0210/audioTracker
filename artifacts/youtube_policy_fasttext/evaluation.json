@@ -1,0 +1,147 @@
+{
+  "train_examples": 108566,
+  "test_examples": 26075,
+  "metrics": {
+    "block": {
+      "precision": 0.9907817109144543,
+      "recall": 0.9645421186981493,
+      "f1": 0.9774858528698464,
+      "support": 25072
+    },
+    "pass": {
+      "precision": 0.4667066586682663,
+      "recall": 0.7756729810568295,
+      "f1": 0.5827715355805244,
+      "support": 1003
+    }
+  },
+  "metrics_by_language": {
+    "en": {
+      "block": {
+        "precision": 0.9968067348864214,
+        "recall": 0.964943094000281,
+        "f1": 0.9806161425052654,
+        "support": 14234
+      },
+      "pass": {
+        "precision": 0.4954499494438827,
+        "recall": 0.9176029962546817,
+        "f1": 0.6434668417596848,
+        "support": 534
+      }
+    },
+    "hi": {
+      "block": {
+        "precision": 0.982639554958757,
+        "recall": 0.9637817497648166,
+        "f1": 0.9731193009118542,
+        "support": 10630
+      },
+      "pass": {
+        "precision": 0.4279346210995542,
+        "recall": 0.6140724946695096,
+        "f1": 0.5043782837127846,
+        "support": 469
+      }
+    },
+    "unknown": {
+      "block": {
+        "precision": 1.0,
+        "recall": 0.9759615384615384,
+        "f1": 0.9878345498783455,
+        "support": 208
+      },
+      "pass": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    }
+  },
+  "confusion_matrix": {
+    "actual_block": {
+      "__label__block": 24183,
+      "__label__pass": 889
+    },
+    "actual_pass": {
+      "__label__pass": 778,
+      "__label__block": 225
+    }
+  },
+  "model_path": "artifacts\\youtube_policy_fasttext\\youtube_policy_fasttext.ftz",
+  "model_bytes": 6145723,
+  "warning": "Weak labels from search-category intent; not human-reviewed ground truth.",
+  "misclassified_examples": 1114,
+  "review_errors_path": "artifacts\\youtube_policy_fasttext\\review_errors.csv",
+  "deduplicated_examples": 134641,
+  "category_counts": {
+    "video_games": 4773,
+    "adult_content": 4179,
+    "news_media": 8262,
+    "profanity_obscenity": 6056,
+    "toxicity": 213,
+    "hate_discrimination": 7800,
+    "misinformation": 6517,
+    "software_audio_video": 5449,
+    "violence": 7368,
+    "religion": 8039,
+    "sexualized_content": 4744,
+    "internet_communication": 4777,
+    "politics": 8982,
+    "self_harm": 4647,
+    "dangerous_activities": 8289,
+    "identity_attack": 365,
+    "anonymizers": 5825,
+    "ecommerce": 5065,
+    "gambling": 4321,
+    "scams_fraud": 7764,
+    "weapons_explosives": 7629,
+    "substance_related": 6184,
+    "threat": 224,
+    "insult": 181,
+    "obscene": 201,
+    "sexual_explicit": 99,
+    "severe_toxicity": 293,
+    "webseries": 183,
+    "job_search": 6212
+  },
+  "label_counts": {
+    "__label__block": 128429,
+    "__label__pass": 6212
+  },
+  "split_method": "Deterministic 80/20 split by search-query group; exact video/text duplicates are deduplicated before splitting.",
+  "categories_blocked": [
+    "adult_content",
+    "anonymizers",
+    "dangerous_activities",
+    "ecommerce",
+    "gambling",
+    "hate_discrimination",
+    "identity_attack",
+    "insult",
+    "internet_communication",
+    "misinformation",
+    "news_media",
+    "obscene",
+    "politics",
+    "profanity_obscenity",
+    "religion",
+    "scams_fraud",
+    "self_harm",
+    "severe_toxicity",
+    "sexual_explicit",
+    "sexualized_content",
+    "software_audio_video",
+    "substance_related",
+    "threat",
+    "toxicity",
+    "video_games",
+    "violence",
+    "weapons_explosives",
+    "webseries"
+  ],
+  "categories_passed": [
+    "job_search"
+  ]
+}

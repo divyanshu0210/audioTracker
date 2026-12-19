@@ -154,35 +154,41 @@ const SettingsScreen = () => {
           )}
         </Button>
 
-        <Button
-          mode="contained"
-          onPress={checkBackupStatus}
-          style={[styles.saveButton, {marginTop: 10}]}
-          labelStyle={styles.buttonText}>
-          Check Status
-        </Button>      
-        <Button
-          mode="contained"
-          onPress={() => navigationRef.navigate('BackupExplorerScreen')}
-          style={[styles.saveButton, {marginTop: 10}]}
-          labelStyle={styles.buttonText}>
-          Explore Backups
-        </Button>
+        {__DEV__ && (
+          <>
+            <Button
+              mode="contained"
+              onPress={checkBackupStatus}
+              style={[styles.saveButton, {marginTop: 10}]}
+              labelStyle={styles.buttonText}>
+              Check Status
+            </Button>
+            <Button
+              mode="contained"
+              onPress={() => navigationRef.navigate('BackupExplorerScreen')}
+              style={[styles.saveButton, {marginTop: 10}]}
+              labelStyle={styles.buttonText}>
+              Explore Backups
+            </Button>
+          </>
+        )}
 
         {/* Backup toggle */}
-        <View style={styles.switchRow}>
-          <Text style={styles.backupLabel}>Automatic Backup</Text>
-          {/* <Text style={{fontSize: 12}}>
-            {settings.BACKUP_ENABLED ? 'Enabled' : 'Disabled'}
-          </Text> */}
-          <Switch
-            trackColor={{false: '#bdbdbd', true: '#b2dfdb'}}
-            thumbColor={settings.BACKUP_ENABLED ? '#00796b' : '#eeeeee'}
-            value={settings.BACKUP_ENABLED}
-            disabled={loading}
-            onValueChange={toggleBackup}
-          />
-        </View>
+        {__DEV__ && (
+          <View style={styles.switchRow}>
+            <Text style={styles.backupLabel}>Automatic Backup</Text>
+            {/* <Text style={{fontSize: 12}}>
+              {settings.BACKUP_ENABLED ? 'Enabled' : 'Disabled'}
+            </Text> */}
+            <Switch
+              trackColor={{false: '#bdbdbd', true: '#b2dfdb'}}
+              thumbColor={settings.BACKUP_ENABLED ? '#00796b' : '#eeeeee'}
+              value={settings.BACKUP_ENABLED}
+              disabled={loading}
+              onValueChange={toggleBackup}
+            />
+          </View>
+        )}
       </View>
 
       {/* Player Settings Section */}

@@ -837,20 +837,19 @@ const BottomControls = React.memo(
             }
           />
         ) : (
-          <View style={styles.bottomRow}>
-            <SliderWithTime
-              style={styles.timeControlsContainer}
-              sliderStyle={styles.sliderInline}
-              onSeek={onSeek}
-            />
-            <TouchableOpacity
-              style={styles.audioControlButton}
-              onPress={onChangePlaybackRate}>
-              <Text style={styles.speedText}>
-                {playbackRates[playbackRateIndex]}x
-              </Text>
-            </TouchableOpacity>
-          </View>
+          <SliderWithTime
+            stacked
+            onSeek={onSeek}
+            topRight={
+              <TouchableOpacity
+                style={styles.audioSpeedButton}
+                onPress={onChangePlaybackRate}>
+                <Text style={styles.speedText}>
+                  {playbackRates[playbackRateIndex]}x
+                </Text>
+              </TouchableOpacity>
+            }
+          />
           )}
       </Animated.View>
     );
@@ -914,14 +913,6 @@ const styles = StyleSheet.create({
   bottomControlsAudio: {
     paddingBottom: 6,
   },
-  bottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 10,
-  },
-  timeControlsContainer: {flex: 1},
-  sliderInline: {flex: 1, marginHorizontal: 8},
   inlineButtonRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -975,6 +966,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     textAlign: 'center',
+  },
+  audioSpeedButton: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
   },
 });
 

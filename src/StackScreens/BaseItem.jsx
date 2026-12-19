@@ -28,6 +28,8 @@ import {logRender} from '../contexts/renderLog';
 import {isMenteeNoteRef} from '../notes/noteRef';
 import {repairDeviceFile} from '../utils/fileIdentity';
 
+const EMPTY_ISKCON_FOLDER_ENTRIES = [];
+
 const BaseItem = ({
   type,
   item,
@@ -81,6 +83,15 @@ const BaseItem = ({
         );
       },
       [sourceId, type],
+    ),
+  );
+  const iskconFolderEntries = useMediaStore(
+    useCallback(
+      state =>
+        type === ItemTypes.ISKCON
+          ? state.iskconFolderEntries
+          : EMPTY_ISKCON_FOLDER_ENTRIES,
+      [type],
     ),
   );
   const menuItem =
@@ -367,8 +378,12 @@ const BaseItem = ({
     }
     // DB rows only exist for files that were played or downloaded, so
     // file_path is always set (remote URL until a local copy exists).
-    playIskconFile(item, item.file_path);
-  }, [item, onFolderPress]);
+    const folderFiles =
+      currentRoute === 'IskconFolderViewer'
+        ? iskconFolderEntries.filter(entry => entry?.kind !== 'folder')
+        : null;
+    playIskconFile(item, item.file_path, folderFiles);
+  }, [currentRoute, iskconFolderEntries, item, onFolderPress]);
 
   const handleNotebookPress = useCallback(() => {
     navigationRef.navigate('NotebookNotesScreen', {notebook: item});

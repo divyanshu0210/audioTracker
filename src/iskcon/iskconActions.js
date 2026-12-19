@@ -32,16 +32,34 @@ export const ensureDbItem = async file => {
 };
 
 // Upsert (if needed), prefer local copy when available, open the VLC player.
-export const playFile = async (file, filePath) => {
+export const playFile = async (file, filePath, playlist = null) => {
   try {
     const item = await ensureDbItem(file);
     let resolvedPath = filePath || file.url;
     if (resolvedPath && !resolvedPath.startsWith('http')) {
       resolvedPath = (await RNFS.exists(resolvedPath)) ? resolvedPath : file.url;
     }
-    navigationRef.navigate('BacePlayer', {
-      item: {...item, type: 'iskcon_file', mimeType: 'audio/mpeg', file_path: resolvedPath},
-    });
+    const currentItem = {
+      ...item,
+      type: 'iskcon_file',
+      mimeType: 'audio/mpeg',
+      file_path: resolvedPath,
+    };
+    const playableItems = playlist?.length
+      ? playlist.map(entry => ({
+          ...entry,
+          type: 'iskcon_file',
+          mimeType: 'audio/mpeg',
+          file_path: entry.file_path || entry.url,
+        }))
+      : null;
+    const currentIndex = playableItems?.findIndex(
+      entry => entry.source_id === file.source_id,
+    );
+
+    navigationRef.navigate('BacePlayer', playableItems?.length > 1
+      ? {items: playableItems, currentIndex: Math.max(0, currentIndex)}
+      : {item: currentItem});
   } catch {
     navigationRef.navigate('BacePlayer', {
       item: {

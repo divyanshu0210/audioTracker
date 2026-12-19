@@ -6,6 +6,7 @@ import {
   Keyboard,
   SectionList,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   ToastAndroid,
@@ -29,6 +30,7 @@ import {chooseYouTubeDownload} from './youtubeDownload';
 import YouTubeDownloadProgress, {isYouTubeDownloadActive, useYouTubeDownloadState} from './YouTubeDownloadProgress';
 import useYouTubeDownloaded from './useYouTubeDownloaded';
 import {DownloadedBadge} from '../../contexts/fileIconHelper';
+import useYouTubePolicyStore from './youtubePolicyStore';
 
 const FILTERS = [
   {key: 'all', label: 'All'},
@@ -140,6 +142,7 @@ export default function YouTubeSearchScreen() {
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
+  const filteringEnabled = useYouTubePolicyStore(state => state.filteringEnabled);
 
   useEffect(() => {
     let alive = true;
@@ -296,6 +299,22 @@ export default function YouTubeSearchScreen() {
         </TouchableOpacity>
       </View>
 
+      {__DEV__ && (
+        <View style={styles.devTools}>
+          <View style={styles.devFilterRow}>
+            <Text style={styles.devFilterText}>Dev: content filtering {filteringEnabled ? 'on' : 'off'}</Text>
+            <Switch
+              accessibilityLabel="Developer content filtering"
+              value={filteringEnabled}
+              onValueChange={enabled => {
+                useYouTubePolicyStore.getState().setFilteringEnabled(enabled);
+                if (submittedQuery) runSearch(submittedQuery, activeFilter);
+              }}
+            />
+          </View>
+        </View>
+      )}
+
       {loading && !results.length ? (
         <View style={styles.centerState}>
           <ActivityIndicator size="large" color="#ff0033" />
@@ -378,6 +397,9 @@ export default function YouTubeSearchScreen() {
 }
 
 const styles = StyleSheet.create({
+  devTools: {paddingHorizontal: 12, paddingBottom: 8},
+  devFilterRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: 16},
+  devFilterText: {fontSize: 12, color: '#606060', marginRight: 8},
   screen: {flex: 1, backgroundColor: '#fff'},
   topBar: {
     minHeight: 58,

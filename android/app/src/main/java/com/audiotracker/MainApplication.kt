@@ -36,6 +36,7 @@ class MainApplication : Application(), ReactApplication {
               add(FocusSignalsPackage())
               add(DriveStreamPackage())
               add(VerseRecognitionPackage())
+              add(YouTubeContentPolicyPackage())
               add(SplashPackage())
               add(AlarmPermissionPackage())
              //  add(RNBackgroundFetchPackage())

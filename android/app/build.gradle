@@ -158,6 +158,10 @@ dependencies {
    // Backport of the Android 12 splash screen API, down to minSdk 24.
    implementation("androidx.core:core-splashscreen:1.0.1")
 
+   // Pure-Java FastText inference for the quantized policy classifier bundled
+   // under src/main/assets. The classifier runs fully offline.
+   implementation("com.github.linkfluence:fastText4j:0.2.1")
+
    // Offline speech recognition, as two ONNX graphs - see
    // SanskritRecognizer.java. Chosen over the platform SpeechRecognizer
    // because that one only ever listens to a microphone, and what has to be

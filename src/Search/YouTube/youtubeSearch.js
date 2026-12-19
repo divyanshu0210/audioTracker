@@ -1,6 +1,7 @@
 import './textEncodingPolyfill';
 import {Innertube, Platform} from 'youtubei.js';
 import {NativeModules} from 'react-native';
+import useYouTubePolicyStore from './youtubePolicyStore';
 
 let clientPromise;
 let downloadClientPromise;
@@ -225,6 +226,7 @@ export function normalizeYouTubeNode(node, forcedType) {
       kind: 'playlist',
       id: playlistId,
       title: readNodeTitle(node) || 'YouTube playlist',
+      description: readText(node.description),
       thumbnail: nodeThumbnail(node),
       channelTitle: author.name || '',
       subtitle: readText(node.video_count_short) || readText(node.video_count),
@@ -241,6 +243,7 @@ export function normalizeYouTubeNode(node, forcedType) {
     source_id: videoId,
     type: 'youtube_video',
     title: readNodeTitle(node) || 'YouTube video',
+    description: readText(node.description),
     thumbnail:
       nodeThumbnail(node) ||
       `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
@@ -302,13 +305,15 @@ export function normalizeSearchFeed(feed, requestedType = 'all') {
 export async function searchYouTube(query, type = 'all') {
   const client = await getYouTubeClient();
   const feed = await client.search(query, type === 'all' ? {} : {type});
-  return {feed, items: normalizeSearchFeed(feed, type)};
+  const items = await useYouTubePolicyStore.getState().filterResults(normalizeSearchFeed(feed, type));
+  return {feed, items};
 }
 
 export async function continueYouTubeSearch(feed, type = 'all') {
   if (!feed?.has_continuation) return {feed, items: []};
   const nextFeed = await feed.getContinuation();
-  return {feed: nextFeed, items: normalizeSearchFeed(nextFeed, type)};
+  const items = await useYouTubePolicyStore.getState().filterResults(normalizeSearchFeed(nextFeed, type));
+  return {feed: nextFeed, items};
 }
 
 export async function getYouTubeCollection(id, kind) {

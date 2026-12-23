@@ -67,6 +67,7 @@ import BackupExplorerScreen from './Settings/BackupExplorerScreen';
 import useBackupStore from './stores/backupStore';
 import useRestoreStore from './backupRestore/restoreStore';
 import ItemNotesScreen from './notes/ItemNotesList';
+import {VersePanelScreen} from './verses/VersePanel';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useSelectionStore} from './stores/useSelectionStore';
 import {useShallow} from 'zustand/react/shallow';
@@ -185,6 +186,20 @@ const RootNavigator = track(function RootNavigator() {
             sheetExpandsWhenScrolledToEdge: false,
             keyboardHandlingEnabled: true,
           })}
+        />
+        <Stack.Screen
+          name="VersePanelScreen"
+          component={VersePanelScreen}
+          options={{
+            headerShown: false,
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.75],
+            contentStyle: {backgroundColor: '#0f172a'},
+            sheetCornerRadius: 20,
+            sheetLargestUndimmedDetentIndex: 0,
+            sheetExpandsWhenScrolledToEdge: false,
+            keyboardHandlingEnabled: true,
+          }}
         />
 
         <Stack.Screen name="Settings" component={SettingsScreen} />

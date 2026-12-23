@@ -166,10 +166,19 @@ export const startListening = async () => {
     bus.addListener('verseCaptureState', ({state, reason}) => {
       const current = useVerseStore.getState();
       if (state === 'listening') current.setListening(true);
+      else if (state === 'preparing') {
+        current.setListening(false);
+        current.setStarted(false);
+      }
       // 'idle' is a playback pause: the session is up and the projection still
       // held, but nothing is being read.
-      else if (state === 'idle' || state === 'stopped') current.setListening(false);
-      else if (state === 'failed') {
+      else if (state === 'idle') {
+        current.setListening(false);
+        current.setStarted(reason !== 'model released to reduce memory');
+      } else if (state === 'stopped') {
+        current.setListening(false);
+        current.setStarted(false);
+      } else if (state === 'failed') {
         const text = String(reason || '').toLowerCase();
         const code = text.includes('permission') || text.includes('allow')
           ? VerseError.permission

@@ -331,6 +331,7 @@ public class VerseCaptureService extends Service {
             modelReady = true;
             if (!running) return;
             if (captureRequested) setCapturing(true);
+            else emitState("idle", null);
             recogniseLoop();
         } catch (OutOfMemoryError e) {
             modelReady = false;
@@ -379,7 +380,13 @@ public class VerseCaptureService extends Service {
             emitState("preparing", null);
             return;
         }
-        if (capturing == want) return;
+        if (capturing == want) {
+            // The JS session may have just subscribed again while playback is
+            // already paused. Report readiness even though capture was idle
+            // before this request; the model/permission gate has completed.
+            if (!want && modelReady) emitState("idle", null);
+            return;
+        }
 
         if (want) {
             // Whatever is in the ring was heard before the pause and does not

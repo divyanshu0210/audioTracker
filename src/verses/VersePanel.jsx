@@ -14,17 +14,22 @@
 // indexed acquires a table of contents as it plays - and every entry is a seek.
 
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useFocusEffect} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ActivityIndicator,
+  Animated,
   Dimensions,
+  Keyboard,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import ShimmerBtn from '../components/ShimmerBtn';
 import {useShallow} from 'zustand/react/shallow';
 
 import useVerseStore from './useVerseStore';
@@ -81,17 +86,474 @@ const formatPosition = seconds => {
   return `${h > 0 ? `${h}:` : ''}${mm}:${String(s).padStart(2, '0')}`;
 };
 
+/** Compact verse-panel state shown in the player toolbar. */
+export const VersePanelPill = ({
+  enabled = false,
+  started = false,
+  preparing = false,
+  isPaused = false,
+  onPress,
+}) => {
+  const {current, history} = useVerseStore(
+    useShallow(state => ({current: state.current, history: state.history})),
+  );
+  const verseLabel = current
+    ? current.kind === 'song'
+      ? current.title || current.ref
+      : current.ref
+    : null;
+  const recent = useMemo(
+    () =>
+      history
+        .map((entry, index) => ({entry, index}))
+        .sort(
+          (a, b) =>
+            (b.entry.at || 0) - (a.entry.at || 0) ||
+            (b.entry.heardAt || 0) - (a.entry.heardAt || 0) ||
+            b.index - a.index,
+        )
+        .map(({entry}) => entry),
+    [history],
+  );
+  const historyIndex = recent.findIndex(entry => entry.key === current?.key);
+  const historyPosition =
+    historyIndex >= 0 && recent.length > 1
+      ? {current: historyIndex + 1, total: recent.length}
+      : null;
+  const isStarting = preparing || (enabled && !started);
+  const startingDotOpacity = useRef(new Animated.Value(0.3)).current;
+
+  useEffect(() => {
+    if (!isStarting) {
+      startingDotOpacity.stopAnimation();
+      startingDotOpacity.setValue(1);
+      return undefined;
+    }
+
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(startingDotOpacity, {
+          toValue: 1,
+          duration: 650,
+          useNativeDriver: true,
+          isInteraction: false,
+        }),
+        Animated.timing(startingDotOpacity, {
+          toValue: 0.3,
+          duration: 650,
+          useNativeDriver: true,
+          isInteraction: false,
+        }),
+      ]),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [isStarting, startingDotOpacity]);
+
+  const canExpand = !!verseLabel && typeof onPress === 'function';
+  const statusLabel = isStarting
+    ? 'Starting'
+    : enabled && started && isPaused
+      ? 'Paused'
+      : enabled && started
+        ? 'Listening'
+        : 'Verse panel';
+
+  return (
+    <TouchableOpacity
+      style={styles.collapsedVerseStatusPill}
+      onPress={onPress}
+      disabled={!canExpand}
+      accessibilityRole="button"
+      accessibilityState={{expanded: false, disabled: !canExpand}}
+      accessibilityLabel={
+        canExpand
+          ? `Expand verse panel, current ${verseLabel}${historyPosition ? `, verse ${historyPosition.current} of ${historyPosition.total}` : ''}`
+          : `${statusLabel}${verseLabel ? `, ${verseLabel}` : ''}`
+      }>
+      {isStarting ? (
+        <Animated.View
+          style={[
+            styles.collapsedVerseDot,
+            styles.collapsedVerseStartingDot,
+            {opacity: startingDotOpacity},
+          ]}
+        />
+      ) : enabled && started && isPaused ? (
+        <View
+          style={[styles.collapsedVerseDot, styles.collapsedVersePausedDot]}
+        />
+      ) : enabled && started ? (
+        <View
+          style={[styles.collapsedVerseDot, styles.collapsedVerseListeningDot]}
+        />
+      ) : null}
+      <Text style={styles.collapsedVerseStatusText} numberOfLines={1}>
+        {verseLabel || statusLabel}
+      </Text>
+      {historyPosition && (
+        <View style={styles.collapsedVerseHistoryControl}>
+          <Text style={styles.collapsedVerseHistoryPosition}>
+            {historyPosition.current}/{historyPosition.total}
+          </Text>
+          <Icon name="list" size={15} color="#94a3b8" />
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+};
+
+export const VersePanelToolbar = ({
+  available,
+  enabled,
+  started,
+  preparing,
+  isPaused,
+  hasVerse,
+  showNotes,
+  isInlineExpanded,
+  isSheetOpen,
+  onToggleDetection,
+  onToggleDebug,
+  onOpenSheet,
+  onToggleInline,
+  onRemoveModel,
+  aiButtonRef,
+  onAiButtonLayout,
+}) => (
+  <View style={styles.verseToolbar}>
+    <View style={styles.verseToolsGroup}>
+      {available && (
+        <View
+          ref={aiButtonRef}
+          collapsable={false}
+          onLayout={onAiButtonLayout}>
+          <ShimmerBtn
+            hitStyle={styles.verseToolsButtonHit}
+            style={styles.verseAiButton}
+            onPress={onToggleDetection}
+            onLongPress={__DEV__ ? onToggleDebug : undefined}
+            delayLongPress={650}
+            disabled={preparing}
+            accessibilityRole="switch"
+            accessibilityState={{checked: enabled}}
+            accessibilityLabel="Verse detection"
+            accessibilityHint={
+              enabled
+                ? 'Double tap to stop listening for verses, or double tap and hold to show what it is hearing'
+                : 'Double tap to name the verses and songs in this recording'
+            }
+            loading={enabled && !started && !isPaused}
+            active={enabled}
+            colors={{
+              base: '#f3f4f6',
+              loading: '#d1d5db',
+              active: '#dcfce7',
+            }}
+            icon={
+              <Icon
+                name="auto-awesome"
+                size={20}
+                color={enabled ? '#15803d' : '#6b7280'}
+              />
+            }
+          />
+        </View>
+      )}
+
+      {available && !isInlineExpanded && !isSheetOpen && (
+        <View style={styles.verseToolsDivider} />
+      )}
+
+      {!(isSheetOpen || (!showNotes && isInlineExpanded && hasVerse)) && (
+        <VersePanelPill
+          enabled={enabled}
+          started={started}
+          preparing={preparing}
+          isPaused={isPaused}
+          onPress={
+            hasVerse
+              ? showNotes
+                ? onOpenSheet
+                : onToggleInline
+              : undefined
+          }
+        />
+      )}
+    </View>
+
+    {onRemoveModel && (
+      <TouchableOpacity
+        style={styles.verseDeleteButtonHit}
+        onPress={onRemoveModel}
+        accessibilityRole="button"
+        accessibilityLabel="Delete speech model"
+        accessibilityHint="Deletes the downloaded AI speech model so it can be downloaded again">
+        <View style={styles.verseDeleteButton}>
+          <Icon name="delete-outline" size={19} color="#fecaca" />
+        </View>
+      </TouchableOpacity>
+    )}
+  </View>
+);
+
+/** Owns presentation state and the measured AI-button anchor for this panel. */
+export const useVersePanelController = ({
+  navigation,
+  sourceId,
+  sheetEnabled,
+  editorRef,
+  onSeek,
+  playbackStarted,
+  isPaused,
+}) => {
+  const [isInlineExpanded, setIsInlineExpanded] = useState(false);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const aiButtonRef = useRef(null);
+  const [sourcePointerX, setSourcePointerX] = useState(null);
+  const entrance = useRef(new Animated.Value(1)).current;
+  const sheetEditorSnapshotRef = useRef(null);
+  const pendingSheetOpenTimeoutRef = useRef(null);
+  const verseLabel = useVerseStore(state => {
+    const current = state.current;
+    if (!current) return null;
+    return current.kind === 'song' ? current.title || current.ref : current.ref;
+  });
+
+  const measureAiButton = useCallback(() => {
+    aiButtonRef.current?.measureInWindow((x, _y, width) => {
+      const centerX = x + width / 2;
+      setSourcePointerX(previous =>
+        previous != null && Math.abs(previous - centerX) < 0.5
+          ? previous
+          : centerX,
+      );
+    });
+  }, []);
+
+  const animateEntrance = useCallback(() => {
+    entrance.stopAnimation();
+    entrance.setValue(0);
+    Animated.spring(entrance, {
+      toValue: 1,
+      stiffness: 190,
+      damping: 20,
+      mass: 0.8,
+      useNativeDriver: true,
+    }).start();
+  }, [entrance]);
+
+  const cancelPendingSheetOpen = useCallback(() => {
+    clearTimeout(pendingSheetOpenTimeoutRef.current);
+    pendingSheetOpenTimeoutRef.current = null;
+  }, []);
+
+  useEffect(() => () => cancelPendingSheetOpen(), [cancelPendingSheetOpen]);
+
+  useEffect(() => {
+    cancelPendingSheetOpen();
+    sheetEditorSnapshotRef.current = null;
+    setIsInlineExpanded(false);
+    setIsSheetOpen(false);
+  }, [cancelPendingSheetOpen, sourceId]);
+
+  useEffect(() => {
+    if (!verseLabel) setIsInlineExpanded(false);
+  }, [verseLabel]);
+
+  useEffect(() => {
+    if (!sheetEnabled) {
+      cancelPendingSheetOpen();
+      sheetEditorSnapshotRef.current = null;
+      setIsSheetOpen(false);
+    }
+  }, [cancelPendingSheetOpen, sheetEnabled]);
+
+  const restoreEditorAfterSheetClose = useCallback(() => {
+    const snapshot = sheetEditorSnapshotRef.current;
+    if (!snapshot) return;
+    sheetEditorSnapshotRef.current = null;
+    editorRef?.current?.restoreCursorPosition?.(
+      snapshot.cursor,
+      snapshot.keyboardWasVisible,
+    );
+  }, [editorRef]);
+
+  // A native-stack form sheet returns focus to BacePlayer after its dismissal
+  // animation. Restore the note editor only then, not while the sheet is moving.
+  useFocusEffect(
+    useCallback(() => {
+      setIsSheetOpen(false);
+      restoreEditorAfterSheetClose();
+    }, [restoreEditorAfterSheetClose]),
+  );
+
+  const toggleInline = useCallback(() => {
+    if (!verseLabel) return;
+    if (!isInlineExpanded) animateEntrance();
+    setIsInlineExpanded(value => !value);
+  }, [animateEntrance, isInlineExpanded, verseLabel]);
+
+  const openSheet = useCallback(() => {
+    if (!verseLabel) return;
+    cancelPendingSheetOpen();
+    const keyboardWasVisible = Keyboard.isVisible();
+    sheetEditorSnapshotRef.current = {
+      keyboardWasVisible,
+      cursor: editorRef?.current?.saveCursorPosition?.(),
+    };
+    if (keyboardWasVisible) {
+      Keyboard.dismiss();
+      editorRef?.current?.blurActiveInput?.();
+    }
+    setIsSheetOpen(true);
+    pendingSheetOpenTimeoutRef.current = setTimeout(() => {
+      pendingSheetOpenTimeoutRef.current = null;
+      navigation?.navigate('VersePanelScreen', {
+        onSeek,
+        playbackStarted,
+        isPaused,
+      });
+    }, keyboardWasVisible ? 150 : 0);
+  }, [
+    cancelPendingSheetOpen,
+    editorRef,
+    isPaused,
+    navigation,
+    onSeek,
+    playbackStarted,
+    verseLabel,
+  ]);
+
+  const closeInline = useCallback(() => setIsInlineExpanded(false), []);
+
+  return {
+    isInlineExpanded,
+    isSheetOpen,
+    verseLabel,
+    aiButtonRef,
+    sourcePointerX,
+    entrance,
+    measureAiButton,
+    animateEntrance,
+    toggleInline,
+    openSheet,
+    closeInline,
+  };
+};
+
+export const VersePanelMotion = ({children, entrance, style}) => (
+  <Animated.View
+    style={[
+      styles.versePanelEntrance,
+      style,
+      {
+        opacity: entrance,
+        transform: [
+          {
+            translateY: entrance.interpolate({
+              inputRange: [0, 1],
+              outputRange: [-24, 0],
+            }),
+          },
+          {
+            scale: entrance.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0.96, 1],
+            }),
+          },
+        ],
+      },
+    ]}>
+    {children}
+  </Animated.View>
+);
+
+export const VersePanelScreen = ({navigation, route}) => {
+  const {height} = useWindowDimensions();
+  const sheetRef = useRef(null);
+  const [availableHeight, setAvailableHeight] = useState(null);
+  const measureAvailableHeight = useCallback(() => {
+    sheetRef.current?.measureInWindow((_x, y) => {
+      // The native sheet is anchored at the bottom of the window, but can be
+      // raised by the keyboard or dragged to a different position.
+      // Leave room below the controls for the system navigation area and for
+      // small differences between window and screen coordinates on Android.
+      const next = Math.max(0, height - Math.max(0, y) - 48);
+      if (next > 0) {
+        setAvailableHeight(previous =>
+          previous != null && Math.abs(previous - next) < 1 ? previous : next,
+        );
+      }
+    });
+  }, [height]);
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('transitionEnd', measureAvailableHeight);
+    const keyboardSubscription = Keyboard.addListener('keyboardDidHide', measureAvailableHeight);
+    measureAvailableHeight();
+    return () => {
+      unsubscribe();
+      keyboardSubscription.remove();
+    };
+  }, [measureAvailableHeight, navigation]);
+  const sheetHeight = availableHeight ?? height * 0.72;
+  const {
+    onSeek,
+    playbackStarted,
+    isPaused,
+  } = route.params || {};
+
+  return (
+    <View
+      ref={sheetRef}
+      onLayout={measureAvailableHeight}
+      style={[styles.nativeVerseSheet, {height: sheetHeight}]}>
+      <VersePanel
+        sheet
+        sheetHeight={sheetHeight}
+        onSeek={onSeek}
+        onClose={() => navigation.goBack()}
+        playbackStarted={playbackStarted}
+        isPaused={isPaused}
+      />
+    </View>
+  );
+};
+
 const VersePanel = ({
   onSeek,
+  onClose,
+  sheet = false,
+  sheetHeight,
+  sourcePointerX = null,
   playbackStarted = true,
   isPaused = false,
+  showSourcePointer = false,
 }) => {
   const [expanded, setExpanded] = useState(false);
   const [showTextSettings, setShowTextSettings] = useState(false);
   const [fontScale, setFontScale] = useState(1);
   const [panelTheme, setPanelTheme] = useState('dark');
   const [panelSettingsReady, setPanelSettingsReady] = useState(false);
+  const panelRootRef = useRef(null);
+  const [sourcePointerLeft, setSourcePointerLeft] = useState(null);
   const isLightPanel = panelTheme === 'light';
+
+  const measureSourcePointer = useCallback(() => {
+    if (sourcePointerX == null) {
+      setSourcePointerLeft(null);
+      return;
+    }
+    panelRootRef.current?.measureInWindow((x, _y, width) => {
+      setSourcePointerLeft(
+        Math.max(12, Math.min(width - 12, sourcePointerX - x)),
+      );
+    });
+  }, [sourcePointerX]);
+
+  useEffect(() => {
+    measureSourcePointer();
+  }, [measureSourcePointer]);
 
   useEffect(() => {
     let active = true;
@@ -510,20 +972,15 @@ const VersePanel = ({
     return (
       <View style={[styles.container, styles.quiet]}>
         {errorBanner}
-        {listening ? (
+        {started && isPaused ? (
+          <View style={[styles.pulse, styles.pulsePaused]} />
+        ) : listening ? (
           <>
             <View style={styles.pulse} />
             <Text style={styles.quietText}>
               {expected
                 ? `Listening for ${expected.ref}`
                 : 'Listening — verses and songs will appear here'}
-            </Text>
-          </>
-        ) : started && isPaused ? (
-          <>
-            <Icon name="pause-circle-outline" size={16} color={C.muted} />
-            <Text style={styles.quietText}>
-              Paused — listening resumes when playback continues
             </Text>
           </>
         ) : (
@@ -578,26 +1035,32 @@ const VersePanel = ({
   const showLatin = !isSong || songScript === 'latin';
 
   return (
-    <View style={styles.panelRoot}>
-      {errorBanner && <View style={styles.externalStatus}>{errorBanner}</View>}
-      {started && isPaused && (
-        <View style={styles.externalStatus}>
-          <View style={styles.pausedNotice}>
-            <Icon name="pause-circle-outline" size={15} color={C.muted} />
-            <Text style={styles.pausedNoticeText}>
-              Paused — listening resumes when playback continues
-            </Text>
-          </View>
-        </View>
+    <View
+      ref={panelRootRef}
+      style={[styles.panelRoot, sheet && styles.sheetPanelRoot]}
+      onLayout={measureSourcePointer}>
+      {showSourcePointer && (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.sourcePointer,
+            sourcePointerLeft != null && {left: sourcePointerLeft},
+            {backgroundColor: isLightPanel ? '#f8fafc' : C.surface},
+          ]}
+        />
       )}
+      {errorBanner && <View style={styles.externalStatus}>{errorBanner}</View>}
       <View
         style={[
           styles.container,
-          expanded && styles.containerExpanded,
+          expanded && !sheet && styles.containerExpanded,
+          sheet && {maxHeight: Math.max(0, sheetHeight - 20)},
           isLightPanel && styles.lightContainer,
         ]}>
       <View style={styles.header}>
-        {listening && <View style={styles.pulse} />}
+        {(listening || (started && isPaused)) && (
+          <View style={[styles.pulse, isPaused && styles.pulsePaused]} />
+        )}
 
         <Text style={[styles.ref, isLightPanel && styles.lightText]} numberOfLines={1}>
           {isSong ? current.title || current.ref : current.ref}
@@ -695,6 +1158,17 @@ const VersePanel = ({
               <Text style={styles.scriptToggleText}>
                 {songScript === 'devanagari' ? 'En' : 'Hi'}
               </Text>
+            </TouchableOpacity>
+          )}
+
+          {onClose && (
+            <TouchableOpacity
+              onPress={onClose}
+              style={styles.closePanelButton}
+              hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+              accessibilityRole="button"
+              accessibilityLabel="Collapse verse panel">
+              <Icon name="close" size={18} color={C.body} />
             </TouchableOpacity>
           )}
 
@@ -1039,8 +1513,114 @@ const C = {
 };
 
 const styles = StyleSheet.create({
+  verseToolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  verseToolsGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+  },
+  verseAiButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  verseToolsButtonHit: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 2,
+  },
+  verseToolsDivider: {
+    width: 1,
+    height: 20,
+    backgroundColor: '#cbd5e1',
+  },
+  verseDeleteButtonHit: {
+    alignSelf: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+  },
+  verseDeleteButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#7f1d1d',
+  },
+  versePanelEntrance: {flexShrink: 1},
+  nativeVerseSheet: {
+    backgroundColor: '#0f172a',
+    paddingBottom: 12,
+  },
+  sheetPanelRoot: {flexShrink: 1},
+  collapsedVerseStatusPill: {
+    minHeight: 34,
+    maxWidth: 142,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginLeft: 2,
+    paddingHorizontal: 7,
+    borderRadius: 18,
+    backgroundColor: '#1e293b',
+  },
+  collapsedVerseStatusText: {
+    color: '#94a3b8',
+    fontSize: 12,
+    fontWeight: '500',
+    flexShrink: 1,
+  },
+  collapsedVerseHistoryControl: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 5,
+    paddingVertical: 3,
+    borderRadius: 6,
+    backgroundColor: 'rgba(148, 163, 184, 0.14)',
+    flexShrink: 0,
+  },
+  collapsedVerseHistoryPosition: {
+    color: '#94a3b8',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  collapsedVerseDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  collapsedVerseStartingDot: {
+    backgroundColor: '#94a3b8',
+  },
+  collapsedVersePausedDot: {
+    backgroundColor: '#94a3b8',
+  },
+  collapsedVerseListeningDot: {
+    backgroundColor: '#4ade80',
+  },
   panelRoot: {
     flexShrink: 1,
+    position: 'relative',
+  },
+  sourcePointer: {
+    position: 'absolute',
+    top: 3,
+    left: '48%',
+    width: 12,
+    height: 12,
+    marginLeft: -6,
+    transform: [{rotate: '45deg'}],
+    zIndex: 1,
+    elevation: 1,
   },
   container: {
     backgroundColor: C.surface,
@@ -1088,16 +1668,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
     marginTop: 8,
   },
-  pausedNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginTop: 5,
-    // paddingHorizontal: 2,
-  },
-  pausedNoticeText: {
-    fontSize: 11,
-  },
   errorNotice: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1111,6 +1681,9 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
     backgroundColor: C.live,
+  },
+  pulsePaused: {
+    backgroundColor: C.muted,
   },
   header: {
     flexDirection: 'row',
@@ -1203,6 +1776,15 @@ const styles = StyleSheet.create({
     // label in the middle of the row.
     marginLeft: 'auto',
     gap: 4,
+  },
+  closePanelButton: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    backgroundColor: 'rgba(148, 163, 184, 0.14)',
+    marginLeft: 2,
   },
   historyNav: {
     flexDirection: 'row',
@@ -1449,6 +2031,8 @@ export default React.memo(
   VersePanel,
   (previous, next) =>
     previous.onSeek === next.onSeek &&
+    previous.onClose === next.onClose &&
+    previous.sourcePointerX === next.sourcePointerX &&
     previous.playbackStarted === next.playbackStarted &&
     previous.isPaused === next.isPaused,
 );

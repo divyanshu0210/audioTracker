@@ -345,6 +345,7 @@ const useVerseStore = create((set, get) => ({
     listening,
     started: listening ? true : state.started,
   })),
+  setStarted: started => set({started}),
   setUnavailable: (reason, code = null) =>
     set({unavailable: reason, unavailableCode: code, listening: false, started: false}),
 

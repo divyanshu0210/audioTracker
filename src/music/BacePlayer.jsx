@@ -1,4 +1,4 @@
-import { useRoute} from '@react-navigation/native';
+import {useNavigation, useRoute} from '@react-navigation/native';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   ActivityIndicator,
@@ -29,7 +29,6 @@ import VLCPlayerComponent from './VLCPlayer/VLCPlayerComponent';
 import MediaUnavailable from './MediaUnavailable';
 import YouTubePlayerComponent from './VLCPlayer/YouTubePlayerComponent ';
 import AddNewNoteBtn from '../components/buttons/AddNewNoteBtn';
-import ShimmerBtn from '../components/ShimmerBtn';
 import PlayerQueue from './PlayerQueue';
 import {saveDatatoBackend} from '../appMentorBackend/reportMgt';
 import {useNotesStore} from '../stores/useNotesStore';
@@ -55,7 +54,11 @@ import {
 import useFocusSession, {CHECK_GRACE_MS} from './useFocusSession';
 import useFocusSignals, {FocusSignal, isAlwaysSignal} from './useFocusSignals';
 import FocusCheck from './FocusCheck';
-import VersePanel from '../verses/VersePanel';
+import VersePanel, {
+  VersePanelMotion,
+  VersePanelToolbar,
+  useVersePanelController,
+} from '../verses/VersePanel';
 import useVerseDetection from '../verses/useVerseDetection';
 import {seekVideoTo} from './progressTrackingUtils';
 // const {PipModule} = NativeModules;
@@ -152,7 +155,6 @@ const randomKeepOnMessage = () =>
 const FOCUS_PILL_LOOKS = {
   off: {bg: '#f3f4f6', ink: '#6b7280'},
   on: {bg: '#eff6ff', ink: '#1d4ed8'},
-  aiOn: {bg: '#dcfce7', ink: '#15803d'},
   locked: {bg: '#fffbeb', ink: '#b45309'},
 };
 
@@ -204,6 +206,7 @@ const NoteSection = React.memo(
 );
 
 const BacePlayer = () => {
+  const navigation = useNavigation();
   console.log('🔄🔄🔄 BacePlayer RENDERING', new Date().toISOString());
   const appState = useRef(AppState.currentState);
   const route = useRoute();
@@ -356,8 +359,6 @@ const BacePlayer = () => {
   // How far the button row reaches past the player container, so the verse
   // panel below it can clear it. See the panel's mount site.
   const [btnRowHeight, setBtnRowHeight] = useState(0);
-  const [showVersePanel, setShowVersePanel] = useState(true);
-
   // What floats over the bottom of the player, so the verse panel can stop
   // above it rather than under it.
   //
@@ -430,13 +431,6 @@ const BacePlayer = () => {
     isPaused: isPausedNow,
     isPlaybackReady: isDataLoaded && !!currentItem,
   });
-
-  // Panel visibility is independent from AI listening. Closing the panel is a
-  // display choice; changing recordings starts with the panel available again.
-  useEffect(() => {
-    setShowVersePanel(true);
-  }, [currentItem?.source_id]);
-
   // Pulled out by name because both are stable across renders while `verses`
   // itself is not - see handleCurrentTimeChange.
   const {reportPosition: reportVersePosition, onSeek: onVerseSeek} = verses;
@@ -648,6 +642,7 @@ const BacePlayer = () => {
   // Notes context
   const [showNotes, setShowNotes] = useState(false);
   const [isCreatingNote, setIsCreatingNote] = useState(false);
+
   const {setActiveNoteId, setNotesList} = useNotesStore(
     useShallow(state => ({
       setActiveNoteId: state.setActiveNoteId,
@@ -659,6 +654,34 @@ const BacePlayer = () => {
   // it, so playback continues for both players — including YouTube, whose embed
   // pauses itself only when its page is actually hidden.
   const {isInPip, armPip} = usePipMode();
+  const versePanel = useVersePanelController({
+    navigation,
+    sourceId: currentItem?.source_id,
+    sheetEnabled: showNotes && !isInPip,
+    editorRef: notesSectionRef,
+    onSeek: seekToSeconds,
+    playbackStarted: hasPlaybackStarted,
+    isPaused: isPausedNow,
+  });
+  useEffect(() => {
+    if (navigationRef.getCurrentRoute()?.name !== 'VersePanelScreen') return;
+    navigationRef.setParams({
+      playbackStarted: hasPlaybackStarted,
+      isPaused: isPausedNow,
+    });
+  }, [hasPlaybackStarted, isPausedNow]);
+  const {
+    isInlineExpanded: showVersePanel,
+    isSheetOpen: isVerseSheetOpen,
+    verseLabel: versePanelLabel,
+    aiButtonRef: verseAiButtonRef,
+    sourcePointerX: verseAiButtonCenterX,
+    entrance: versePanelEntrance,
+    measureAiButton: measureVerseAiButton,
+    toggleInline: toggleInlineVersePanel,
+    openSheet: openVerseSheet,
+    closeInline: closeVersePanel,
+  } = versePanel;
   // Shadow ref so reconcileKeepAlive can read PiP state without becoming a
   // dependency of the callbacks handed to the memoized players.
   const isInPipRef = useRef(false);
@@ -1721,90 +1744,26 @@ const BacePlayer = () => {
                   </View>
                 </TouchableOpacity>
 
-                {/* Listening for verses. Beside the focus pill because the two
-                    are the same kind of thing - a mode for this session, set
-                    here rather than buried in Settings - and drawn the same
-                    way so the row does not acquire a second visual language.
-
-                    Hidden entirely where it cannot work, rather than shown
-                    disabled: below Android 10 there is no playback capture at
-                    all, and a permanently dead control invites tapping. */}
-                {verses.available && (
-                  <ShimmerBtn
-                    hitStyle={styles.focusPillHit}
-                    style={styles.focusPill}
-                    onPress={verses.toggle}
-                    // The recognizer debug view is only a development aid.
-                    // Keep the production control limited to its normal tap.
-                    onLongPress={__DEV__ ? verses.toggleDebug : undefined}
-                    delayLongPress={650}
-                    disabled={verses.preparing}
-                    accessibilityRole="switch"
-                    accessibilityState={{checked: verses.enabled}}
-                    accessibilityLabel="Verse detection"
-                    accessibilityHint={
-                      verses.enabled
-                        ? 'Double tap to stop listening for verses, or double tap and hold to show what it is hearing'
-                        : 'Double tap to name the verses and songs in this recording'
-                    }
-                    loading={verses.enabled && !verses.started}
-                    active={verses.enabled && verses.started}
-                    colors={{
-                      base: FOCUS_PILL_LOOKS.off.bg,
-                      loading: '#d1d5db',
-                      active: FOCUS_PILL_LOOKS.aiOn.bg,
-                    }}
-                    icon={
-                      <Icon
-                        name="auto-awesome"
-                        size={20}
-                        color={
-                          verses.enabled && verses.started
-                            ? FOCUS_PILL_LOOKS.aiOn.ink
-                            : FOCUS_PILL_LOOKS.off.ink
-                        }
-                      />
-                    }
-                  />
-                )}
-
-                <TouchableOpacity
-                  style={styles.focusPillHit}
-                  onPress={() => setShowVersePanel(value => !value)}
-                  accessibilityRole="button"
-                  accessibilityState={{expanded: showVersePanel}}
-                  accessibilityLabel={
-                    showVersePanel ? 'Hide verse panel' : 'Show verse panel'
-                  }>
-                  <View
-                    style={[
-                      styles.focusPill,
-                      {
-                        backgroundColor: showVersePanel
-                          ? '#dbeafe'
-                          : FOCUS_PILL_LOOKS.off.bg,
-                      },
-                    ]}>
-                    <Icon
-                      name="menu-book"
-                      size={19}
-                      color={showVersePanel ? '#2563eb' : FOCUS_PILL_LOOKS.off.ink}
-                    />
-                  </View>
-                </TouchableOpacity>
-
-                {__DEV__ && verses.available && (
-                  <TouchableOpacity
-                    style={styles.focusPillHit}
-                    onPress={verses.removeModel}
-                    accessibilityRole="button"
-                    accessibilityLabel="Delete speech model"
-                    accessibilityHint="Deletes the downloaded AI speech model so it can be downloaded again">
-                    <View style={[styles.focusPill, {backgroundColor: '#7f1d1d'}]}>
-                      <Icon name="delete-outline" size={19} color="#fecaca" />
-                    </View>
-                  </TouchableOpacity>
-                )}
+                <VersePanelToolbar
+                  available={verses.available}
+                  enabled={verses.enabled}
+                  started={verses.started}
+                  preparing={verses.preparing}
+                  isPaused={isPausedNow}
+                  hasVerse={!!versePanelLabel}
+                  showNotes={showNotes}
+                  isInlineExpanded={showVersePanel}
+                  isSheetOpen={isVerseSheetOpen}
+                  onToggleDetection={verses.toggle}
+                  onToggleDebug={verses.toggleDebug}
+                  onOpenSheet={openVerseSheet}
+                  onToggleInline={toggleInlineVersePanel}
+                  onRemoveModel={
+                    __DEV__ && verses.available ? verses.removeModel : undefined
+                  }
+                  aiButtonRef={verseAiButtonRef}
+                  onAiButtonLayout={measureVerseAiButton}
+                />
               </View>
 
               <AddNewNoteBtn
@@ -1865,7 +1824,11 @@ const BacePlayer = () => {
               not in PiP. Detection keeps running through both; only the
               display goes away, so a verse recognised while writing a note is
               still there when the note is closed. */}
-          {!isInPip && !showNotes && showVersePanel && btnRowHeight > 0 && (
+          {!isInPip &&
+            !showNotes &&
+            showVersePanel &&
+            !!versePanelLabel &&
+            btnRowHeight > 0 && (
             <View
               style={{
                 marginTop: btnRowHeight,
@@ -1873,11 +1836,16 @@ const BacePlayer = () => {
                 flexShrink: 1,
                 overflow: 'hidden',
               }}>
-              <VersePanel
-                onSeek={seekToSeconds}
-                playbackStarted={hasPlaybackStarted}
-                isPaused={isPausedNow}
-              />
+              <VersePanelMotion entrance={versePanelEntrance}>
+                <VersePanel
+                  showSourcePointer
+                  sourcePointerX={verseAiButtonCenterX}
+                  onSeek={seekToSeconds}
+                  onClose={closeVersePanel}
+                  playbackStarted={hasPlaybackStarted}
+                  isPaused={isPausedNow}
+                />
+              </VersePanelMotion>
             </View>
           )}
 
@@ -1921,6 +1889,7 @@ const BacePlayer = () => {
               onBarLayout={e => setSaveBarHeight(e.nativeEvent.layout.height)}
             />
           )}
+
         </>
       ) : (
         // Nothing is loading, and nothing is going to: the player was handed

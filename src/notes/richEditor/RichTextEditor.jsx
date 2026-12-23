@@ -160,6 +160,64 @@ const FOCUS_END_JS = `
 true;
 `;
 
+const SAVE_CURSOR_JS = `
+(function(){
+  var root = document.getElementById('content');
+  var sel = window.getSelection();
+  window.__versePanelCursor = null;
+  if (!root || !sel || !sel.rangeCount || !root.contains(sel.anchorNode)) return true;
+  function pathTo(node) {
+    var path = [];
+    while (node && node !== root) {
+      var parent = node.parentNode;
+      if (!parent) return null;
+      path.unshift([].indexOf.call(parent.childNodes, node));
+      node = parent;
+    }
+    return node === root ? path : null;
+  }
+  var range = sel.getRangeAt(0);
+  var startPath = pathTo(range.startContainer);
+  var endPath = pathTo(range.endContainer);
+  if (startPath && endPath) {
+    window.__versePanelCursor = {
+      startPath: startPath,
+      startOffset: range.startOffset,
+      endPath: endPath,
+      endOffset: range.endOffset
+    };
+  }
+})();
+true;
+`;
+
+const RESTORE_CURSOR_JS = `
+(function(){
+  var root = document.getElementById('content');
+  var saved = window.__versePanelCursor;
+  if (!root || !saved) return true;
+  function nodeAt(path) {
+    var node = root;
+    for (var i = 0; i < path.length; i++) {
+      node = node && node.childNodes[path[i]];
+    }
+    return node || null;
+  }
+  try {
+    var start = nodeAt(saved.startPath);
+    var end = nodeAt(saved.endPath);
+    if (!start || !end) return true;
+    var range = document.createRange();
+    range.setStart(start, Math.min(saved.startOffset, start.length || start.childNodes.length));
+    range.setEnd(end, Math.min(saved.endOffset, end.length || end.childNodes.length));
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  } catch (e) {}
+})();
+true;
+`;
+
 // ─── Pure helpers ─────────────────────────────────────────────────────────────
 
 function stripHtml(html, latestTitle = '') {
@@ -314,6 +372,8 @@ const RichTextEditor = forwardRef(
     });
     const richText = useRef(null);
     const scrollRef = useRef(null);
+    const titleSelectionRef = useRef({start: 0, end: 0});
+    const [titleSelection, setTitleSelection] = useState({start: 0, end: 0});
     // Distance from the top of the scrollable content down to the editor — the
     // title box, and the loading bar while it is up. The editor measures the
     // caret from its own top, so this is what turns that into a scroll target.
@@ -941,6 +1001,52 @@ const RichTextEditor = forwardRef(
       getCurrentTitle: () => latestTitleRef.current,
       focusEditor: () => richText.current?.focusContentEditor(),
       blurEditor: () => richText.current?.blurContentEditor(),
+      blurActiveInput: () => {
+        if (titleInputRef.current?.isFocused?.()) {
+          titleInputRef.current.blur();
+        } else {
+          richText.current?.blurContentEditor();
+        }
+      },
+      saveCursorPosition: () => {
+        if (titleInputRef.current?.isFocused?.()) {
+          return {target: 'title', selection: titleSelectionRef.current};
+        }
+        richText.current?.injectJavascript(SAVE_CURSOR_JS);
+        return {target: 'content'};
+      },
+      restoreCursorPosition: (snapshot, shouldFocus) => {
+        if (snapshot?.target === 'title') {
+          const selection = snapshot.selection || {start: 0, end: 0};
+          titleSelectionRef.current = selection;
+          setTitleSelection(selection);
+          if (shouldFocus) requestAnimationFrame(() => titleInputRef.current?.focus());
+          return;
+        }
+
+        const restoreContentSelection = () => {
+          richText.current?.injectJavascript(RESTORE_CURSOR_JS);
+        };
+        if (!shouldFocus) {
+          restoreContentSelection();
+          return;
+        }
+
+        // Pell opens Android's IME through its hidden native input. Wait for
+        // that focus path to complete before applying the saved WebView range.
+        let finished = false;
+        let timeout;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timeout);
+          subscription.remove();
+          restoreContentSelection();
+        };
+        const subscription = Keyboard.addListener('keyboardDidShow', finish);
+        timeout = setTimeout(finish, 700);
+        richText.current?.focusContentEditor();
+      },
       toggleEditMode,
       // flushSave, // optional — see commented method above
     }), [handleImagePickerResult, addTimestamp, toggleEditMode]);
@@ -989,6 +1095,12 @@ const RichTextEditor = forwardRef(
             onChangeText={handleTitleChange}
             onFocus={onTitleFocus}
             onBlur={onTitleBlur}
+            selection={titleSelection}
+            onSelectionChange={event => {
+              const nextSelection = event.nativeEvent.selection;
+              titleSelectionRef.current = nextSelection;
+              setTitleSelection(nextSelection);
+            }}
             multiline={false}
             returnKeyType="next"
             onSubmitEditing={onSubmitTitle}

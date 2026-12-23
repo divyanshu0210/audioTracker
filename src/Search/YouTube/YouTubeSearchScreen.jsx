@@ -29,7 +29,6 @@ import {chooseYouTubeDownload} from './youtubeDownload';
 import YouTubeDownloadProgress, {isYouTubeDownloadActive, useYouTubeDownloadState} from './YouTubeDownloadProgress';
 import useYouTubeDownloaded from './useYouTubeDownloaded';
 import {DownloadedBadge} from '../../contexts/fileIconHelper';
-import useYouTubePolicyStore from './youtubePolicyStore';
 
 const FILTERS = [
   {key: 'all', label: 'All'},
@@ -74,11 +73,6 @@ export function YouTubeSearchResult({item, onPress, onDownload}) {
           <Text style={styles.resultMeta} numberOfLines={2}>
             {item.subtitle || 'YouTube channel'}
           </Text>
-          {!!item.policyCategory && (
-            <Text style={styles.policyCategory} numberOfLines={1}>
-              Model suggests: {item.policyCategory} · {Math.round(item.policyCategoryScore * 100)}%
-            </Text>
-          )}
         </View>
         <MaterialIcons name="chevron-right" size={24} color="#606060" />
       </TouchableOpacity>
@@ -112,11 +106,6 @@ export function YouTubeSearchResult({item, onPress, onDownload}) {
             ? [item.subtitle, 'Playlist'].filter(Boolean).join(' · ')
             : [item.views, item.published].filter(Boolean).join(' · ')}
         </Text>
-        {!!item.policyCategory && (
-          <Text style={styles.policyCategory} numberOfLines={1}>
-            Model suggests: {item.policyCategory} · {Math.round(item.policyCategoryScore * 100)}%
-          </Text>
-        )}
       </View>
       {item.kind === 'video' && isYouTubeDownloadActive(download) ? (
         <View style={styles.downloadButton}>
@@ -454,7 +443,6 @@ const styles = StyleSheet.create({
   resultText: {flex: 1, justifyContent: 'center'},
   resultTitle: {fontSize: 14, lineHeight: 19, fontWeight: '500', color: '#0f0f0f'},
   resultMeta: {fontSize: 12, lineHeight: 17, color: '#606060', marginTop: 3},
-  policyCategory: {fontSize: 11, lineHeight: 15, color: '#6b4e16', marginTop: 3},
   durationBadge: {
     position: 'absolute',
     bottom: 4,

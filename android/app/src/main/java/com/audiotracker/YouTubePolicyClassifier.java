@@ -5,15 +5,15 @@ import fasttext.FastText;
 import fasttext.FastTextPrediction;
 import java.io.IOException;
 
-/** On-device binary policy classifier backed by the bundled quantized FastText model. */
+/** Single on-device category classifier used to annotate YouTube results. */
 public final class YouTubePolicyClassifier implements AutoCloseable {
-  private static final String MODEL_ASSET = "youtube_policy_fasttext.ftz";
-  private static final String BLOCK_LABEL = "__label__block";
-  private static final String PASS_LABEL = "__label__pass";
+  private static final String MODEL_ASSET = "youtube_policy_category_fasttext.ftz";
   private final FastText model;
 
   public YouTubePolicyClassifier(Context context) throws IOException {
-    model = FastText.loadModel(context.getAssets().open(MODEL_ASSET));
+    try (java.io.InputStream stream = context.getAssets().open(MODEL_ASSET)) {
+      model = FastText.loadModel(stream);
+    }
   }
 
   public static boolean isReady(Context context) {
@@ -25,7 +25,11 @@ public final class YouTubePolicyClassifier implements AutoCloseable {
   }
 
   public static long sizeBytes(Context context) {
-    try (java.io.InputStream stream = context.getAssets().open(MODEL_ASSET)) {
+    return assetSize(context, MODEL_ASSET);
+  }
+
+  private static long assetSize(Context context, String name) {
+    try (java.io.InputStream stream = context.getAssets().open(name)) {
       byte[] buffer = new byte[16 * 1024];
       long total = 0;
       int count;
@@ -37,14 +41,14 @@ public final class YouTubePolicyClassifier implements AutoCloseable {
   }
 
   public synchronized Decision predict(String text) {
-    FastTextPrediction prediction = model.predict(text == null ? "" : text);
-    if (prediction == null) return new Decision(false, 0f, 0f, "");
-    String label = prediction.label();
-    float probability = clamp((float) prediction.probability());
-    return new Decision(BLOCK_LABEL.equals(label),
-        BLOCK_LABEL.equals(label) ? probability : 1f - probability,
-        PASS_LABEL.equals(label) ? probability : 1f - probability,
-        label);
+    String value = text == null ? "" : text;
+    FastTextPrediction prediction = model.predict(value);
+    if (prediction == null) return new Decision("", 0f);
+    String categoryLabel = prediction.label();
+    String category = categoryLabel.startsWith("__label__")
+        ? categoryLabel.substring("__label__".length()) : categoryLabel;
+    float categoryScore = clamp((float) prediction.probability());
+    return new Decision(category, categoryScore);
   }
 
   @Override public void close() {
@@ -54,15 +58,11 @@ public final class YouTubePolicyClassifier implements AutoCloseable {
   private static float clamp(float value) { return Math.max(0f, Math.min(1f, value)); }
 
   public static final class Decision {
-    public final boolean blocked;
-    public final float blockScore;
-    public final float passScore;
-    public final String label;
-    Decision(boolean blocked, float blockScore, float passScore, String label) {
-      this.blocked = blocked;
-      this.blockScore = blockScore;
-      this.passScore = passScore;
-      this.label = label;
+    public final String category;
+    public final float categoryScore;
+    Decision(String category, float categoryScore) {
+      this.category = category;
+      this.categoryScore = categoryScore;
     }
   }
 }

@@ -4,12 +4,9 @@ import {NativeModules, Platform} from 'react-native';
 const native = NativeModules.YouTubeContentPolicy;
 let modelStatusRequest;
 
-const useYouTubePolicyStore = create((set, get) => ({
-  filteringEnabled: true,
+const useYouTubePolicyStore = create(set => ({
   modelStatus: Platform.OS === 'android' ? 'checking' : 'unavailable',
   modelSizeBytes: 0,
-
-  setFilteringEnabled: filteringEnabled => set({filteringEnabled}),
 
   checkModelStatus: () => {
     if (Platform.OS !== 'android' || !native?.capabilities) {
@@ -33,9 +30,8 @@ const useYouTubePolicyStore = create((set, get) => ({
     return modelStatusRequest;
   },
 
-  filterResults: async items => {
-    if (!items?.length || Platform.OS !== 'android' || !native?.filterResults) return items || [];
-    if (__DEV__ && !get().filteringEnabled) return items;
+  classifyResults: async items => {
+    if (!items?.length || Platform.OS !== 'android' || !native?.classifyResults) return items || [];
 
     const inputs = items.map(item => ({
       text: [item.title, item.description, item.channelTitle, item.channel_title]
@@ -43,13 +39,18 @@ const useYouTubePolicyStore = create((set, get) => ({
         .join(' '),
     }));
     try {
-      const decisions = await native.filterResults(inputs);
-      const blocked = new Set(
-        (decisions || []).filter(decision => decision?.blocked).map(decision => decision.index),
-      );
-      return items.filter((_item, index) => !blocked.has(index));
+      const decisions = await native.classifyResults(inputs);
+      const byIndex = new Map((decisions || []).map(decision => [decision.index, decision]));
+      return items.map((item, index) => {
+        const decision = byIndex.get(index);
+        return {
+          ...item,
+          policyCategory: decision?.category || '',
+          policyCategoryScore: decision?.categoryScore || 0,
+        };
+      });
     } catch (error) {
-      console.warn('YouTube content policy filtering failed:', error?.message || error);
+      console.warn('YouTube content classification failed:', error?.message || error);
       return items;
     }
   },

@@ -6,9 +6,9 @@ const cleanResult = {
   title: 'Sanskrit pronunciation lecture for beginners',
   channelTitle: 'Language Study',
 };
-const blockedResult = {
-  videoId: 'blocked-video',
-  title: 'Policy-blocked sample result',
+const sportsResult = {
+  videoId: 'sports-video',
+  title: 'Sports sample result',
   channelTitle: 'Sample Channel',
 };
 
@@ -16,55 +16,48 @@ jest.mock('react-native', () => ({
   NativeEventEmitter: jest.fn(),
   NativeModules: {
     YouTubeContentPolicy: {
-      filterResults: jest.fn(),
+      classifyResults: jest.fn(),
     },
   },
   Platform: {OS: 'android'},
 }));
 
-describe('YouTube content policy filtering', () => {
+describe('YouTube model category suggestions', () => {
   beforeEach(() => {
-    useYouTubePolicyStore.getState().setFilteringEnabled(true);
-    NativeModules.YouTubeContentPolicy.filterResults.mockClear();
-    NativeModules.YouTubeContentPolicy.filterResults.mockImplementation(items =>
+    NativeModules.YouTubeContentPolicy.classifyResults.mockClear();
+    NativeModules.YouTubeContentPolicy.classifyResults.mockImplementation(items =>
       items.map((item, index) => ({
         index,
-        blocked: item.text.includes('Policy-blocked sample result'),
+        category: item.text.includes('Sports sample result') ? 'sports' : 'education',
+        categoryScore: 0.9,
       })),
     );
   });
 
-  it('bypasses classification when the development switch is off', async () => {
-    const results = [blockedResult];
-    useYouTubePolicyStore.getState().setFilteringEnabled(false);
+  it('keeps every result and attaches the model category and score', async () => {
+    const results = [cleanResult, sportsResult];
 
-    await expect(useYouTubePolicyStore.getState().filterResults(results)).resolves.toEqual(results);
-    expect(NativeModules.YouTubeContentPolicy.filterResults).not.toHaveBeenCalled();
+    const classified = await useYouTubePolicyStore.getState().classifyResults(results);
 
-    useYouTubePolicyStore.getState().setFilteringEnabled(true);
-    await expect(useYouTubePolicyStore.getState().filterResults(results)).resolves.toEqual([]);
-  });
-
-  it('removes results classified as blocked and keeps clean results', async () => {
-    const results = [cleanResult, blockedResult];
-
-    const filtered = await useYouTubePolicyStore.getState().filterResults(results);
-
-    expect(filtered).toEqual([cleanResult]);
+    expect(classified).toHaveLength(2);
+    expect(classified).toEqual([
+      {...cleanResult, policyCategory: 'education', policyCategoryScore: 0.9},
+      {...sportsResult, policyCategory: 'sports', policyCategoryScore: 0.9},
+    ]);
   });
 
   it('passes title and channel name to the native classifier', async () => {
-    await useYouTubePolicyStore.getState().filterResults([cleanResult]);
+    await useYouTubePolicyStore.getState().classifyResults([cleanResult]);
 
-    expect(NativeModules.YouTubeContentPolicy.filterResults).toHaveBeenCalledWith([
+    expect(NativeModules.YouTubeContentPolicy.classifyResults).toHaveBeenCalledWith([
       {text: `${cleanResult.title} ${cleanResult.channelTitle}`},
     ]);
   });
 
-  it('fails open when native classification is unavailable', async () => {
+  it('keeps all results visible when native classification is unavailable', async () => {
     const results = [{title: 'Result', channelTitle: 'Channel'}];
-    NativeModules.YouTubeContentPolicy.filterResults.mockRejectedValueOnce(new Error('offline'));
+    NativeModules.YouTubeContentPolicy.classifyResults.mockRejectedValueOnce(new Error('offline'));
 
-    await expect(useYouTubePolicyStore.getState().filterResults(results)).resolves.toEqual(results);
+    await expect(useYouTubePolicyStore.getState().classifyResults(results)).resolves.toEqual(results);
   });
 });

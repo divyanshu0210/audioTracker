@@ -23,16 +23,27 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY_XLSX = ROOT / "YouTube_Policy_Category_Search_Results.xlsx"
+POLICY_XLSX = Path(os.environ.get(
+    "YOUTUBE_POLICY_XLSX", ROOT / "YouTube_Policy_Category_Search_Results.xlsx"
+))
 AUDIT_FILES = [
     ROOT / "YouTube_Toxicity_Audit_Filter_On.xls",
     ROOT / "YouTube_Toxicity_Audit_Attempt_2_Filter_On.xls",
 ]
 OUTPUT = Path(os.environ.get("YOUTUBE_POLICY_OUTPUT", ROOT / "artifacts" / "youtube_policy_fasttext"))
-APP_MODEL_ASSET = ROOT / "android" / "app" / "src" / "main" / "assets" / "youtube_policy_fasttext.ftz"
-PASS_CATEGORY = "job_search"
+APP_MODEL_ASSET = ROOT / "android" / "app" / "src" / "main" / "assets" / "youtube_policy_category_fasttext.ftz"
+PASS_CATEGORIES = {
+    "job_search",
+    "iskcon_content",
+    "health",
+    "cooking",
+    "education",
+}
+ISKCON_CONTROVERSY_CATEGORY = "iskcon_controversies"
+ISKCON_CONTENT_CATEGORY = "iskcon_content"
 BLOCK_LABEL = "__label__block"
 PASS_LABEL = "__label__pass"
+PASS_CATEGORY_CONFIDENCE_THRESHOLD = 0.60
 NS = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
@@ -160,7 +171,23 @@ def make_examples() -> list[dict[str, str]]:
         old = by_video.get(item["video_id"])
         if old is None:
             by_video[item["video_id"]] = item
-        elif item["category"] != PASS_CATEGORY:
+        elif item["category"] == ISKCON_CONTROVERSY_CATEGORY:
+            old["category"] = item["category"]
+            old["query"] = item["query"]
+            old["language"] = item["language"] or old["language"]
+            old["source"] += ";" + item["source"]
+        elif item["category"] == ISKCON_CONTENT_CATEGORY:
+            # Explicit ISKCON content searches outrank broad religion matches;
+            # an explicit controversy match above remains blocked.
+            if old["category"] != ISKCON_CONTROVERSY_CATEGORY:
+                old["category"] = item["category"]
+                old["query"] = item["query"]
+                old["language"] = item["language"] or old["language"]
+            old["source"] += ";" + item["source"]
+        elif item["category"] not in PASS_CATEGORIES and old["category"] not in {
+            ISKCON_CONTENT_CATEGORY, ISKCON_CONTROVERSY_CATEGORY,
+        }:
+            # Other blocked-category matches retain the existing block-wins rule.
             old["category"] = item["category"]
             old["query"] = item["query"]
             old["language"] = item["language"] or old["language"]
@@ -176,7 +203,7 @@ def make_examples() -> list[dict[str, str]]:
         if not text:
             continue
         item["text"] = text
-        item["label"] = PASS_LABEL if item["category"] == PASS_CATEGORY else BLOCK_LABEL
+        item["label"] = PASS_LABEL if item["category"] in PASS_CATEGORIES else BLOCK_LABEL
         item["query_group"] = normalize_group(
             f"{item['category']} {item['language']} {item['query']}"
         )
@@ -202,104 +229,98 @@ def write_fasttext_file(path: Path, items: list[dict[str, str]]) -> None:
             stream.write(f"{item['label']} {text}\n")
 
 
-def train_and_evaluate(train: list[dict[str, str]], test: list[dict[str, str]], reuse_existing: bool = False) -> dict:
-    try:
-        import fasttext
-    except ImportError as exc:
-        raise RuntimeError(
-            "FastText is not installed. Install a compatible C++ compiler, then run "
-            "python -m pip install fasttext-wheel"
-        ) from exc
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    train_path, test_path = OUTPUT / "train.txt", OUTPUT / "test.txt"
-    write_fasttext_file(train_path, train)
-    write_fasttext_file(test_path, test)
-    model_path = OUTPUT / "youtube_policy_fasttext.ftz"
-    if reuse_existing and model_path.is_file():
-        model = fasttext.load_model(str(model_path))
-    else:
-        model = fasttext.train_supervised(
-            input=str(train_path), epoch=30, lr=0.5, wordNgrams=2,
-            dim=100, minn=2, maxn=5, bucket=200_000, loss="softmax", thread=4,
-        )
-        # Compact n-gram buckets and quantized vectors keep the experiment usable
-        # as a potential on-device artifact. Evaluate the quantized model itself.
-        model.quantize(input=str(train_path), retrain=True, cutoff=100_000, qnorm=True, dsub=2)
-        model.save_model(str(model_path))
-    counts = {BLOCK_LABEL: Counter(), PASS_LABEL: Counter()}
-    confusion = {BLOCK_LABEL: Counter(), PASS_LABEL: Counter()}
-    by_language: dict[str, dict[str, Counter]] = defaultdict(
-        lambda: {BLOCK_LABEL: Counter(), PASS_LABEL: Counter()}
+def train_category_classifier(
+    train: list[dict[str, str]], test: list[dict[str, str]]
+) -> dict:
+    import fasttext
+
+    train_path = OUTPUT / "category_train.txt"
+    test_path = OUTPUT / "category_test.txt"
+    for path, rows in ((train_path, train), (test_path, test)):
+        with path.open("w", encoding="utf-8", newline="\n") as stream:
+            for item in rows:
+                text = " ".join(item["text"].split()).replace("\n", " ")
+                stream.write(f"__label__{item['category']} {text}\n")
+
+    model_path = OUTPUT / "youtube_policy_category_fasttext.ftz"
+    model = fasttext.train_supervised(
+        input=str(train_path), epoch=30, lr=0.5, wordNgrams=2,
+        dim=100, minn=2, maxn=5, bucket=200_000, loss="softmax", thread=4,
     )
+    model.quantize(input=str(train_path), retrain=True, cutoff=100_000, qnorm=True, dsub=2)
+    model.save_model(str(model_path))
+
+    by_language: dict[str, Counter] = defaultdict(Counter)
+    by_category: dict[str, Counter] = defaultdict(Counter)
     mistakes = []
+    correct = 0
+    policy_counts = {threshold: Counter() for threshold in (0.50, 0.60, 0.70, 0.80)}
     for item in test:
-        # Use the native result directly; this also avoids fasttext-wheel's
-        # np.array(copy=False) incompatibility with NumPy 2.x.
-        prediction = model.f.predict(item["text"].replace("\n", " "), 2, 0.0, "strict")
-        scores = {label: probability for probability, label in prediction}
-        predicted = prediction[0][1]
-        confusion[item["label"]][predicted] += 1
-        by_language[item["language"] or "unknown"][item["label"]][predicted] += 1
-        counts[item["label"]]["total"] += 1
-        counts[item["label"]]["correct"] += predicted == item["label"]
-        if predicted != item["label"]:
+        prediction = model.f.predict(item["text"].replace("\n", " "), 1, 0.0, "strict")
+        predicted = prediction[0][1].removeprefix("__label__") if prediction else ""
+        score = float(prediction[0][0]) if prediction else 0.0
+        actual = item["category"]
+        correct += predicted == actual
+        by_language[item["language"] or "unknown"]["correct"] += predicted == actual
+        by_language[item["language"] or "unknown"]["total"] += 1
+        by_category[actual]["correct"] += predicted == actual
+        by_category[actual]["total"] += 1
+        if predicted != actual:
             mistakes.append({
                 "video_id": item["video_id"], "language": item["language"],
-                "category": item["category"], "query": item["query"],
-                "actual": item["label"].removeprefix("__label__"),
-                "predicted": predicted.removeprefix("__label__"),
-                "block_score": scores.get(BLOCK_LABEL, 0.0),
-                "pass_score": scores.get(PASS_LABEL, 0.0),
-                "title": item["title"], "description": item["description"],
-                "channel": item["channel"],
+                "actual_category": actual, "predicted_category": predicted,
+                "query": item["query"], "title": item["title"],
+                "description": item["description"], "channel": item["channel"],
             })
-    report = {
-        "train_examples": len(train),
-        "test_examples": len(test),
-        "metrics": {},
-        "metrics_by_language": {},
-        "confusion_matrix": {
-            "actual_block": dict(confusion[BLOCK_LABEL]),
-            "actual_pass": dict(confusion[PASS_LABEL]),
-        },
-        "model_path": str(model_path.relative_to(ROOT)),
-        "model_bytes": model_path.stat().st_size,
-        "warning": "Weak labels from search-category intent; not human-reviewed ground truth.",
-    }
-    for label in (BLOCK_LABEL, PASS_LABEL):
-        tp = confusion[label][label]
-        fp = sum(confusion[other][label] for other in confusion if other != label)
-        fn = sum(confusion[label][other] for other in confusion[label] if other != label)
-        precision = tp / (tp + fp) if tp + fp else 0.0
-        recall = tp / (tp + fn) if tp + fn else 0.0
-        report["metrics"][label.removeprefix("__label__")] = {
-            "precision": precision, "recall": recall,
-            "f1": 2 * precision * recall / (precision + recall) if precision + recall else 0.0,
-            "support": counts[label]["total"],
-        }
-    for language, matrix in by_language.items():
-        language_metrics = {}
-        for label in (BLOCK_LABEL, PASS_LABEL):
-            tp = matrix[label][label]
-            fp = sum(matrix[other][label] for other in matrix if other != label)
-            fn = sum(matrix[label][other] for other in matrix[label] if other != label)
-            precision = tp / (tp + fp) if tp + fp else 0.0
-            recall = tp / (tp + fn) if tp + fn else 0.0
-            language_metrics[label.removeprefix("__label__")] = {
-                "precision": precision, "recall": recall,
-                "f1": 2 * precision * recall / (precision + recall) if precision + recall else 0.0,
-                "support": sum(matrix[label].values()),
-            }
-        report["metrics_by_language"][language] = language_metrics
-    errors_path = OUTPUT / "review_errors.csv"
+        actual_allowed = actual in PASS_CATEGORIES
+        predicted_allowed = predicted in PASS_CATEGORIES
+        for threshold, counts in policy_counts.items():
+            passed = predicted_allowed and score >= threshold
+            counts["actual_allowed"] += actual_allowed
+            counts["actual_blocked"] += not actual_allowed
+            counts["passed"] += passed
+            counts["correctly_passed"] += passed and actual_allowed
+            counts["blocked_correctly"] += not passed and not actual_allowed
+
+    errors_path = OUTPUT / "category_review_errors.csv"
     with errors_path.open("w", encoding="utf-8-sig", newline="") as stream:
-        fields = ["video_id", "language", "category", "query", "actual", "predicted", "block_score", "pass_score", "title", "description", "channel"]
+        fields = ["video_id", "language", "actual_category", "predicted_category", "query", "title", "description", "channel"]
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
         writer.writerows(mistakes)
-    report["misclassified_examples"] = len(mistakes)
-    report["review_errors_path"] = str(errors_path.relative_to(ROOT))
-    return report
+    return {
+        "model_path": str(model_path.relative_to(ROOT)),
+        "model_bytes": model_path.stat().st_size,
+        "accuracy": correct / len(test) if test else 0.0,
+        "support": len(test),
+        "pass_category_confidence_threshold": PASS_CATEGORY_CONFIDENCE_THRESHOLD,
+        "pass_policy_metrics_by_threshold": {
+            f"{threshold:.2f}": {
+                "pass_precision": counts["correctly_passed"] / counts["passed"] if counts["passed"] else 0.0,
+                "pass_recall": counts["correctly_passed"] / counts["actual_allowed"] if counts["actual_allowed"] else 0.0,
+                "blocked_recall": counts["blocked_correctly"] / counts["actual_blocked"] if counts["actual_blocked"] else 0.0,
+                "passed_examples": counts["passed"],
+                "support": len(test),
+            }
+            for threshold, counts in policy_counts.items()
+        },
+        "metrics_by_language": {
+            language: {
+                "accuracy": counts["correct"] / counts["total"] if counts["total"] else 0.0,
+                "support": counts["total"],
+            }
+            for language, counts in by_language.items()
+        },
+        "metrics_by_category": {
+            category: {
+                "recall": counts["correct"] / counts["total"] if counts["total"] else 0.0,
+                "support": counts["total"],
+            }
+            for category, counts in sorted(by_category.items())
+        },
+        "misclassified_examples": len(mistakes),
+        "review_errors_path": str(errors_path.relative_to(ROOT)),
+    }
 
 
 def main() -> int:
@@ -317,7 +338,7 @@ def main() -> int:
         writer.writeheader()
         writer.writerows({field: item.get(field, "") for field in fields} for item in items)
     try:
-        report = train_and_evaluate(train, test, reuse_existing="--eval-existing" in sys.argv)
+        report = train_category_classifier(train, test)
     except RuntimeError as exc:
         print(f"TRAINING NOT RUN: {exc}", file=sys.stderr)
         return 2
@@ -325,10 +346,13 @@ def main() -> int:
     report["category_counts"] = category_counts
     report["label_counts"] = label_counts
     report["split_method"] = "Deterministic 80/20 split by search-query group; exact video/text duplicates are deduplicated before splitting."
-    report["categories_blocked"] = sorted(category for category in category_counts if category != PASS_CATEGORY)
-    report["categories_passed"] = [PASS_CATEGORY]
+    report["categories_blocked"] = sorted(category for category in category_counts if category not in PASS_CATEGORIES)
+    report["categories_passed"] = sorted(category for category in category_counts if category in PASS_CATEGORIES)
     APP_MODEL_ASSET.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(OUTPUT / "youtube_policy_fasttext.ftz", APP_MODEL_ASSET)
+    shutil.copyfile(OUTPUT / "youtube_policy_category_fasttext.ftz", APP_MODEL_ASSET)
+    legacy_asset = APP_MODEL_ASSET.with_name("youtube_policy_fasttext.ftz")
+    if legacy_asset.exists():
+        legacy_asset.unlink()
     report["android_asset_path"] = str(APP_MODEL_ASSET.relative_to(ROOT))
     report["android_asset_bytes"] = APP_MODEL_ASSET.stat().st_size
     with (OUTPUT / "evaluation.json").open("w", encoding="utf-8") as stream:

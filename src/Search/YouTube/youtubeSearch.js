@@ -305,14 +305,14 @@ export function normalizeSearchFeed(feed, requestedType = 'all') {
 export async function searchYouTube(query, type = 'all') {
   const client = await getYouTubeClient();
   const feed = await client.search(query, type === 'all' ? {} : {type});
-  const items = await useYouTubePolicyStore.getState().filterResults(normalizeSearchFeed(feed, type));
+  const items = await useYouTubePolicyStore.getState().classifyResults(normalizeSearchFeed(feed, type));
   return {feed, items};
 }
 
 export async function continueYouTubeSearch(feed, type = 'all') {
   if (!feed?.has_continuation) return {feed, items: []};
   const nextFeed = await feed.getContinuation();
-  const items = await useYouTubePolicyStore.getState().filterResults(normalizeSearchFeed(nextFeed, type));
+  const items = await useYouTubePolicyStore.getState().classifyResults(normalizeSearchFeed(nextFeed, type));
   return {feed: nextFeed, items};
 }
 

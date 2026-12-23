@@ -6,7 +6,6 @@ import {
   Keyboard,
   SectionList,
   StyleSheet,
-  Switch,
   Text,
   TextInput,
   ToastAndroid,
@@ -75,6 +74,11 @@ export function YouTubeSearchResult({item, onPress, onDownload}) {
           <Text style={styles.resultMeta} numberOfLines={2}>
             {item.subtitle || 'YouTube channel'}
           </Text>
+          {!!item.policyCategory && (
+            <Text style={styles.policyCategory} numberOfLines={1}>
+              Model suggests: {item.policyCategory} · {Math.round(item.policyCategoryScore * 100)}%
+            </Text>
+          )}
         </View>
         <MaterialIcons name="chevron-right" size={24} color="#606060" />
       </TouchableOpacity>
@@ -108,6 +112,11 @@ export function YouTubeSearchResult({item, onPress, onDownload}) {
             ? [item.subtitle, 'Playlist'].filter(Boolean).join(' · ')
             : [item.views, item.published].filter(Boolean).join(' · ')}
         </Text>
+        {!!item.policyCategory && (
+          <Text style={styles.policyCategory} numberOfLines={1}>
+            Model suggests: {item.policyCategory} · {Math.round(item.policyCategoryScore * 100)}%
+          </Text>
+        )}
       </View>
       {item.kind === 'video' && isYouTubeDownloadActive(download) ? (
         <View style={styles.downloadButton}>
@@ -142,7 +151,6 @@ export default function YouTubeSearchScreen() {
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
-  const filteringEnabled = useYouTubePolicyStore(state => state.filteringEnabled);
 
   useEffect(() => {
     let alive = true;
@@ -299,22 +307,6 @@ export default function YouTubeSearchScreen() {
         </TouchableOpacity>
       </View>
 
-      {__DEV__ && (
-        <View style={styles.devTools}>
-          <View style={styles.devFilterRow}>
-            <Text style={styles.devFilterText}>Dev: content filtering {filteringEnabled ? 'on' : 'off'}</Text>
-            <Switch
-              accessibilityLabel="Developer content filtering"
-              value={filteringEnabled}
-              onValueChange={enabled => {
-                useYouTubePolicyStore.getState().setFilteringEnabled(enabled);
-                if (submittedQuery) runSearch(submittedQuery, activeFilter);
-              }}
-            />
-          </View>
-        </View>
-      )}
-
       {loading && !results.length ? (
         <View style={styles.centerState}>
           <ActivityIndicator size="large" color="#ff0033" />
@@ -397,9 +389,6 @@ export default function YouTubeSearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  devTools: {paddingHorizontal: 12, paddingBottom: 8},
-  devFilterRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: 16},
-  devFilterText: {fontSize: 12, color: '#606060', marginRight: 8},
   screen: {flex: 1, backgroundColor: '#fff'},
   topBar: {
     minHeight: 58,
@@ -465,6 +454,7 @@ const styles = StyleSheet.create({
   resultText: {flex: 1, justifyContent: 'center'},
   resultTitle: {fontSize: 14, lineHeight: 19, fontWeight: '500', color: '#0f0f0f'},
   resultMeta: {fontSize: 12, lineHeight: 17, color: '#606060', marginTop: 3},
+  policyCategory: {fontSize: 11, lineHeight: 15, color: '#6b4e16', marginTop: 3},
   durationBadge: {
     position: 'absolute',
     bottom: 4,

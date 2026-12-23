@@ -35,7 +35,7 @@ final class YouTubeContentPolicyModule extends ReactContextBaseJavaModule {
     promise.resolve(result);
   }
 
-  @ReactMethod public void filterResults(ReadableArray items, Promise promise) {
+  @ReactMethod public void classifyResults(ReadableArray items, Promise promise) {
     new Thread(() -> {
       try {
         synchronized (classifierLock) {
@@ -45,7 +45,8 @@ final class YouTubeContentPolicyModule extends ReactContextBaseJavaModule {
             for (int i = 0; items != null && i < items.size(); i++) {
               WritableMap row = Arguments.createMap();
               row.putInt("index", i);
-              row.putBoolean("blocked", false);
+              row.putString("category", "");
+              row.putDouble("categoryScore", 0d);
               output.pushMap(row);
             }
             promise.resolve(output);
@@ -59,10 +60,8 @@ final class YouTubeContentPolicyModule extends ReactContextBaseJavaModule {
             YouTubePolicyClassifier.Decision decision = classifier.predict(text);
             WritableMap row = Arguments.createMap();
             row.putInt("index", i);
-            row.putBoolean("blocked", decision.blocked);
-            row.putDouble("blockScore", decision.blockScore);
-            row.putDouble("passScore", decision.passScore);
-            row.putString("label", decision.label);
+            row.putString("category", decision.category);
+            row.putDouble("categoryScore", decision.categoryScore);
             output.pushMap(row);
           }
           promise.resolve(output);

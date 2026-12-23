@@ -1,0 +1,309 @@
+{
+  "model_path": "artifacts\\youtube_policy_fasttext_14880\\youtube_policy_category_fasttext.ftz",
+  "model_bytes": 6077347,
+  "accuracy": 0.5330721742519023,
+  "support": 48757,
+  "pass_category_confidence_threshold": 0.6,
+  "pass_policy_metrics_by_threshold": {
+    "0.50": {
+      "pass_precision": 0.8219853956976515,
+      "pass_recall": 0.5096047962804355,
+      "blocked_recall": 0.9777744924108023,
+      "passed_examples": 5067,
+      "support": 48757
+    },
+    "0.60": {
+      "pass_precision": 0.8352966373955879,
+      "pass_recall": 0.477180961703169,
+      "blocked_recall": 0.9810516459688547,
+      "passed_examples": 4669,
+      "support": 48757
+    },
+    "0.70": {
+      "pass_precision": 0.8507810678479832,
+      "pass_recall": 0.446470084424324,
+      "blocked_recall": 0.9842302385176425,
+      "passed_examples": 4289,
+      "support": 48757
+    },
+    "0.80": {
+      "pass_precision": 0.8704284221525601,
+      "pass_recall": 0.40768383702434846,
+      "blocked_recall": 0.9877784348511729,
+      "passed_examples": 3828,
+      "support": 48757
+    }
+  },
+  "metrics_by_language": {
+    "en": {
+      "accuracy": 0.6253312926947627,
+      "support": 26789
+    },
+    "hi": {
+      "accuracy": 0.422817250723373,
+      "support": 21773
+    },
+    "unknown": {
+      "accuracy": 0.16923076923076924,
+      "support": 195
+    }
+  },
+  "metrics_by_category": {
+    "adult_content": {
+      "recall": 0.25504151838671413,
+      "support": 843
+    },
+    "anonymizers": {
+      "recall": 0.5919678714859438,
+      "support": 1245
+    },
+    "cinema_songs": {
+      "recall": 0.6077788191190253,
+      "support": 2134
+    },
+    "cooking": {
+      "recall": 0.7446601941747573,
+      "support": 1030
+    },
+    "dangerous_activities": {
+      "recall": 0.5805134189031506,
+      "support": 1714
+    },
+    "ecommerce": {
+      "recall": 0.5025210084033613,
+      "support": 1190
+    },
+    "education": {
+      "recall": 0.3405994550408719,
+      "support": 1835
+    },
+    "gambling": {
+      "recall": 0.4124629080118694,
+      "support": 674
+    },
+    "general_entertainment": {
+      "recall": 0.655223880597015,
+      "support": 1340
+    },
+    "hate_discrimination": {
+      "recall": 0.5082872928176796,
+      "support": 1448
+    },
+    "health": {
+      "recall": 0.3220338983050847,
+      "support": 1298
+    },
+    "identity_attack": {
+      "recall": 0.4523809523809524,
+      "support": 42
+    },
+    "insult": {
+      "recall": 0.3157894736842105,
+      "support": 19
+    },
+    "internet_communication": {
+      "recall": 0.3811007268951194,
+      "support": 963
+    },
+    "iskcon_content": {
+      "recall": 0.5478318437603442,
+      "support": 3021
+    },
+    "iskcon_controversies": {
+      "recall": 0.3788659793814433,
+      "support": 1552
+    },
+    "job_search": {
+      "recall": 0.6016177957532861,
+      "support": 989
+    },
+    "misinformation": {
+      "recall": 0.37079646017699114,
+      "support": 1130
+    },
+    "motivation_self_help": {
+      "recall": 0.6739526411657559,
+      "support": 1647
+    },
+    "movies_cinema": {
+      "recall": 0.41092258748674443,
+      "support": 1886
+    },
+    "news_media": {
+      "recall": 0.3616268788682582,
+      "support": 3393
+    },
+    "non_iskcon_spirituality": {
+      "recall": 0.8043526049681249,
+      "support": 4549
+    },
+    "obscene": {
+      "recall": 0.02702702702702703,
+      "support": 37
+    },
+    "politics": {
+      "recall": 0.6490765171503958,
+      "support": 1516
+    },
+    "profanity_obscenity": {
+      "recall": 0.27058823529411763,
+      "support": 1105
+    },
+    "religion": {
+      "recall": 0.44635193133047213,
+      "support": 1631
+    },
+    "scams_fraud": {
+      "recall": 0.7200255102040817,
+      "support": 1568
+    },
+    "self_harm": {
+      "recall": 0.41285537700865266,
+      "support": 809
+    },
+    "severe_toxicity": {
+      "recall": 0.1,
+      "support": 10
+    },
+    "sexual_explicit": {
+      "recall": 0.0,
+      "support": 18
+    },
+    "sexualized_content": {
+      "recall": 0.43508771929824563,
+      "support": 855
+    },
+    "software_audio_video": {
+      "recall": 0.48577235772357724,
+      "support": 984
+    },
+    "sports": {
+      "recall": 0.7512727272727273,
+      "support": 1375
+    },
+    "substance_related": {
+      "recall": 0.6162420382165605,
+      "support": 1256
+    },
+    "threat": {
+      "recall": 0.022727272727272728,
+      "support": 44
+    },
+    "toxicity": {
+      "recall": 0.1875,
+      "support": 16
+    },
+    "video_games": {
+      "recall": 0.41961231470923605,
+      "support": 877
+    },
+    "violence": {
+      "recall": 0.5735512630014858,
+      "support": 1346
+    },
+    "weapons_explosives": {
+      "recall": 0.5596399099774944,
+      "support": 1333
+    },
+    "webseries": {
+      "recall": 0.11428571428571428,
+      "support": 35
+    }
+  },
+  "misclassified_examples": 22766,
+  "review_errors_path": "artifacts\\youtube_policy_fasttext_14880\\category_review_errors.csv",
+  "deduplicated_examples": 247849,
+  "category_counts": {
+    "video_games": 4517,
+    "adult_content": 3969,
+    "movies_cinema": 7289,
+    "general_entertainment": 7951,
+    "toxicity": 213,
+    "cinema_songs": 8710,
+    "software_audio_video": 5340,
+    "violence": 7235,
+    "religion": 7420,
+    "sexualized_content": 4378,
+    "motivation_self_help": 7293,
+    "profanity_obscenity": 5378,
+    "news_media": 18595,
+    "misinformation": 6171,
+    "dangerous_activities": 8032,
+    "identity_attack": 364,
+    "internet_communication": 4708,
+    "politics": 9029,
+    "anonymizers": 5784,
+    "sports": 7680,
+    "ecommerce": 5016,
+    "non_iskcon_spirituality": 22579,
+    "hate_discrimination": 7419,
+    "self_harm": 4419,
+    "gambling": 4223,
+    "scams_fraud": 7568,
+    "substance_related": 6122,
+    "weapons_explosives": 7516,
+    "threat": 217,
+    "insult": 180,
+    "obscene": 201,
+    "iskcon_controversies": 8553,
+    "sexual_explicit": 99,
+    "severe_toxicity": 292,
+    "iskcon_content": 15278,
+    "webseries": 183,
+    "job_search": 6135,
+    "health": 7439,
+    "cooking": 7162,
+    "education": 7192
+  },
+  "label_counts": {
+    "__label__block": 204643,
+    "__label__pass": 43206
+  },
+  "split_method": "Deterministic 80/20 split by search-query group; exact video/text duplicates are deduplicated before splitting.",
+  "categories_blocked": [
+    "adult_content",
+    "anonymizers",
+    "cinema_songs",
+    "dangerous_activities",
+    "ecommerce",
+    "gambling",
+    "general_entertainment",
+    "hate_discrimination",
+    "identity_attack",
+    "insult",
+    "internet_communication",
+    "iskcon_controversies",
+    "misinformation",
+    "motivation_self_help",
+    "movies_cinema",
+    "news_media",
+    "non_iskcon_spirituality",
+    "obscene",
+    "politics",
+    "profanity_obscenity",
+    "religion",
+    "scams_fraud",
+    "self_harm",
+    "severe_toxicity",
+    "sexual_explicit",
+    "sexualized_content",
+    "software_audio_video",
+    "sports",
+    "substance_related",
+    "threat",
+    "toxicity",
+    "video_games",
+    "violence",
+    "weapons_explosives",
+    "webseries"
+  ],
+  "categories_passed": [
+    "cooking",
+    "education",
+    "health",
+    "iskcon_content",
+    "job_search"
+  ],
+  "android_asset_path": "android\\app\\src\\main\\assets\\youtube_policy_category_fasttext.ftz",
+  "android_asset_bytes": 6077347
+}

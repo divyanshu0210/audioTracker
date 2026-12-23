@@ -12,7 +12,10 @@ import {useNavigation, useRoute} from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {continueYouTubeSearch, getYouTubeCollection} from './youtubeSearch';
 import {YouTubeSearchResult} from './YouTubeSearchScreen';
-import {persistYouTubeVideosForPlayback} from './youtubeItems';
+import {
+  addYouTubeSearchResultToList,
+  persistYouTubeVideosForPlayback,
+} from './youtubeItems';
 import {chooseYouTubeDownload} from './youtubeDownload';
 
 export default function YouTubeCollectionScreen() {
@@ -167,6 +170,7 @@ export default function YouTubeCollectionScreen() {
             <YouTubeSearchResult
               item={item}
               onPress={() => openItem(item)}
+              onAddToList={() => addYouTubeSearchResultToList(item)}
               onDownload={item.kind === 'video' ? () => downloadItem(item) : null}
             />
           )}

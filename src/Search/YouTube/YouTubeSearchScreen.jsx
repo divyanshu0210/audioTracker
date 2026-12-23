@@ -24,11 +24,15 @@ import {
   continueYouTubeSearch,
   searchYouTube,
 } from './youtubeSearch';
-import {persistYouTubeVideosForPlayback} from './youtubeItems';
+import {
+  addYouTubeSearchResultToList,
+  persistYouTubeVideosForPlayback,
+} from './youtubeItems';
 import {chooseYouTubeDownload} from './youtubeDownload';
 import YouTubeDownloadProgress, {isYouTubeDownloadActive, useYouTubeDownloadState} from './YouTubeDownloadProgress';
 import useYouTubeDownloaded from './useYouTubeDownloaded';
 import {DownloadedBadge} from '../../contexts/fileIconHelper';
+import {useMediaStore} from '../../stores/useMediaStore';
 
 const FILTERS = [
   {key: 'all', label: 'All'},
@@ -58,11 +62,34 @@ const groupSearchHistory = history => {
   return Array.from(groups, ([title, data]) => ({title, data}));
 };
 
-export function YouTubeSearchResult({item, onPress, onDownload}) {
+export function YouTubeSearchResult({item, onPress, onDownload, onAddToList}) {
+  const [adding, setAdding] = useState(false);
+  const listType = item.kind === 'playlist' ? 'youtube_playlist' : 'youtube_video';
+  const inMainList = useMediaStore(state =>
+    item.kind !== 'channel' &&
+    state.items.some(
+      saved => saved.type === listType && saved.source_id === (item.source_id || item.id),
+    ),
+  );
   const download = useYouTubeDownloadState(item.kind === 'video' ? item.source_id || item.id : null);
   const downloaded = useYouTubeDownloaded(item.kind === 'video' ? item.source_id || item.id : null);
   const thumbnail = item.thumbnail ? {uri: item.thumbnail} : undefined;
   const isChannel = item.kind === 'channel';
+
+  const addToList = async event => {
+    event?.stopPropagation?.();
+    if (!onAddToList || inMainList || adding) return;
+    setAdding(true);
+    try {
+      await onAddToList();
+      ToastAndroid.show('Added to your YouTube list', ToastAndroid.SHORT);
+    } catch (error) {
+      console.warn('Could not add YouTube result to list:', error?.message || error);
+      ToastAndroid.show(error?.message || 'Could not add to your list', ToastAndroid.LONG);
+    } finally {
+      setAdding(false);
+    }
+  };
 
   if (isChannel) {
     return (
@@ -107,22 +134,42 @@ export function YouTubeSearchResult({item, onPress, onDownload}) {
             : [item.views, item.published].filter(Boolean).join(' · ')}
         </Text>
       </View>
-      {item.kind === 'video' && isYouTubeDownloadActive(download) ? (
-        <View style={styles.downloadButton}>
-          <YouTubeDownloadProgress videoId={item.source_id || item.id} download={download} />
-        </View>
-      ) : item.kind === 'video' && onDownload ? (
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={`Download ${item.title}`}
-          onPress={event => {
-            event?.stopPropagation?.();
-            onDownload();
-          }}
-          style={styles.downloadButton}>
-          <MaterialIcons name="file-download" size={23} color="#606060" />
-        </TouchableOpacity>
-      ) : null}
+      <View style={styles.resultActions}>
+        {!!onAddToList && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={inMainList ? `${item.title} is in your list` : `Add ${item.title} to your list`}
+            disabled={inMainList || adding}
+            onPress={addToList}
+            style={styles.actionButton}>
+            {adding ? (
+              <ActivityIndicator size="small" color="#606060" />
+            ) : (
+              <MaterialIcons
+                name={inMainList ? 'check' : 'playlist-add'}
+                size={24}
+                color={inMainList ? '#16834a' : '#606060'}
+              />
+            )}
+          </TouchableOpacity>
+        )}
+        {item.kind === 'video' && isYouTubeDownloadActive(download) ? (
+          <View style={styles.downloadButton}>
+            <YouTubeDownloadProgress videoId={item.source_id || item.id} download={download} />
+          </View>
+        ) : item.kind === 'video' && onDownload ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Download ${item.title}`}
+            onPress={event => {
+              event?.stopPropagation?.();
+              onDownload();
+            }}
+            style={styles.downloadButton}>
+            <MaterialIcons name="file-download" size={23} color="#606060" />
+          </TouchableOpacity>
+        ) : null}
+      </View>
     </TouchableOpacity>
   );
 }
@@ -357,6 +404,11 @@ export default function YouTubeSearchScreen() {
             <YouTubeSearchResult
               item={item}
               onPress={() => openResult(item)}
+              onAddToList={
+                item.kind === 'video' || item.kind === 'playlist'
+                  ? () => addYouTubeSearchResultToList(item)
+                  : null
+              }
               onDownload={item.kind === 'video' ? () => downloadResult(item) : null}
             />
           )}
@@ -435,7 +487,9 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     gap: 10,
   },
-  downloadButton: {padding: 8, marginLeft: 2},
+  downloadButton: {padding: 6},
+  resultActions: {flexDirection: 'row', alignItems: 'center'},
+  actionButton: {width: 32, height: 42, alignItems: 'center', justifyContent: 'center'},
   downloadedBadgeAnchor: {position: 'absolute', bottom: -1, right: -1, width: 14, height: 14},
   downloadedDurationBadge: {right: 22},
   thumbnailFrame: {width: 140, height: 80, justifyContent: 'center', alignItems: 'center'},

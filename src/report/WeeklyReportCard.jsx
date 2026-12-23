@@ -7,7 +7,7 @@ import SadhanaWeeklyReport from './SadhanaWeeklyReport';
 import MenteeYouTubeSearches from './MenteeYouTubeSearches';
 
 const WeeklyReportCard = ({currentWeek, mentee, mentorId}) => {
-  const [weeklyExpanded, setWeeklyExpanded] = useState(false);
+  const [weeklyExpanded, setWeeklyExpanded] = useState(true);
 
   if (!currentWeek) return null;
 

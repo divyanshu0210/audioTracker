@@ -133,6 +133,12 @@ export const lookup = id => {
   return contents[id] || resolveRange(contents, id) || null;
 };
 
+/** Records in one bundled text shard, used by the scripture library. */
+export const recordsInShard = shard => {
+  const contents = shardContents(shard);
+  return contents ? Object.values(contents) : [];
+};
+
 /** Shard names the build produced, for the test that keeps SHARDS honest. */
 export const shardNames = () => Object.keys(manifest);
 

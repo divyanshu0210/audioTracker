@@ -76,6 +76,7 @@ import GlobalOverlays from './components/modals/GlobalOverlays';
 import GlobalListeners from './handlers/GlobalLinkHandlers';
 import {track} from './utils/rerenderTracker';
 import SadhanaEntryScreen from './sadhanaReminder/SadhanaEntryScreen';
+import ScriptureLibrary from './ScriptureLibrary.jsx';
 
 // const Stack = createStackNavigator();
 const Stack = createNativeStackNavigator();
@@ -287,15 +288,28 @@ const MainApp = track(function MainApp() {
           headerShown: false,
           tabBarActiveTintColor: '#000',
           tabBarInactiveTintColor: '#999',
-          tabBarLabelStyle: {fontSize: 16},
-          tabBarShowLabel: false, // <-- This hides the labels
+          tabBarLabelStyle: {fontSize: 11, fontWeight: '600'},
+          tabBarShowLabel: true,
         }}>
         <Tab.Screen
           name="Home"
           component={HomeStack}
           options={{
-            tabBarIcon: () => (
-              <MaterialCommunityIcons name="home" size={25} color="#000" />
+            tabBarIcon: ({color}) => (
+              <MaterialCommunityIcons name="home" size={25} color={color} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="Library"
+          component={ScriptureLibrary}
+          options={{
+            tabBarIcon: ({color, focused}) => (
+              <MaterialCommunityIcons
+                name={focused ? 'bookshelf' : 'book-open-page-variant-outline'}
+                size={23}
+                color={color}
+              />
             ),
           }}
         />
@@ -303,8 +317,8 @@ const MainApp = track(function MainApp() {
           name="Report"
           component={ReportTab}
           options={{
-            tabBarIcon: () => (
-              <Ionicons name="stats-chart" size={20} color="#000" />
+            tabBarIcon: ({color}) => (
+              <Ionicons name="stats-chart" size={20} color={color} />
             ),
           }}
         />

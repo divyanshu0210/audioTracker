@@ -1,9 +1,9 @@
 import notifee, {AndroidForegroundServiceType, AndroidImportance, AndroidStyle} from '@notifee/react-native';
+import {PermissionsAndroid, Platform} from 'react-native';
 import RNFS from 'react-native-fs';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {updateItemFields} from '../database/U';
 import useDownloadStore from '../stores/useDownloadStore';
-import {requestPermissions} from './newBackgroundService';
 import {
   dismissNotification,
   onDisplayNotification,
@@ -32,6 +32,33 @@ let foregroundServiceRegistered = false;
 let schedulerRunning = false;
 let activeTransferSource = null;
 const cancelledSources = new Set();
+
+const requestPermissions = async () => {
+  if (Platform.OS !== 'android') return true;
+  try {
+    const requested = [];
+    if (Platform.Version >= 33) {
+      requested.push(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+    }
+    if (
+      Platform.Version >= 34 &&
+      PermissionsAndroid.PERMISSIONS.FOREGROUND_SERVICE_DATA_SYNC
+    ) {
+      requested.push(PermissionsAndroid.PERMISSIONS.FOREGROUND_SERVICE_DATA_SYNC);
+    }
+    if (!requested.length) return true;
+
+    const results = await PermissionsAndroid.requestMultiple(requested);
+    return (
+      Platform.Version < 33 ||
+      results[PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS] ===
+        PermissionsAndroid.RESULTS.GRANTED
+    );
+  } catch (error) {
+    console.warn('[BACKGROUND] Notification permission error:', error);
+    return false;
+  }
+};
 
 const hasPriorityShare = async () => {
   const queue = await getQueue();

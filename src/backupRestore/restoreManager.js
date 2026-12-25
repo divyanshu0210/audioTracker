@@ -1,4 +1,4 @@
-import {Alert} from 'react-native';
+import {Alert, NativeModules} from 'react-native';
 import RNFetchBlob from 'react-native-blob-util';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getDb} from '../database/database';
@@ -7,7 +7,6 @@ import {extractEpochs} from '../Settings/BackupExplorerScreen';
 import useBackupStore from '../stores/backupStore';
 import useRestoreStore from './restoreStore';
 import {decodeHtmlEntities} from '../notes/htmlText.js';
-import { startBackgroundRestore } from '../backgroundService/newBackgroundService';
 
 /* ---------------------------------- */
 /* Constants                           */
@@ -83,6 +82,13 @@ export async function isRestoreInProgress(userId) {
   return (await AsyncStorage.getItem(restoreLockKey(userId))) === 'true';
 }
 
+/** Whether the initial backup decision and any interrupted restore are complete. */
+export async function isRestoreComplete(userId) {
+  if (!userId) return false;
+  const values = await AsyncStorage.multiGet([restoreKey(userId), restoreLockKey(userId)]);
+  return values[0][1] === 'true' && values[1][1] !== 'true';
+}
+
 export async function saveRestoreProgress(userId, progress) {
   await AsyncStorage.setItem(
     restoreProgressKey(userId),
@@ -115,6 +121,14 @@ export async function loadPendingBackups(userId) {
   } catch {
     return null;
   }
+}
+
+async function startBackgroundRestore(userInfo, backups) {
+  const userId = userInfo?.user?.id;
+  if (!userId) throw new Error('Cannot start setup without a signed-in user');
+  await savePendingBackups(userId, backups);
+  await acquireRestoreLock(userId);
+  await NativeModules.AppSetup.enqueueAppSetup(userId, true);
 }
 
 /* ---------------------------------- */
@@ -550,11 +564,9 @@ async function downloadBackup(fileId, expectedBytes, onChunk) {
 
 // Check and handle restore flow (prompt user)
 export const checkAndPromptRestore = async (userInfo, navigateToMain) => {
-  const {setCheckingAvailableBackup} = useRestoreStore.getState();
-  const {updateProgress, startRestore} = useRestoreStore.getState();
-  useRestoreStore.getState().setOnComplete(async () => {
-  await navigateToMain(userInfo);
-});
+  const {setCheckingAvailableBackup, startRestore, setOnComplete} =
+    useRestoreStore.getState();
+  setOnComplete(() => navigateToMain(userInfo));
   const userId = userInfo.user.id;
   const alreadyChecked = await hasRestoreCheckCompleted(userId);
 
@@ -572,18 +584,7 @@ export const checkAndPromptRestore = async (userInfo, navigateToMain) => {
 
     if (inProgress && savedBackups) {
       // Auto-resume interrupted restore
-      const savedProgress = await loadRestoreProgress(userId);
       startRestore();
-      if (savedProgress?.totalBytes > 0) {
-        const pct = Math.min(
-          Math.round(
-            (savedProgress.downloadedBytes / savedProgress.totalBytes) * 100,
-          ),
-          99,
-        );
-        updateProgress(pct);
-      }
-      // await attemptRestore(userInfo, savedBackups);
       await startBackgroundRestore(userInfo, savedBackups);
       return true;
     }
@@ -619,7 +620,6 @@ export const checkAndPromptRestore = async (userInfo, navigateToMain) => {
               resolve(true);
               startRestore();
               try {
-                // await attemptRestore(userInfo, backups);
                 await startBackgroundRestore(userInfo, backups);
               } catch (e) {
                 console.error('[Restore] Failed:', e);
@@ -650,7 +650,6 @@ export const checkAndPromptRestore = async (userInfo, navigateToMain) => {
 
 export async function attemptRestore(userInfo, backups, onProgress=null) {
   const userId = userInfo.user.id;
-  const {setRestoreError} = useRestoreStore.getState();
   const alreadyLocked = await isRestoreInProgress(userId);
   if (!alreadyLocked) {
     await acquireRestoreLock(userId);
@@ -665,7 +664,6 @@ export async function attemptRestore(userInfo, backups, onProgress=null) {
 
   } catch (error) {
     console.error('[RestoreStore] Restore failed:', error);
-    setRestoreError(error.message);
     throw error;
   }
 }

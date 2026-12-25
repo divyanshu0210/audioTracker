@@ -11,9 +11,9 @@ import {NativeModules, Platform} from 'react-native';
  * long as playback lasts.
  *
  * That service is our own (native PlaybackService) rather than a task on
- * react-native-background-actions, because that library exposes a *single*
- * native service that downloads (backgroundDownloadService) and restore
- * (newBackgroundService) already share, and playback overlaps both:
+ * react-native-background-actions, because that library exposes one native
+ * service for file transfers (backgroundDownloadService), and playback can
+ * overlap those transfers:
  *   - the last download finishing calls BackgroundService.stop(), which would
  *     take playback's protection down with it;
  *   - playback holding the service makes enqueueDownload's isRunning() check

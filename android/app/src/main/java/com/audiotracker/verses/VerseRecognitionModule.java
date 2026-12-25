@@ -13,10 +13,8 @@ import android.os.Build;
 import android.util.Log;
 
 import androidx.core.content.ContextCompat;
-
-import com.audiotracker.bridge.ReactEmitter;
-import com.facebook.react.bridge.ActivityEventListener;
 import com.facebook.react.bridge.Arguments;
+import com.facebook.react.bridge.ActivityEventListener;
 import com.facebook.react.bridge.BaseActivityEventListener;
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
@@ -87,6 +85,9 @@ public class VerseRecognitionModule extends ReactContextBaseJavaModule implement
 
     public VerseRecognitionModule(ReactApplicationContext context) {
         super(context);
+        // Remove the obsolete saved error from older app versions.
+        context.getSharedPreferences("verse_model_download_status", Context.MODE_PRIVATE)
+                .edit().remove("last_error").apply();
         context.addActivityEventListener(activityListener);
         context.registerComponentCallbacks(this);
         VerseMatcher.preload(context);
@@ -146,51 +147,9 @@ public class VerseRecognitionModule extends ReactContextBaseJavaModule implement
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    /**
-     * Fetch the model now, resolving when it is here.
-     *
-     * The counterpart to scheduleModelDownload, which asks the system to do it
-     * when convenient. This one is for somebody who has asked and is waiting.
-     */
-    @ReactMethod
-    public void prepareModel(Promise promise) {
-        Context context = getReactApplicationContext();
-
-        if (VerseModelStore.isReady(context)) {
-            promise.resolve(true);
-            return;
-        }
-
-        new Thread(() -> {
-            try {
-                VerseModelStore.ensure(context, (read, total) -> {
-                    WritableMap payload = Arguments.createMap();
-                    payload.putDouble("read", read);
-                    payload.putDouble("total", total);
-                    ReactEmitter.emit(context, "verseModelProgress", payload);
-                });
-                promise.resolve(true);
-            } catch (Throwable t) {
-                Log.e(TAG, "model download failed", t);
-                promise.reject(ERR_FAILED, t.getMessage());
-            }
-        }, "verse-model-fetch").start();
-    }
-
-    /** Hand the download to WorkManager and return at once. */
-    @ReactMethod
-    public void scheduleModelDownload(Promise promise) {
-        try {
-            VerseModelWorker.enqueue(getReactApplicationContext());
-        } catch (Throwable t) {
-            Log.w(TAG, "could not enqueue the model download", t);
-        }
-        if (promise != null) promise.resolve(true);
-    }
-
     @ReactMethod
     public void deleteModel(Promise promise) {
-        VerseModelWorker.cancel(getReactApplicationContext());
+        AppSetupWorker.cancel(getReactApplicationContext());
         SanskritRecognizer.releasePreloaded();
         VerseModelStore.delete(getReactApplicationContext());
         promise.resolve(true);

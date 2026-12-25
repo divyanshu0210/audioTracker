@@ -19,10 +19,12 @@ import {
   PermissionsAndroid,
   Platform,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import useVerseStore from './useVerseStore';
 
 const {VerseRecognition} = NativeModules;
+const {AppSetup} = NativeModules;
 
 export const isSupportedPlatform = Platform.OS === 'android';
 
@@ -103,33 +105,46 @@ export const requestPermission = async () => {
   }
 };
 
-/** Download the speech model, reporting progress as a fraction. */
-export const prepareModel = async onProgress => {
-  if (!isSupportedPlatform || !VerseRecognition) return false;
-
-  const sub = onProgress
-    ? getEmitter()?.addListener('verseModelProgress', ({read, total}) =>
-        onProgress(total > 0 ? read / total : 0),
-      )
-    : null;
-
-  try {
-    await VerseRecognition.prepareModel();
-    return true;
-  } finally {
-    sub?.remove();
-  }
-};
-
-/** Ask the system to fetch it when convenient - see VerseModelWorker. */
+/** Ask the durable app-setup worker to fetch it when convenient. */
 export const scheduleModelDownload = async () => {
   if (!isSupportedPlatform || !VerseRecognition) return false;
   try {
-    await VerseRecognition.scheduleModelDownload();
+    const userId = (await AsyncStorage.getItem('userId')) || '';
+    await AppSetup.enqueueAppSetup(userId, false);
     return true;
   } catch (err) {
     console.log('[verses] could not schedule the model download:', err?.message);
     return false;
+  }
+};
+
+/** Enqueue the durable worker and return its latest state for the login gate. */
+export const ensureModelDownload = async () => {
+  if (!isSupportedPlatform) {
+    return {ready: true, supported: false};
+  }
+  if (!AppSetup) return {ready: false, error: 'Model download is unavailable'};
+  try {
+    const current = await AppSetup.appSetupStatus();
+    if (!current.supported) return {...current, ready: true};
+    if (current.ready) return current;
+    const userId = (await AsyncStorage.getItem('userId')) || '';
+    await AppSetup.enqueueAppSetup(userId, false);
+    return await AppSetup.appSetupStatus();
+  } catch (err) {
+    return {ready: false, error: err?.message || 'Could not start model download'};
+  }
+};
+
+export const getModelDownloadStatus = async () => {
+  if (!isSupportedPlatform) {
+    return {ready: true, supported: false};
+  }
+  if (!AppSetup) return {ready: false, error: 'Model download is unavailable'};
+  try {
+    return AppSetup.appSetupStatus();
+  } catch (err) {
+    return {ready: false, error: err?.message || 'Could not check download status'};
   }
 };
 

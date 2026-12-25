@@ -1,5 +1,6 @@
 package com.audiotracker.verses;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.util.Log;
 
@@ -52,28 +53,61 @@ public class SanskritRecognizer implements AutoCloseable {
     private static final String WORD_START = "▁";
 
     private final OrtEnvironment env;
+    private final OrtSession.SessionOptions options;
     private final OrtSession preprocessor;
     private final OrtSession ctc;
     private final String[] vocab;
 
     public SanskritRecognizer(Context context) throws IOException, OrtException, JSONException {
+        this(context, isLowMemoryDevice(context));
+    }
+
+    // Package-private so the debug memory benchmark can compare both modes.
+    SanskritRecognizer(Context context, boolean lowMemory) throws IOException, OrtException, JSONException {
         File dir = VerseModelStore.modelDir(context);
         this.env = OrtEnvironment.getEnvironment();
 
-        OrtSession.SessionOptions options = new OrtSession.SessionOptions();
-        // The phone is playing a lecture, and on some devices decoding video
-        // while four inference threads run is what makes the audio stutter.
-        // Two is enough to stay ahead of a window.
-        options.setIntraOpNumThreads(2);
-        options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT);
+        OrtSession.SessionOptions sessionOptions = new OrtSession.SessionOptions();
+        OrtSession preprocessorSession = null;
+        OrtSession ctcSession = null;
+        String[] modelVocab;
+        try {
+            // Leave CPU available for playback while recognition runs.
+            sessionOptions.setIntraOpNumThreads(2);
+            sessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT);
+            if (lowMemory) {
+                // Avoid retaining large arenas and per-shape memory patterns as
+                // the audio window grows. The model and its inputs are unchanged.
+                sessionOptions.setCPUArenaAllocator(false);
+                sessionOptions.setMemoryPatternOptimization(false);
+            }
 
-        this.preprocessor = env.createSession(
-                new File(dir, VerseModelStore.PREPROCESSOR).getAbsolutePath(), options);
-        this.ctc = env.createSession(
-                new File(dir, VerseModelStore.CTC).getAbsolutePath(), options);
-        this.vocab = readVocab(new File(dir, VerseModelStore.VOCAB));
+            preprocessorSession = env.createSession(
+                    new File(dir, VerseModelStore.PREPROCESSOR).getAbsolutePath(), sessionOptions);
+            ctcSession = env.createSession(
+                    new File(dir, VerseModelStore.CTC).getAbsolutePath(), sessionOptions);
+            modelVocab = readVocab(new File(dir, VerseModelStore.VOCAB));
+            Log.i(TAG, "memory-conscious allocation=" + lowMemory);
+        } catch (IOException | OrtException | JSONException | RuntimeException | Error e) {
+            closeQuietly(ctcSession);
+            closeQuietly(preprocessorSession);
+            closeQuietly(sessionOptions);
+            throw e;
+        }
+        this.options = sessionOptions;
+        this.preprocessor = preprocessorSession;
+        this.ctc = ctcSession;
+        this.vocab = modelVocab;
 
         Log.i(TAG, "loaded, " + vocab.length + " classes");
+    }
+
+    private static boolean isLowMemoryDevice(Context context) {
+        ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (manager == null) return false;
+        ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
+        manager.getMemoryInfo(info);
+        return manager.isLowRamDevice() || (info.totalMem > 0 && info.totalMem <= 2560L * 1024 * 1024);
     }
 
     /** Warm the ONNX sessions without starting capture or holding a service. */
@@ -170,12 +204,8 @@ public class SanskritRecognizer implements AutoCloseable {
         if (count <= 0) return NOTHING;
 
         long[] audioShape = {1, count};
-        float[] trimmed = samples.length == count
-                ? samples
-                : java.util.Arrays.copyOf(samples, count);
-
         try (OnnxTensor audio = OnnxTensor.createTensor(
-                     env, java.nio.FloatBuffer.wrap(trimmed), audioShape);
+                     env, java.nio.FloatBuffer.wrap(samples, 0, count), audioShape);
              OnnxTensor length = OnnxTensor.createTensor(
                      env, java.nio.LongBuffer.wrap(new long[]{count}), new long[]{1})) {
 
@@ -288,6 +318,7 @@ public class SanskritRecognizer implements AutoCloseable {
     public synchronized void close() {
         closeQuietly(ctc);
         closeQuietly(preprocessor);
+        closeQuietly(options);
         // The environment is a process-wide singleton and is deliberately not
         // closed: another session may want it, and closing it here has been a
         // source of crashes on the next start.
@@ -299,6 +330,15 @@ public class SanskritRecognizer implements AutoCloseable {
             session.close();
         } catch (OrtException e) {
             Log.w(TAG, "could not close a session: " + e.getMessage());
+        }
+    }
+
+    private static void closeQuietly(OrtSession.SessionOptions options) {
+        if (options == null) return;
+        try {
+            options.close();
+        } catch (Exception e) {
+            Log.w(TAG, "could not close session options: " + e.getMessage());
         }
     }
 }

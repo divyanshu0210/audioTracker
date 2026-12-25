@@ -3,11 +3,13 @@ import {
   GoogleSignin,
   statusCodes,
 } from '@react-native-google-signin/google-signin';
-import React, {useEffect, useState} from 'react';
+import {configureGoogleSignin} from './tokenManager';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
+  InteractionManager,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -15,7 +17,7 @@ import {
   View,
 } from 'react-native';
 import useSettingsStore from '../Settings/settingsStore';
-import {prefetchVerseModel} from '../verses/modelPrefetch';
+import {ensureModelDownload, getModelDownloadStatus} from '../verses/verseRecognition';
 import {syncUserToBackend} from '../appMentorBackend/userMgt';
 import {useAppState} from '../contexts/AppStateContext';
 import {initUserDatabase} from '../database/UserDatabaseInstance';
@@ -25,7 +27,7 @@ import {getOrCreateDefaultNotebookId} from '../database/C';
 import useBackupStore from '../stores/backupStore';
 import useRestoreStore from '../backupRestore/restoreStore';
 import {useNotesStore} from '../stores/useNotesStore';
-import LoginRestoreProgressBar from './LoginRestoreProgressBar';
+import LoginPreparationProgress from './LoginPreparationProgress';
 import { checkAndPromptRestore } from '../backupRestore/restoreManager';
 import {consumePendingRoute, landAfterLogin} from '../handlers/navigationIntent';
 import {hasMediaReadPermission} from '../utils/mediaFile';
@@ -41,12 +43,29 @@ const GoogleLoginScreen = ({navigation}) => {
   // frame before that check began, and anyone already signed in saw an
   // invitation to sign in again on the way past.
   const [isLoading, setIsLoading] = useState(true);
+  const [modelStatus, setModelStatus] = useState(null);
+  const navigationStarted = useRef(false);
 
   const {setUserInfo} = useAppState();
   const {initDb} = useDbStore();
   const {initialize: initializeSettings} = useSettingsStore();
   const {appStartupBackupRoutine} = useBackupStore();
   const {isRestoring, checkingAvailableBackup} = useRestoreStore();
+
+  useEffect(() => {
+    if (!isRestoring) return undefined;
+    let active = true;
+    const poll = async () => {
+      const status = await getModelDownloadStatus();
+      if (active) setModelStatus(status);
+    };
+    poll();
+    const timer = setInterval(poll, 1000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [isRestoring]);
 
   // The native splash is still up at this point, and it is this screen it is
   // covering for. One frame, so it lifts onto something drawn rather than onto
@@ -61,35 +80,8 @@ const GoogleLoginScreen = ({navigation}) => {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  // The speech model verse detection needs, fetched while this screen waits.
-  //
-  // This is the longest idle stretch in the whole of onboarding - session
-  // check, account picker, backup check, possibly a restore - and it is spent
-  // watching progress bars rather than using the app, which makes it the right
-  // place to put a forty megabyte background download.
-  //
-  // The only place that starts it, and enough on its own: this is the initial
-  // route, so it mounts on every launch - it is the screen that looks for an
-  // existing session and moves past itself. The permission gate is not, since
-  // anyone who granted those months ago never sees it again.
-  //
-  // Nothing here waits on it or is told if it fails, and on a metered
-  // connection it does not run at all. See modelPrefetch.js for the rules.
   useEffect(() => {
-    prefetchVerseModel();
-  }, []);
-
-  useEffect(() => {
-    GoogleSignin.configure({
-      webClientId:
-        '196911493674-ckh0hql1d8s8auii5bp3berm2lmej1k2.apps.googleusercontent.com',
-      scopes: [
-        'https://www.googleapis.com/auth/drive.file',
-        'https://www.googleapis.com/auth/drive.appdata',
-        'https://www.googleapis.com/auth/drive',
-        'https://www.googleapis.com/auth/drive.readonly',
-      ],
-    });
+    configureGoogleSignin();
 
     const restoreSession = async () => {
       setIsLoading(true);
@@ -136,7 +128,6 @@ const GoogleLoginScreen = ({navigation}) => {
         hasWalkingPermission(),
         Promise.resolve(canScheduleExactAlarms()),
       ]);
-      if (sadhana) await ensureSadhanaReminder();
       return media && notifications && activity && sadhana && canUseSadhanaFullScreen();
     } catch (error) {
       // Unanswerable is not the same as granted, but sending someone to the
@@ -148,6 +139,10 @@ const GoogleLoginScreen = ({navigation}) => {
   };
 
     const navigateToMain = async (userInfo) => {
+    // Restore completion can be delivered more than once; only one caller may
+    // own the model gate and subsequent navigation.
+    if (navigationStarted.current) return;
+    navigationStarted.current = true;
     // The restore has just switched isRestoring off, and what comes next is
     // several awaits before the replace: a default notebook, settings, the
     // startup backup routine. With nothing claiming the screen for that
@@ -175,8 +170,30 @@ const GoogleLoginScreen = ({navigation}) => {
         : pendingSadhana ? 'SadhanaEntry' : null;
       const queuedRoute = consumePendingRoute();
       const pendingRoute = notificationRoute || queuedRoute;
+      let status = await ensureModelDownload();
+      setModelStatus(status);
+      let polls = 0;
+      while (!status.ready) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        status = await getModelDownloadStatus();
+        // If enqueue failed or the work was cancelled/failed, try again. KEEP
+        // preserves a worker already running or waiting on constraints.
+        if (!status.ready && (!status.state || status.state === 'FAILED' || status.state === 'CANCELLED') && ++polls >= 5) {
+          status = await ensureModelDownload();
+          polls = 0;
+        }
+        setModelStatus(status);
+      }
       landAfterLogin(navigation, {pendingRoute, user});
+      // Restored scores must be available before checking overdue reminders,
+      // and the login/restore/model gate should finish before showing one.
+      InteractionManager.runAfterInteractions(() => {
+        ensureSadhanaReminder().catch(error =>
+          console.warn('[Login] Could not prepare Sadhana reminder:', error),
+        );
+      });
     } catch (e) {
+      navigationStarted.current = false;
       console.error('[Login] Post-restore nav error:', e);
       Alert.alert('Error', 'Failed to complete setup. Please restart the app.');
     }
@@ -253,13 +270,14 @@ const GoogleLoginScreen = ({navigation}) => {
         <Text style={styles.subtitle}>All in One Place!</Text>
         <View style={{marginBottom: 80}} />
 
-        {isRestoring ? (
-          <LoginRestoreProgressBar />
-        ) : isLoading ? (
+        {isLoading || isRestoring || (modelStatus && !modelStatus.ready) ? (
           <View style={styles.loaderContainer}>
-            <ActivityIndicator size="large" color="#ffffff" />
+            {!modelStatus && !isRestoring && <ActivityIndicator size="large" color="#ffffff" />}
             {checkingAvailableBackup && (
               <Text style={styles.loaderText}>Checking for backups...</Text>
+            )}
+            {(isRestoring || (modelStatus && !modelStatus.ready)) && (
+              <LoginPreparationProgress status={modelStatus || {}} />
             )}
           </View>
         ) : (
@@ -337,6 +355,7 @@ const styles = StyleSheet.create({
   loaderContainer: {
     marginVertical: 20,
     alignItems: 'center',
+    width: '100%',
   },
   loaderText: {
     marginTop: 12,

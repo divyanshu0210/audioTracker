@@ -4,7 +4,6 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
-import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
@@ -67,11 +66,6 @@ import ai.onnxruntime.OrtException;
  */
 @RequiresApi(api = Build.VERSION_CODES.Q)
 public class VerseCaptureService extends Service {
-    // Keep the preflight permissive enough for lower-memory phones. The model
-    // load still has a hard safety net below: OutOfMemoryError stops capture
-    // and reports the failure instead of leaving a half-started service.
-    private static final long MIN_AVAILABLE_MEMORY_BYTES = 400L * 1024L * 1024L;
-
     private static final String TAG = "VerseCapture";
 
     public static final String EVENT_SPEECH = "verseSpeech";
@@ -108,15 +102,16 @@ public class VerseCaptureService extends Service {
      * The recogniser is not a streaming one - it reads a whole buffer - so
      * these two numbers are the whole of the latency design.
      *
-     * Ten seconds is about half a verse, which is more than the matcher needs:
+     * Eight seconds is still substantial verse context, and the matcher needs
+     * less than that:
      * a run of twenty-six characters is its threshold and half a line clears
      * that. Longer would recognise more per pass and report it later, and the
      * store is already accumulating twenty-five seconds of these, so there is
      * nothing to gain by making each one bigger.
      *
      * The hop has to exceed how long a pass actually takes, or the reader gets
-     * ahead of the recogniser for the whole lecture. Four seconds against a
-     * ten-second window means the model must run at better than 0.4 real time,
+     * ahead of the recogniser for the whole lecture. Four seconds against an
+     * eight-second window means the model must run at better than 0.5 real time,
      * which it does comfortably - it is quoted at thirty times real time on a
      * laptop CPU. The consequence of being wrong about that is mild: passes get
      * skipped, not queued.
@@ -126,7 +121,7 @@ public class VerseCaptureService extends Service {
      * before the second - so every second here costs two on screen. Anything
      * below about three would start racing the inference on a slow device.
      */
-    private static final int WINDOW_SAMPLES = SAMPLE_RATE * 10;
+    private static final int WINDOW_SAMPLES = SAMPLE_RATE * 8;
     private static final int HOP_SAMPLES = SAMPLE_RATE * 4;
 
     /** Below this there is not enough context to recognise anything. */
@@ -140,7 +135,7 @@ public class VerseCaptureService extends Service {
      * The last WINDOW_SAMPLES of audio, oldest overwritten first.
      *
      * A ring rather than a queue, and read by a second thread rather than the
-     * one doing the reading, because a pass over ten seconds of audio takes
+     * one doing the reading, because a pass over eight seconds of audio takes
      * seconds. Doing it on the reading thread would leave AudioRecord
      * unattended for that whole time, and its buffer holds under a second -
      * every pass would lose audio, and the part lost is the part that arrives
@@ -319,11 +314,6 @@ public class VerseCaptureService extends Service {
     /** Load the native model away from the service/UI caller, then recognise. */
     private void loadAndRecogniseLoop() {
         try {
-            if (!hasMemoryHeadroom()) {
-                fail("AI detection stayed off because device memory is low");
-                stopSelf();
-                return;
-            }
             // Reuse an idle background preload when available. If preload is
             // still constructing the sessions, obtain() waits for it rather
             // than creating a second ONNX copy in memory.
@@ -422,14 +412,6 @@ public class VerseCaptureService extends Service {
         close();
         emitState("idle", "model released to reduce memory");
         Log.i(TAG, "model released after idle timeout");
-    }
-
-    private boolean hasMemoryHeadroom() {
-        ActivityManager manager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
-        if (manager == null) return true;
-        ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
-        manager.getMemoryInfo(info);
-        return !info.lowMemory && info.availMem >= MIN_AVAILABLE_MEMORY_BYTES;
     }
 
     /**

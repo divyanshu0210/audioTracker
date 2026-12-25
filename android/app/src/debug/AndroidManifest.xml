@@ -6,4 +6,8 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="28"
         tools:ignore="GoogleAppIndexingWarning"/>
+
+    <instrumentation
+        android:name="com.audiotracker.verses.VerseMemoryBenchmark"
+        android:targetPackage="com.audiotracker" />
 </manifest>

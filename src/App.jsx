@@ -65,7 +65,6 @@ import DownloadsView from './downloads/DownloadsView';
 import {initDatabase, resetDatabase} from './database/database';
 import BackupExplorerScreen from './Settings/BackupExplorerScreen';
 import useBackupStore from './stores/backupStore';
-import useRestoreStore from './backupRestore/restoreStore';
 import ItemNotesScreen from './notes/ItemNotesList';
 import {VersePanelScreen} from './verses/VersePanel';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
@@ -280,8 +279,6 @@ const RootNavigator = track(function RootNavigator() {
 
 // 🔹 Main App (Tabs)
 const MainApp = track(function MainApp() {
-  // const {checkingAvailableBackup} = useRestoreStore();
-
   return (
     <>
       <MainHeader />
@@ -312,13 +309,6 @@ const MainApp = track(function MainApp() {
           }}
         />
       </Tab.Navigator>
-
-      {/* {checkingAvailableBackup && (
-        <View style={styles.overlay}>
-          <ActivityIndicator size="large" color="#fff" />
-          <Text style={styles.loadingText}>Checking for backups..</Text>
-        </View>
-      )} */}
     </>
   );
 });

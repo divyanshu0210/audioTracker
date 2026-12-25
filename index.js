@@ -9,6 +9,7 @@ import {registerTransferForegroundService} from './src/backgroundService/backgro
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {EventType} from '@notifee/react-native';
 import SadhanaEntryScreen from './src/sadhanaReminder/SadhanaEntryScreen';
+import {runAppSetup} from './src/backgroundService/setupWorkerTask';
 
 notifee.onBackgroundEvent(async event => {
   if (event.type === EventType.PRESS && ['open-sadhana', 'open-sadhana-screen'].includes(event.detail.pressAction?.id)) {
@@ -31,6 +32,8 @@ AppRegistry.registerHeadlessTask('SadhanaBoot', () => async ({token}) => {
     NativeModules.AlarmPermissionModule?.finishSadhanaBootRecovery(token, success);
   }
 });
+
+AppRegistry.registerHeadlessTask('AppSetupTask', () => runAppSetup);
 notifee.onForegroundEvent(event => {
   handleSadhanaNotificationEvent(event).catch(error =>
     console.warn('Could not reschedule dismissed sadhana reminder:', error),

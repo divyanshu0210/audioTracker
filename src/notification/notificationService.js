@@ -7,6 +7,7 @@ import {getDriveCopyId} from '../database/sharedDriveCopies';
 import {driveFileLink} from '../Linking/utils/shareLink';
 import {SADHANA_FIELDS} from '../sadhanaReminder/sadhanaFields';
 import {getSadhanaScore} from '../database/sadhanaScores';
+import {isRestoreComplete} from '../backupRestore/restoreManager';
 
 const uploadChannelId = 'device-upload';
 const uploadReadyChannelId = 'device-upload-ready';
@@ -407,7 +408,10 @@ export async function ensureSadhanaReminder() {
 // Called by the Android boot headless task. A user id prevents a device that
 // has never signed in from creating a reminder before the app is configured.
 export async function recoverSadhanaAfterBoot() {
-  if (!(await AsyncStorage.getItem('userId'))) return false;
+  const userId = await AsyncStorage.getItem('userId');
+  // Login owns the initial backup decision and any restore. It will set up
+  // the reminder afterwards, using the restored scores.
+  if (!userId || !(await isRestoreComplete(userId))) return true;
   return ensureSadhanaReminder();
 }
 

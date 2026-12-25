@@ -20,6 +20,7 @@ public class VerseRecognitionPackage implements ReactPackage {
     public List<NativeModule> createNativeModules(ReactApplicationContext reactContext) {
         List<NativeModule> modules = new ArrayList<>();
         modules.add(new VerseRecognitionModule(reactContext));
+        modules.add(new AppSetupModule(reactContext));
         return modules;
     }
 }

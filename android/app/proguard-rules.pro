@@ -37,6 +37,9 @@
 -keep class com.facebook.react.animated.** { *; }
 
 # ========== THIRD-PARTY LIBRARIES ==========
+# ONNX Runtime uses JNI lookups that require these class and member names.
+-keep class ai.onnxruntime.** { *; }
+
 # React Navigation
 -keep class com.swmansion.** { *; }
 -dontwarn com.swmansion.**

@@ -196,17 +196,21 @@ function parseVerse(text) {
   // sufficient, because these files are generated and uniform.
   const blocks = text.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
 
-  const quotes = blocks.filter(b => b.startsWith('>'));
   let original = null;
-  let translit = null;
+  const translit = [];
 
-  for (const quote of quotes) {
-    const cleaned = cleanQuote(quote);
+  for (const block of blocks) {
+    if (!block.startsWith('>')) {
+      if (translit.length) break;
+      continue;
+    }
+    const cleaned = cleanQuote(block);
     if (!cleaned.length) continue;
     if (INDIC.test(cleaned.join(''))) {
+      if (translit.length) break;
       if (!original) original = cleaned;
-    } else if (!translit) {
-      translit = cleaned;
+    } else {
+      translit.push(...cleaned);
     }
   }
 
@@ -340,3 +344,6 @@ module.exports = async function loadVedabase({onProgress, recoverDevanagari = fa
       : result;
   });
 };
+
+// Expose the parser so corpus validation can exercise the same build logic.
+module.exports.parseVerse = parseVerse;

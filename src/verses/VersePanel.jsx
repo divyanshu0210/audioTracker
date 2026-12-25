@@ -220,7 +220,12 @@ export const VersePanelToolbar = ({
   onRemoveModel,
   aiButtonRef,
   onAiButtonLayout,
-}) => (
+}) => {
+  // No placeholder when detection is off and the title supplied no verse.
+  // A title match stays available independently of AI being enabled.
+  const showStatus = (enabled || preparing || hasVerse) &&
+    !(isSheetOpen || (!showNotes && isInlineExpanded && hasVerse));
+  return (
   <View style={styles.verseToolbar}>
     <View style={styles.verseToolsGroup}>
       {available && (
@@ -261,11 +266,11 @@ export const VersePanelToolbar = ({
         </View>
       )}
 
-      {available && !isInlineExpanded && !isSheetOpen && (
+      {available && showStatus && (
         <View style={styles.verseToolsDivider} />
       )}
 
-      {!(isSheetOpen || (!showNotes && isInlineExpanded && hasVerse)) && (
+      {showStatus && (
         <VersePanelPill
           enabled={enabled}
           started={started}
@@ -295,7 +300,8 @@ export const VersePanelToolbar = ({
       </TouchableOpacity>
     )}
   </View>
-);
+  );
+};
 
 /** Owns presentation state and the measured AI-button anchor for this panel. */
 export const useVersePanelController = ({
@@ -1380,6 +1386,7 @@ const VersePanel = ({
           questions belong at that moment: do you want more of this, and was it
           the right one. */}
       {!showHistory && (
+        <>
         <View style={styles.footer}>
           <TouchableOpacity
             onPress={() => setExpanded(v => !v)}
@@ -1393,50 +1400,6 @@ const VersePanel = ({
             />
            
           </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => setShowTextSettings(value => !value)}
-            style={[styles.footerAction, styles.textSizeIcon]}
-            hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
-            accessibilityRole="button"
-            accessibilityLabel="Adjust verse text size"
-            accessibilityState={{expanded: showTextSettings}}>
-            <Icon
-              name="settings"
-              size={16}
-              color={isLightPanel ? '#475569' : C.body}
-            />
-          </TouchableOpacity>
-
-          {showTextSettings && (
-            <View style={[styles.textSizeControls, styles.textSizeFloating]}>
-              <TouchableOpacity
-                onPress={() => setPanelTheme(value => value === 'dark' ? 'light' : 'dark')}
-                style={styles.textSizeButton}
-                accessibilityRole="button"
-                accessibilityLabel="Switch verse panel theme">
-                <Icon
-                  name={isLightPanel ? 'dark-mode' : 'light-mode'}
-                  size={14}
-                  color={isLightPanel ? '#475569' : C.body}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setFontScale(value => Math.max(0.8, value - 0.1))}
-                style={styles.textSizeButton}
-                accessibilityRole="button"
-                accessibilityLabel="Decrease verse text size">
-                <Text style={[styles.textSizeButtonText, isLightPanel && styles.lightBodyText]}>A−</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setFontScale(value => Math.min(1.3, value + 0.1))}
-                style={styles.textSizeButton}
-                accessibilityRole="button"
-                accessibilityLabel="Increase verse text size">
-                <Text style={[styles.textSizeButtonText, isLightPanel && styles.lightBodyText]}>A+</Text>
-              </TouchableOpacity>
-            </View>
-          )}
 
           {/* Only for something matched from the sound. A verse named in the
               title, or a citation read out loud, was not a judgement the
@@ -1479,7 +1442,56 @@ const VersePanel = ({
               )}
             </View>
           )}
+
+        {showTextSettings && (
+          <View style={[styles.textSizeControls, current.source !== 'heard' && styles.textSizeIconAlone]}>
+            <TouchableOpacity
+              onPress={() => setPanelTheme(value => value === 'dark' ? 'light' : 'dark')}
+              style={styles.textSizeButton}
+              accessibilityRole="button"
+              accessibilityLabel="Switch verse panel theme">
+              <Icon
+                name={isLightPanel ? 'dark-mode' : 'light-mode'}
+                size={14}
+                color={isLightPanel ? '#475569' : C.body}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setFontScale(value => Math.max(0.8, value - 0.1))}
+              style={styles.textSizeButton}
+              accessibilityRole="button"
+              accessibilityLabel="Decrease verse text size">
+              <Text style={[styles.textSizeButtonText, isLightPanel && styles.lightBodyText]}>A−</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setFontScale(value => Math.min(1.3, value + 0.1))}
+              style={styles.textSizeButton}
+              accessibilityRole="button"
+              accessibilityLabel="Increase verse text size">
+              <Text style={[styles.textSizeButtonText, isLightPanel && styles.lightBodyText]}>A+</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+          <TouchableOpacity
+            onPress={() => setShowTextSettings(value => !value)}
+            style={[
+              styles.footerAction,
+              styles.textSizeIcon,
+              showTextSettings && styles.textSizeIconOpen,
+              current.source !== 'heard' && !showTextSettings && styles.textSizeIconAlone,
+            ]}
+            hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+            accessibilityRole="button"
+            accessibilityLabel="Adjust verse text size"
+            accessibilityState={{expanded: showTextSettings}}>
+            <Icon
+              name="settings"
+              size={16}
+              color={isLightPanel ? '#475569' : C.body}
+            />
+          </TouchableOpacity>
         </View>
+        </>
       )}
 
       {debugBlock}
@@ -1701,9 +1713,9 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   footer: {
-    position: 'relative',
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     marginTop: 8,
     paddingTop: 7,
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -1717,18 +1729,18 @@ const styles = StyleSheet.create({
   textSizeControls: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     gap: 5,
-    marginLeft: 4,
+    marginLeft: 16,
   },
   textSizeIcon: {
-    position: 'absolute',
-    right: 0,
+    marginLeft: 16,
   },
-  textSizeFloating: {
-    position: 'absolute',
-    right: 26,
-    bottom: 0,
-    marginLeft: 0,
+  textSizeIconOpen: {
+    marginLeft: 8,
+  },
+  textSizeIconAlone: {
+    marginLeft: 'auto',
   },
   textSizeButton: {
     minWidth: 26,

@@ -55,13 +55,6 @@ const VLCPlayerComponent = forwardRef(
     ref,
   ) => {
     const playerMountedAt = useRef(Date.now());
-    console.log(
-      '🔄🔄🔄🔄 VLCPlayerComponent RENDERING',
-      new Date().toISOString(),
-    );
-
-    console.log('startFrom', startTime);
-
     const {
       setCurrentTime,
       setDuration,

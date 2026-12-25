@@ -23,6 +23,9 @@ import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.WritableMap;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 /**
  * The JS side of verse detection - see src/verses/verseRecognition.js.
  *
@@ -53,6 +56,7 @@ public class VerseRecognitionModule extends ReactContextBaseJavaModule implement
     private static final String ERR_FAILED = "failed";
 
     private Promise pendingStart;
+    private final ExecutorService matcherExecutor = Executors.newSingleThreadExecutor();
 
     private final ActivityEventListener activityListener = new BaseActivityEventListener() {
         @Override
@@ -122,6 +126,33 @@ public class VerseRecognitionModule extends ReactContextBaseJavaModule implement
         int[] hashes = new int[queryHashes == null ? 0 : queryHashes.size()];
         for (int i = 0; i < hashes.length; i++) hashes[i] = queryHashes.getInt(i);
         return VerseMatcher.match(hashes, minRun, minSolidRatio, missPenalty);
+    }
+
+    /** Match away from React Native's JS and native-module threads. */
+    @ReactMethod
+    public void matchHashesAsync(ReadableArray queryHashes, int minRun,
+            double minSolidRatio, double missPenalty, Promise promise) {
+        try {
+            int[] hashes = new int[queryHashes == null ? 0 : queryHashes.size()];
+            for (int i = 0; i < hashes.length; i++) hashes[i] = queryHashes.getInt(i);
+            matcherExecutor.execute(() -> {
+                long started = android.os.SystemClock.elapsedRealtime();
+                try {
+                    com.facebook.react.bridge.WritableArray results =
+                            VerseMatcher.match(hashes, minRun, minSolidRatio, missPenalty);
+                    if (com.audiotracker.BuildConfig.DEBUG) {
+                        Log.i(TAG, "matcher:background elapsedMs="
+                                + (android.os.SystemClock.elapsedRealtime() - started)
+                                + " hashes=" + hashes.length);
+                    }
+                    promise.resolve(results);
+                } catch (Throwable error) {
+                    promise.reject("matcher_failed", "Verse matching failed", error);
+                }
+            });
+        } catch (Throwable error) {
+            promise.reject("matcher_failed", "Could not schedule verse matching", error);
+        }
     }
 
     @ReactMethod(isBlockingSynchronousMethod = true)
@@ -271,6 +302,7 @@ public class VerseRecognitionModule extends ReactContextBaseJavaModule implement
     /** The bridge going away takes the capture with it. */
     @Override
     public void invalidate() {
+        matcherExecutor.shutdownNow();
         stop(null);
         getReactApplicationContext().unregisterComponentCallbacks(this);
         super.invalidate();

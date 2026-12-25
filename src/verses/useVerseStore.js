@@ -19,7 +19,7 @@
 
 import {create} from 'zustand';
 
-import {identifyDetailed, nearMisses} from './matcher';
+import {identifyDetailedAsync, nearMissesAsync} from './matcher';
 import {enqueue, flush} from './feedback';
 import {tuning} from './tuning';
 import {lastCitation} from './citations';
@@ -50,22 +50,10 @@ const WINDOW_MS = 25000;
 // window, so two consecutive ingests shared almost all of their text and a weak
 // match reached its two votes in about half a second.
 //
-// It was six seconds, and that number quietly became the feature's worst
-// latency. The recogniser now delivers one result per hop rather than several
-// per second - see VerseCaptureService - and the hop is four seconds. Six
-// rejected every *consecutive* window, so corroboration needed two hops and a
-// verse took around fifteen seconds to appear.
-//
-// Consecutive windows overlap by half, which makes them substantially
-// independent evidence rather than the same evidence twice, so they should
-// count. What this still has to reject is two matches out of one window, which
-// nothing produces today but which a shorter hop would.
-//
-// Kept below the hop deliberately. Raise the hop above this and corroboration
-// silently costs an extra window again, which looks like a slow feature rather
-// than a broken constant.
-// In tuning.js, and the range it may be moved within is capped below the hop
-// for the reason above.
+// The default is three seconds; shorter spacing risks counting nearly the same
+// audio twice. The experimental recognizer hop is also three seconds, so
+// scheduling jitter or a locally tuned value may require an additional window
+// before corroboration. Preserve the existing gate while comparing accuracy.
 
 // Once something is displayed, evidence for the next thing has to be more
 // recent than this - otherwise a verse the lecture has moved past could be
@@ -252,6 +240,14 @@ const nowMs = () => Date.now();
 // the YouTube WebView seconds. BacePlayer normalises that (its TIME_FACTOR) and
 // passes the result here, so this file never has to know which is running.
 let positionSeconds = 0;
+let ingestGeneration = 0;
+let ingestQueue = Promise.resolve();
+
+const invalidatePendingIngest = () => {
+  ingestGeneration++;
+  // New sessions need not wait for stale JS ingestion to finish.
+  ingestQueue = Promise.resolve();
+};
 
 export const setVersePosition = seconds => {
   if (typeof seconds === 'number' && isFinite(seconds)) positionSeconds = seconds;
@@ -333,6 +329,7 @@ const useVerseStore = create((set, get) => ({
   why: '',
 
   setEnabled: enabled => {
+    if (!enabled) invalidatePendingIngest();
     // Turning the feature off after a failed start must not erase the reason
     // before the panel has had a chance to show it. A new recording's reset,
     // or enabling it again, clears the old error explicitly.
@@ -346,8 +343,10 @@ const useVerseStore = create((set, get) => ({
     started: listening ? true : state.started,
   })),
   setStarted: started => set({started}),
-  setUnavailable: (reason, code = null) =>
-    set({unavailable: reason, unavailableCode: code, listening: false, started: false}),
+  setUnavailable: (reason, code = null) => {
+    invalidatePendingIngest();
+    set({unavailable: reason, unavailableCode: code, listening: false, started: false});
+  },
 
   /** Everything heard recently, as one string. */
   heardText: () => get()._window.map(entry => entry.text).join(' '),
@@ -361,6 +360,18 @@ const useVerseStore = create((set, get) => ({
    * surface until the sentence ended.
    */
   ingest: (text, confidence = 1) => {
+    const generation = ingestGeneration;
+    const run = () => {
+      if (generation !== ingestGeneration) return;
+      return get()._ingest(text, confidence, generation);
+    };
+    const result = ingestQueue.then(run);
+    // A failed lookup must not prevent the next recognized window from running.
+    ingestQueue = result.catch(() => {});
+    return result;
+  },
+
+  _ingest: async (text, confidence, generation) => {
     if (!get().enabled || !text || !text.trim()) return;
 
     // Counted before the confidence gate, so the debug view can show that
@@ -537,10 +548,13 @@ const useVerseStore = create((set, get) => ({
     // another. That is worse than showing nothing: it reads as a contradiction
     // and sends whoever is looking at it after the wrong thing. It sent me
     // after the wrong thing.
-    const decision = identifyDetailed(heard);
+    const decision = await identifyDetailedAsync(heard);
+    if (generation !== ingestGeneration || !get().enabled) return;
 
     if (get().debug) {
-      set({candidates: nearMisses(heard), why: decision.why});
+      const candidates = await nearMissesAsync(heard);
+      if (generation !== ingestGeneration || !get().enabled) return;
+      set({candidates, why: decision.why});
     }
 
     const {hit} = decision;
@@ -848,6 +862,7 @@ const useVerseStore = create((set, get) => ({
    * timestamps would still look plausible.
    */
   reset: () => {
+    invalidatePendingIngest();
     positionSeconds = 0;
 
     // Settled now: nothing further can happen to a match from a recording that
@@ -887,7 +902,10 @@ const useVerseStore = create((set, get) => ({
    * What is on screen stays. It was right about somewhere, and blanking the
    * panel on every scrub would make it useless for looking around a lecture.
    */
-  onSeek: () => set({_window: [], _votes: new Map(), followLine: null}),
+  onSeek: () => {
+    invalidatePendingIngest();
+    set({_window: [], _votes: new Map(), followLine: null});
+  },
 }));
 
 export default useVerseStore;

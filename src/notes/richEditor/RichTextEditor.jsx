@@ -39,6 +39,9 @@ import {LoadingBar} from '../../components/LoadingBar.jsx';
 import {useNotesStore} from '../../stores/useNotesStore.js';
 import {decodeHtmlEntities} from '../htmlText.js';
 
+// Title and selection changes should not re-render the WebView editor.
+const MemoizedRichEditor = React.memo(RichEditor);
+
 // Grey SVG placeholder that carries the REAL image dimensions as its intrinsic
 // size. With `height:auto` the browser scales it exactly like the real image
 // will scale → identical box → zero layout shift when the real src swaps in.
@@ -362,14 +365,6 @@ const RichTextEditor = forwardRef(
     },
     ref,
   ) => {
-    console.log('🔄 RichTextEditor RENDERING', new Date().toISOString());
-
-       const renderCount = useRef(0);
-    renderCount.current++;
-    console.log(`🎯 Render #${renderCount.current}`, {
-      noteId,
-      currentNoteId: noteId,
-    });
     const richText = useRef(null);
     const scrollRef = useRef(null);
     const titleSelectionRef = useRef({start: 0, end: 0});
@@ -1106,7 +1101,7 @@ const RichTextEditor = forwardRef(
             onSubmitEditing={onSubmitTitle}
           />
           {isLoading && <LoadingBar active={isLoading} speed={800} />}
-          <RichEditor
+          <MemoizedRichEditor
             ref={richText}
             placeholder="Start typing..."
             style={styles.richEditor}

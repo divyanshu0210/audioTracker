@@ -1,7 +1,6 @@
-import {useEffect, useRef} from 'react';
+import {useCallback} from 'react';
 import {updateNote, updateNoteTitle, deleteNoteById} from './richDB';
 import {createNewNote} from './richDB';
-import {useAppState} from '../contexts/AppStateContext';
 import {unstable_batchedUpdates} from 'react-native';
 import {useNotesStore} from '../stores/useNotesStore';
 import {useShallow} from 'zustand/react/shallow';
@@ -51,8 +50,7 @@ export const useNoteController = () => {
     });
   };
 
-  const saveContent = async (noteId, html, text) => {
-    console.log('saving notes');
+  const saveContent = useCallback(async (noteId, html, text) => {
     setTimeout(() => {
       updateNote(noteId, html, text);
     }, 0);
@@ -61,12 +59,12 @@ export const useNoteController = () => {
     //   content: html,
     //   text_content: text,
     // });
-  };
+  }, []);
 
-  const saveTitle = async (noteId, title) => {
+  const saveTitle = useCallback(async (noteId, title) => {
     await updateNoteTitle(noteId, title);
     // updateNoteInState(noteId, {noteTitle: title});
-  };
+  }, []);
 
   const deleteNote = async noteId => {
     await deleteNoteById(noteId);

@@ -15,14 +15,14 @@ const usePlayerTimeStore = create((set, get) => ({
   skipDirection: null,      // 'forward' | 'backward' | null
   showSkipIndicator: false,
 
-  setCurrentTime: (time) => set({ currentTime: time }),
-  setDuration: (duration) => set({ duration }),
-  setIsPlaying: (isPlaying) => set({ isPlaying }),
-  setIsPaused: (isPaused) => set({ isPaused }),
-  setControlsVisible: (controlsVisible) => set({ controlsVisible }),
-  setIsBuffering: (isBuffering) => set({ isBuffering }),
-  setSkipDirection: (skipDirection) => set({ skipDirection }),
-  setShowSkipIndicator: (showSkipIndicator) => set({ showSkipIndicator }),
+  setCurrentTime: time => set(state => state.currentTime === time ? state : {currentTime: time}),
+  setDuration: duration => set(state => state.duration === duration ? state : {duration}),
+  setIsPlaying: isPlaying => set(state => state.isPlaying === isPlaying ? state : {isPlaying}),
+  setIsPaused: isPaused => set(state => state.isPaused === isPaused ? state : {isPaused}),
+  setControlsVisible: controlsVisible => set(state => state.controlsVisible === controlsVisible ? state : {controlsVisible}),
+  setIsBuffering: isBuffering => set(state => state.isBuffering === isBuffering ? state : {isBuffering}),
+  setSkipDirection: skipDirection => set(state => state.skipDirection === skipDirection ? state : {skipDirection}),
+  setShowSkipIndicator: showSkipIndicator => set(state => state.showSkipIndicator === showSkipIndicator ? state : {showSkipIndicator}),
 
   // Read without subscribing (use in callbacks to avoid stale closures)
   getCurrentTime: () => get().currentTime,

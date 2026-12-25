@@ -141,14 +141,37 @@ export const MIN_RUN_CHARS = 22;
  *                    nothing" and "nearly had it".
  */
 
-// The packed index and postings lookup live in native code. Keeping this call
-// synchronous is intentional: native work is already preloaded and the small
-// query result avoids turning the existing store ingestion path async.
+// Synchronous lookup remains available to callers that explicitly need it.
 export const matchHashes = (queryHashes, minRun) => {
   if (!VerseRecognition?.matchHashes) return [];
   const values = Array.isArray(queryHashes) ? queryHashes : Array.from(queryHashes || []);
   const {minSolidRatio, missPenalty, minRunChars} = tuning();
-  return VerseRecognition.matchHashes(
+  const started = __DEV__ ? global.performance.now() : 0;
+  try {
+    return VerseRecognition.matchHashes(
+      values,
+      minRun === undefined ? minRunChars : minRun,
+      minSolidRatio,
+      missPenalty,
+    );
+  } finally {
+    if (__DEV__) {
+      console.log(
+        `[VerseTiming] nativeLookupMs=${(global.performance.now() - started).toFixed(1)} hashes=${values.length}`,
+      );
+    }
+  }
+};
+
+// Live recognition uses the background native executor so matching never
+// blocks the JS thread. The synchronous API above remains for other callers.
+export const matchHashesAsync = async (queryHashes, minRun) => {
+  if (!VerseRecognition?.matchHashesAsync) {
+    throw new Error('Background verse matcher unavailable; install the updated app');
+  }
+  const values = Array.isArray(queryHashes) ? queryHashes : Array.from(queryHashes || []);
+  const {minSolidRatio, missPenalty, minRunChars} = tuning();
+  return VerseRecognition.matchHashesAsync(
     values,
     minRun === undefined ? minRunChars : minRun,
     minSolidRatio,
@@ -171,7 +194,7 @@ export const matchHashes = (queryHashes, minRun) => {
  * sitting under the player is worse than no verse at all, because the person
  * cannot tell which one it is without already knowing the answer.
  */
-export const identifyDetailed = text => {
+export const identifyDetailed = (text, lookupHashes = matchHashes) => {
   const {minRunChars, ambiguityMargin, penaltyFactor} = tuning();
 
   const directStream = devanagariStream(text);
@@ -223,13 +246,20 @@ export const identifyDetailed = text => {
   const directHashes = s => grams(s, GRAM_SIZE).map(hashGram);
   if (directStream.length >= minRunChars) {
     const directHit = decide(
-      matchHashes(directHashes(directStream), minRunChars, false, true),
+      lookupHashes(directHashes(directStream), minRunChars),
     );
     if (directHit) return {hit: directHit, why: 'matched (Devanagari)'};
     if (deadlocked) return {hit: null, why};
   }
 
   return {hit: null, why};
+};
+
+export const identifyDetailedAsync = async text => {
+  const stream = devanagariStream(text);
+  if (stream.length < tuning().minRunChars) return identifyDetailed(text);
+  const candidates = await matchHashesAsync(grams(stream, GRAM_SIZE).map(hashGram));
+  return identifyDetailed(text, () => candidates);
 };
 
 /** The best match for a piece of recogniser output, or null. */
@@ -243,10 +273,10 @@ export const identify = text => identifyDetailed(text).hit;
  * verse, or something that resembles nothing in the corpus at all? Those look
  * identical from a blank panel and have completely different causes.
  */
-export const nearMisses = (text, howMany = 3) => {
+export const nearMisses = (text, howMany = 3, lookupHashes = matchHashes) => {
   const stream = devanagariStream(text);
   if (!stream) return [];
-  return matchHashes(grams(stream, GRAM_SIZE).map(hashGram), 0, false, true)
+  return lookupHashes(grams(stream, GRAM_SIZE).map(hashGram), 0)
     .slice(0, howMany)
     .map(c => ({
       ref: c.ref,
@@ -257,4 +287,11 @@ export const nearMisses = (text, howMany = 3) => {
       score: c.score,
       solidRatio: c.solidRatio,
     }));
+};
+
+export const nearMissesAsync = async (text, howMany = 3) => {
+  const stream = devanagariStream(text);
+  if (!stream) return [];
+  const candidates = await matchHashesAsync(grams(stream, GRAM_SIZE).map(hashGram), 0);
+  return nearMisses(text, howMany, () => candidates);
 };

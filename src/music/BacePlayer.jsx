@@ -180,7 +180,6 @@ const NoteSection = React.memo(
       () => playerRef.current?.captureScreenshot?.(),
       [playerRef],
     );
-    console.log('🔄 NoteSection RENDERING', new Date().toISOString());
     return (
       <View style={{flex: 1, marginTop: isHidden ? 5 : 50}}>
         <RichTextEditor
@@ -207,7 +206,6 @@ const NoteSection = React.memo(
 
 const BacePlayer = () => {
   const navigation = useNavigation();
-  console.log('🔄🔄🔄 BacePlayer RENDERING', new Date().toISOString());
   const appState = useRef(AppState.currentState);
   const route = useRoute();
   const {
@@ -222,6 +220,7 @@ const BacePlayer = () => {
 
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [hasPlaybackStarted, setHasPlaybackStarted] = useState(false);
+  const hasPlaybackStartedRef = useRef(false);
 
   // Playlist state
   const [playlist, setPlaylist] = useState(routeItems || (item ? [item] : []));
@@ -742,6 +741,7 @@ const BacePlayer = () => {
   useEffect(() => {
     if (currentItem) {
       console.log('bace player ', currentItem);
+      hasPlaybackStartedRef.current = false;
       setHasPlaybackStarted(false);
       currentItemTitleRef.current = currentItem.title;
       canPlayInBackgroundRef.current = source_type !== 'youtube_video';
@@ -954,15 +954,12 @@ const BacePlayer = () => {
 
   const handleCurrentTimeChange = useCallback(
     time => {
-      if (time > 0) setHasPlaybackStarted(true);
+      if (time > 0 && !hasPlaybackStartedRef.current) {
+        hasPlaybackStartedRef.current = true;
+        setHasPlaybackStarted(true);
+      }
       // Track time jumps immediately when child updates
       if (tracker.current) {
-        console.log(
-          'video logs',
-          currentTimeRef.current / TIME_FACTOR,
-          playbackSpeedRef.current,
-          isPausedRef.current,
-        );
         const lastTime = lastTimeRef.current;
         const playbackSpeed = playbackSpeedRef.current;
         if (

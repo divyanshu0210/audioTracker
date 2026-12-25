@@ -176,7 +176,9 @@ export const startListening = async () => {
   const bus = getEmitter();
   subscriptions = [
     bus.addListener('verseSpeech', ({text, confidence}) => {
-      useVerseStore.getState().ingest(text, confidence);
+      useVerseStore.getState().ingest(text, confidence).catch(error => {
+        console.warn('[verses] background matching failed:', error?.message);
+      });
     }),
     bus.addListener('verseCaptureState', ({state, reason}) => {
       const current = useVerseStore.getState();

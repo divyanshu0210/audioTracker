@@ -102,27 +102,16 @@ public class VerseCaptureService extends Service {
      * The recogniser is not a streaming one - it reads a whole buffer - so
      * these two numbers are the whole of the latency design.
      *
-     * Eight seconds is still substantial verse context, and the matcher needs
-     * less than that:
-     * a run of twenty-six characters is its threshold and half a line clears
-     * that. Longer would recognise more per pass and report it later, and the
-     * store is already accumulating twenty-five seconds of these, so there is
-     * nothing to gain by making each one bigger.
+     * Try four seconds of context with a three-second hop. A shorter window can
+     * reduce inference time, but it also gives the model less context and
+     * overlap; compare recognition quality on real recordings.
      *
-     * The hop has to exceed how long a pass actually takes, or the reader gets
-     * ahead of the recogniser for the whole lecture. Four seconds against an
-     * eight-second window means the model must run at better than 0.5 real time,
-     * which it does comfortably - it is quoted at thirty times real time on a
-     * laptop CPU. The consequence of being wrong about that is mild: passes get
-     * skipped, not queued.
-     *
-     * It is also half of the panel's latency. A verse cannot appear before the
-     * hop that first covers it, and a verse needing corroboration cannot appear
-     * before the second - so every second here costs two on screen. Anything
-     * below about three would start racing the inference on a slow device.
+     * If a pass takes longer than the window, some captured audio is no longer
+     * in the ring by the next pass. Debug builds report that gap so latency
+     * gains can be weighed against missed speech on slower devices.
      */
-    private static final int WINDOW_SAMPLES = SAMPLE_RATE * 8;
-    private static final int HOP_SAMPLES = SAMPLE_RATE * 4;
+    private static final int WINDOW_SAMPLES = SAMPLE_RATE * 4;
+    private static final int HOP_SAMPLES = SAMPLE_RATE * 3;
 
     /** Below this there is not enough context to recognise anything. */
     private static final int MIN_SAMPLES = SAMPLE_RATE * 2;
@@ -135,7 +124,7 @@ public class VerseCaptureService extends Service {
      * The last WINDOW_SAMPLES of audio, oldest overwritten first.
      *
      * A ring rather than a queue, and read by a second thread rather than the
-     * one doing the reading, because a pass over eight seconds of audio takes
+     * one doing the reading, because a pass over several seconds of audio takes
      * seconds. Doing it on the reading thread would leave AudioRecord
      * unattended for that whole time, and its buffer holds under a second -
      * every pass would lose audio, and the part lost is the part that arrives
@@ -472,6 +461,7 @@ public class VerseCaptureService extends Service {
         try {
             while (running) {
                 int count;
+                long gapSamples;
                 synchronized (ringLock) {
                     while (running
                             && (!capturing
@@ -485,6 +475,7 @@ public class VerseCaptureService extends Service {
                     // last resume.
                     long available = Math.min(totalSamples - validFrom, WINDOW_SAMPLES);
                     count = (int) available;
+                    gapSamples = Math.max(0, totalSamples - Math.max(lastAt, validFrom) - count);
 
                     // Oldest first. The newest sample sits just behind the
                     // write head, so the run of `count` samples starts that far
@@ -499,12 +490,22 @@ public class VerseCaptureService extends Service {
 
                 if (count < MIN_SAMPLES) continue;
 
+                if (com.audiotracker.BuildConfig.DEBUG && gapSamples > 0) {
+                    Log.i(TAG, "recognition:audio-gap samples=" + gapSamples
+                            + " elapsedMs=" + (gapSamples * 1000 / SAMPLE_RATE));
+                }
+
                 if (!firstWindowLogged) {
                     firstWindowLogged = true;
                     Log.i(TAG, "recognition:first-window samples=" + count);
                 }
 
+                long inferenceStartedAt = android.os.SystemClock.elapsedRealtime();
                 SanskritRecognizer.Heard heard = recognizer.transcribe(snapshot, count);
+                long inferenceMs = android.os.SystemClock.elapsedRealtime() - inferenceStartedAt;
+                if (com.audiotracker.BuildConfig.DEBUG) {
+                    Log.i(TAG, "recognition:inference samples=" + count + " elapsedMs=" + inferenceMs);
+                }
                 String text = heard.text;
                 if (text.isEmpty()) continue;
 

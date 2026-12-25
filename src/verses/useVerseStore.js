@@ -548,11 +548,11 @@ const useVerseStore = create((set, get) => ({
     // another. That is worse than showing nothing: it reads as a contradiction
     // and sends whoever is looking at it after the wrong thing. It sent me
     // after the wrong thing.
-    const decision = await identifyDetailedAsync(heard);
+    const decision = await identifyDetailedAsync(heard, text);
     if (generation !== ingestGeneration || !get().enabled) return;
 
     if (get().debug) {
-      const candidates = await nearMissesAsync(heard);
+      const candidates = await nearMissesAsync(decision.shortQuote ? text : heard);
       if (generation !== ingestGeneration || !get().enabled) return;
       set({candidates, why: decision.why});
     }
@@ -619,8 +619,8 @@ const useVerseStore = create((set, get) => ({
     // number: it was measured, then the song book added 183 records and
     // superseded 119, and nobody measured again. A threshold is only as current
     // as the corpus it was fitted to.
-    const unmistakable =
-      hit.runChars >= strongRunChars && hit.solidRatio >= strongSolidRatio;
+    const unmistakable = decision.shortQuote ||
+      (hit.runChars >= strongRunChars && hit.solidRatio >= strongSolidRatio);
 
     if (get().debug && !unmistakable && count < needed) {
       set({

@@ -34,6 +34,13 @@ const {VerseRecognition} = NativeModules;
 // only the best few by raw count are looked at properly.
 const RERANK_DEPTH = 12;
 
+// A separate, stricter path for a short BG/CC quotation. It is intentionally
+// narrower than the ordinary match: high solidity, a clear lead over every
+// other book, and no entries marked as prone to false positives.
+const SHORT_QUOTE_MIN_RUN = 12;
+const SHORT_QUOTE_MIN_SOLID = 0.85;
+const SHORT_QUOTE_RUNNER_UP_RATIO = 0.75;
+
 // How much of the stream has to line up before this is willing to name a
 // verse. Twenty-two characters is five or six syllables - about half a line -
 // which is where a run stops being something two unrelated verses could share
@@ -255,11 +262,35 @@ export const identifyDetailed = (text, lookupHashes = matchHashes) => {
   return {hit: null, why};
 };
 
-export const identifyDetailedAsync = async text => {
+export const identifyDetailedAsync = async (text, latestText = text) => {
   const stream = devanagariStream(text);
-  if (stream.length < tuning().minRunChars) return identifyDetailed(text);
-  const candidates = await matchHashesAsync(grams(stream, GRAM_SIZE).map(hashGram));
-  return identifyDetailed(text, () => candidates);
+  const {minRunChars} = tuning();
+  const hashes = grams(stream, GRAM_SIZE).map(hashGram);
+  let decision;
+  if (stream.length >= minRunChars) {
+    const candidates = await matchHashesAsync(hashes);
+    decision = identifyDetailed(text, () => candidates);
+    if (decision.hit || decision.why.startsWith('tie:') || decision.why === 'all candidates penalised') {
+      return decision;
+    }
+  } else {
+    decision = identifyDetailed(text);
+  }
+
+  // Use only the latest fragment for the relaxed path. Matching short runs
+  // against the entire 25-second history admits stale or accidental matches.
+  const latestStream = devanagariStream(latestText);
+  if (latestStream.length < SHORT_QUOTE_MIN_RUN) return decision;
+  const candidates = await matchHashesAsync(
+    grams(latestStream, GRAM_SIZE).map(hashGram), 0,
+  );
+  const best = candidates[0];
+  if (!best || !['bg', 'cc'].includes(best.book) ||
+      best.runChars < SHORT_QUOTE_MIN_RUN || best.runChars >= minRunChars ||
+      best.solidRatio < SHORT_QUOTE_MIN_SOLID || isPenalised(best.id)) return decision;
+  const rival = candidates.find(candidate => candidate.id !== best.id);
+  if (rival && rival.score >= best.score * SHORT_QUOTE_RUNNER_UP_RATIO) return decision;
+  return {hit: best, why: 'matched (short quotation)', shortQuote: true};
 };
 
 /** The best match for a piece of recogniser output, or null. */

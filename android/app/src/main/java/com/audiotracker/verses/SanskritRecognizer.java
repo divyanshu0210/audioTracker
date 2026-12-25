@@ -72,9 +72,9 @@ public class SanskritRecognizer implements AutoCloseable {
         OrtSession ctcSession = null;
         String[] modelVocab;
         try {
-            // Preserve the measured configuration until thread counts have
-            // been compared alongside playback and editor responsiveness.
-            sessionOptions.setIntraOpNumThreads(2);
+            // Trial one additional inference thread; compare speed and player
+            // responsiveness together on low-memory devices.
+            sessionOptions.setIntraOpNumThreads(3);
             sessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT);
             if (lowMemory) {
                 // Avoid retaining large arenas and per-shape memory patterns as

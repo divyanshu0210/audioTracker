@@ -69,3 +69,15 @@ test('a failed lookup does not block later windows', async () => {
   await expect(second).resolves.toBeUndefined();
   expect(identifyDetailedAsync).toHaveBeenCalledTimes(2);
 });
+
+test('a qualifying short quote can be shown without a second recognition pass', async () => {
+  const hit = {id: 'cc-madhya-17.185', runChars: 12, solidRatio: 0.875, coverage: 0.2};
+  identifyDetailedAsync.mockResolvedValue({hit, why: 'matched (short quotation)', shortQuote: true});
+  await useVerseStore.getState().ingest('धर्मस्थापनहेतुसाधु', 1);
+  expect(useVerseStore.getState().current?.id).toBe(hit.id);
+});
+
+test('low-confidence speech does not reach the short-quote matcher', async () => {
+  await useVerseStore.getState().ingest('धर्मस्थापनहेतुसाधु', 0.18);
+  expect(identifyDetailedAsync).not.toHaveBeenCalled();
+});

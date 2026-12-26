@@ -27,6 +27,7 @@ public class BackupUtils {
             "category_items",
             "notes",
             "video_watch_history",
+            "youtube_search_history",
             "sadhana_scores",
             "shared_drive_copies",
             "device_file_meta"

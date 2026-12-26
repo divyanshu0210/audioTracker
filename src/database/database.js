@@ -519,7 +519,8 @@ export const initDatabase = (db = null) => {
         query_key TEXT PRIMARY KEY,
         query TEXT NOT NULL,
         searched_at TEXT,
-        local_date TEXT
+        local_date TEXT,
+        updated_at TEXT
       );`,
     );
 

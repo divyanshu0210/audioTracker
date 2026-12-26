@@ -24,6 +24,7 @@ const TABLE_ORDER = [
   'category_items',
   'notes',
   'video_watch_history',
+  'youtube_search_history',
   'sadhana_scores',
   'images',
 ];
@@ -145,6 +146,7 @@ const TABLES_WITH_UPDATED_AT = new Set([
   'images',
   'shared_drive_copies',
   'device_file_meta',
+  'youtube_search_history',
   'sadhana_scores',
 ]);
 
@@ -282,6 +284,13 @@ const insertData = (data, label, tx) => {
             ? `ON CONFLICT(date) DO UPDATE SET ${updatable
                 .map(c => `${c} = excluded.${c}`)
                 .join(', ')}${freshnessGuard}`
+          : table === 'youtube_search_history' && cols.includes('query_key') && updatable.length
+            ? `ON CONFLICT(query_key) DO UPDATE SET ${updatable
+                .filter(c => c !== 'query_key')
+                .map(c => `${c} = excluded.${c}`)
+                .join(', ')}
+               WHERE youtube_search_history.updated_at IS NULL
+                  OR excluded.updated_at > youtube_search_history.updated_at`
           : 'ON CONFLICT DO NOTHING';
 
       tx.executeSql(

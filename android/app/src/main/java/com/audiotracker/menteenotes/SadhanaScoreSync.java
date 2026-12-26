@@ -52,7 +52,7 @@ public final class SadhanaScoreSync {
     }
 
     public static void syncYouTubeSearches(Context context, String userId, SQLiteDatabase db) throws Exception {
-        db.execSQL("CREATE TABLE IF NOT EXISTS youtube_search_history (query_key TEXT PRIMARY KEY, query TEXT NOT NULL, searched_at TEXT, local_date TEXT)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS youtube_search_history (query_key TEXT PRIMARY KEY, query TEXT NOT NULL, searched_at TEXT, local_date TEXT, updated_at TEXT)");
         JSONArray searches = new JSONArray();
         try (Cursor cursor = db.rawQuery("SELECT query_key, query, searched_at, local_date FROM youtube_search_history WHERE searched_at IS NOT NULL AND local_date IS NOT NULL", null)) {
             while (cursor.moveToNext()) {

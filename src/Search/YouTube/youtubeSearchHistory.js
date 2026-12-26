@@ -58,12 +58,17 @@ export async function addYouTubeSearchHistory(query) {
   try {
     const db = getDb();
     const searchedAt = new Date().toISOString();
+    const updatedAt = searchedAt.replace('T', ' ').slice(0, 19);
     await new Promise((resolve, reject) => db.transaction(tx => {
       tx.executeSql(
-        `INSERT INTO youtube_search_history (query_key, query, searched_at, local_date)
-         VALUES (?, ?, ?, ?) ON CONFLICT(query_key) DO UPDATE SET
-         query=excluded.query, searched_at=excluded.searched_at, local_date=excluded.local_date`,
-        [normalizedQuery.toLocaleLowerCase(), normalizedQuery, searchedAt, localDate(searchedAt)],
+        `INSERT INTO youtube_search_history
+           (query_key, query, searched_at, local_date, updated_at)
+         VALUES (?, ?, ?, ?, ?) ON CONFLICT(query_key) DO UPDATE SET
+         query=excluded.query,
+         searched_at=excluded.searched_at,
+         local_date=excluded.local_date,
+         updated_at=excluded.updated_at`,
+        [normalizedQuery.toLocaleLowerCase(), normalizedQuery, searchedAt, localDate(searchedAt), updatedAt],
       );
     }, reject, resolve));
     runNativeMenteeSyncNow();

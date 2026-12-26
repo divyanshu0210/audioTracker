@@ -74,8 +74,8 @@ END = re.compile(
 FIELD = re.compile(r'^\s*(Song Name|Author|Book Name)\s*:\s*(.*)$', re.IGNORECASE)
 
 # A stanza number on a line of its own - "(1)", "(2)". Kept out of the lyrics
-# but used as evidence that what follows really is a verse.
-STANZA = re.compile(r'^\s*\(\d{1,2}\)\s*$')
+# but retained as a line offset for display.
+STANZA = re.compile(r'^\s*\((\d{1,2})\)\s*$')
 
 # Headings that the book sets with a Song Name: header but which are not songs.
 #
@@ -220,6 +220,8 @@ def parse(text):
                 current = {
                     'ref': value, 'author': '', 'bookName': '', 'lines': [],
                     'translation': [],
+                    'stanzaStarts': [],
+                    'stanzaNumbers': {},
                     # Nothing is a lyric until the first stanza marker...
                     'started': False,
                     # ...unless the song never has one, in which case these
@@ -264,8 +266,14 @@ def parse(text):
         # The book marks every stanza, so the first marker is where the song
         # starts. A song with no marker at all is dropped rather than guessed
         # at.
-        if STANZA.match(raw):
+        stanza = STANZA.match(raw)
+        if stanza:
             # A marker settles it: everything before was preamble.
+            current['stanzaNumbers'][str(len(current['lines']))] = int(stanza.group(1))
+            if current['started'] and current['lines']:
+                offset = len(current['lines'])
+                if not current['stanzaStarts'] or current['stanzaStarts'][-1] != offset:
+                    current['stanzaStarts'].append(offset)
             current['started'] = True
             current['unmarked'] = []
             continue
@@ -456,6 +464,15 @@ def main():
         # Numbered per stanza in the book; joined into one passage, as the panel
         # shows it.
         song['translation'] = ' '.join(song.get('translation') or []).strip()
+        song['stanzaStarts'] = [i for i in song.get('stanzaStarts', []) if i < len(song['lines'])]
+        if not song['stanzaStarts']:
+            song.pop('stanzaStarts', None)
+        song['stanzaNumbers'] = {
+            i: number for i, number in song.get('stanzaNumbers', {}).items()
+            if int(i) < len(song['lines'])
+        }
+        if not song['stanzaNumbers']:
+            song.pop('stanzaNumbers', None)
         song.pop('done', None)
         song.pop('started', None)
         song.pop('unmarked', None)

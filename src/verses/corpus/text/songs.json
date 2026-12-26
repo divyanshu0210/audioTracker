@@ -76,7 +76,26 @@
         "author": "Visvanatha Cakravarti Thakura",
         "bookName": "Stavamrta Lahari",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-namastenarasimhaya": {
         "id": "songbook-namastenarasimhaya",
@@ -117,7 +136,16 @@
         "author": "Vyasadeva",
         "bookName": "Nrsimha Purana",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3
+        }
     },
     "songbook-jayanarasimhasrinarasimha": {
         "id": "songbook-jayanarasimhasrinarasimha",
@@ -206,7 +234,22 @@
         "author": "Krsna Dasa",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 10
+        }
     },
     "songbook-cetodarpanamarjanam": {
         "id": "songbook-cetodarpanamarjanam",
@@ -293,7 +336,26 @@
         "author": "Krsnadasa Kaviraja",
         "bookName": "Caitanya Caritamrta (Section: Antya Lila Chapter 20 Verses 12, 16, 21, 29, 32, 36, 39 and 47)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "8": 2,
+            "12": 3,
+            "16": 4,
+            "20": 5,
+            "24": 6,
+            "28": 7,
+            "32": 8
+        }
     },
     "songbook-srigurucaranapadma": {
         "id": "songbook-srigurucaranapadma",
@@ -340,7 +402,18 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prema Bhakti Candrika",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-isvaraparamakrsna": {
         "id": "songbook-isvaraparamakrsna",
@@ -605,7 +678,68 @@
         "author": "Vyasadeva",
         "bookName": "Brahma Samhita (Section: Chapter 5 Verses 1, 28 – 62)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            68,
+            72,
+            76,
+            80,
+            84,
+            88,
+            92,
+            96,
+            100,
+            104,
+            108,
+            112
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9,
+            "36": 10,
+            "40": 11,
+            "44": 12,
+            "48": 13,
+            "52": 14,
+            "56": 15,
+            "60": 16,
+            "64": 17,
+            "68": 18,
+            "72": 19,
+            "76": 20,
+            "80": 21,
+            "84": 22,
+            "88": 23,
+            "92": 24,
+            "96": 25,
+            "100": 26,
+            "104": 27,
+            "108": 28,
+            "112": 29
+        }
     },
     "songbook-jayaradhamadhava": {
         "id": "songbook-jayaradhamadhava",
@@ -684,7 +818,14 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Prasada Sevaya Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2
+        }
     },
     "songbook-ekdinsantipure": {
         "id": "songbook-ekdinsantipure",
@@ -717,7 +858,14 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Prasada Sevaya Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2
+        }
     },
     "songbook-jayajayagoracanderarotik": {
         "id": "songbook-jayajayagoracanderarotik",
@@ -768,7 +916,24 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Arati Kirtana Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            6,
+            8,
+            10,
+            14,
+            16
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "6": 3,
+            "8": 4,
+            "10": 5,
+            "14": 6,
+            "16": 7
+        }
     },
     "songbook-amarjivana": {
         "id": "songbook-amarjivana",
@@ -831,7 +996,22 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Dainya Song 4)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6
+        }
     },
     "songbook-amijamunapuline": {
         "id": "songbook-amijamunapuline",
@@ -874,7 +1054,18 @@
         "author": "Bhaktivinoda Thakur",
         "bookName": "Kalyana Kalpataru (Section: Ucchvasa Kirtana: Lila Kirtana Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            6,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "6": 3,
+            "10": 4
+        }
     },
     "songbook-amitodurjanaatisada": {
         "id": "songbook-amitodurjanaatisada",
@@ -925,7 +1116,28 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Ucchvasa: Prarthana Dainyamayi Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9
+        }
     },
     "songbook-anadikaramaphale": {
         "id": "songbook-anadikaramaphale",
@@ -972,7 +1184,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Sri Siksastakam Song 5)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-arkenomayajale": {
         "id": "songbook-arkenomayajale",
@@ -999,7 +1222,16 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Sreyo-Nirnaya Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3
+        }
     },
     "songbook-asalokathabolte": {
         "id": "songbook-asalokathabolte",
@@ -1038,7 +1270,20 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Baul Sangit (Songs of the Madman) (Section: Song 3)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            7,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "7": 4,
+            "10": 5
+        }
     },
     "songbook-atmanivedanatuwapade": {
         "id": "songbook-atmanivedanatuwapade",
@@ -1101,7 +1346,22 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Atma Nivedana Song 8)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6
+        }
     },
     "songbook-bhajabhakatavatsala": {
         "id": "songbook-bhajabhakatavatsala",
@@ -1186,7 +1446,44 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Arati Kirtan Song 4)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15,
+            17,
+            19,
+            21,
+            23,
+            25,
+            27,
+            29,
+            31,
+            33
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "5": 3,
+            "7": 4,
+            "9": 5,
+            "11": 6,
+            "13": 7,
+            "15": 8,
+            "17": 9,
+            "19": 10,
+            "21": 11,
+            "23": 12,
+            "25": 13,
+            "27": 14,
+            "29": 15,
+            "31": 16,
+            "33": 17
+        }
     },
     "songbook-bhajarebhajareamar": {
         "id": "songbook-bhajarebhajareamar",
@@ -1249,7 +1546,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Bhajan Gita Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5,
+            11,
+            18
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2,
+            "11": 3,
+            "18": 4
+        }
     },
     "songbook-bhalegauragadadharerarati": {
         "id": "songbook-bhalegauragadadharerarati",
@@ -1304,7 +1612,30 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Arati-Kirtan Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9,
+            "18": 10
+        }
     },
     "songbook-bhuliyatomare": {
         "id": "songbook-bhuliyatomare",
@@ -1375,7 +1706,24 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Dainya Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7
+        }
     },
     "songbook-boloharibolo": {
         "id": "songbook-boloharibolo",
@@ -1432,7 +1780,20 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Sri Nama Kirtana Song 4)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            13,
+            17
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "13": 4,
+            "17": 5
+        }
     },
     "songbook-borosukherkhaborgai": {
         "id": "songbook-borosukherkhaborgai",
@@ -1491,7 +1852,32 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Vaisnava Siddhanta Mala",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9,
+            "18": 10,
+            "20": 11
+        }
     },
     "songbook-doyalnitaicaitanya": {
         "id": "songbook-doyalnitaicaitanya",
@@ -1528,7 +1914,16 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Sri Nama Kirtana Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            6
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "6": 3
+        }
     },
     "songbook-durlabhamanavajanma": {
         "id": "songbook-durlabhamanavajanma",
@@ -1595,7 +1990,36 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Nirvedana Laksana Upalabdhi Song 4)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9,
+            "18": 10,
+            "20": 11,
+            "22": 12,
+            "24": 13
+        }
     },
     "songbook-ekhonabujhinu": {
         "id": "songbook-ekhonabujhinu",
@@ -1646,7 +2070,28 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Avasya Raksibe Krsna Visvasa Palana Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9
+        }
     },
     "songbook-emonadurmati": {
         "id": "songbook-emonadurmati",
@@ -1711,7 +2156,22 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Dainya Song 7)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5,
+            9,
+            13,
+            17,
+            21
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2,
+            "9": 3,
+            "13": 4,
+            "17": 5,
+            "21": 6
+        }
     },
     "songbook-gaygoramadhurasware": {
         "id": "songbook-gaygoramadhurasware",
@@ -1746,7 +2206,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Sri Nagara Kirtana Sri Nama Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "6": 3,
+            "8": 4
+        }
     },
     "songbook-gaygoracandjivertore": {
         "id": "songbook-gaygoracandjivertore",
@@ -1783,7 +2254,16 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Sri Nagar Kirtana Sri Nama Song 5)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            7
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "7": 3
+        }
     },
     "songbook-gopinathmamanivedanasuno": {
         "id": "songbook-gopinathmamanivedanasuno",
@@ -1846,7 +2326,26 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Upalabdhi Vijnapti Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "6": 3,
+            "9": 4,
+            "12": 5,
+            "15": 6,
+            "18": 7,
+            "21": 8
+        }
     },
     "songbook-gopinathghucaosamsara": {
         "id": "songbook-gopinathghucaosamsara",
@@ -1909,7 +2408,26 @@
         "author": "",
         "bookName": "Kalyana Kalpataru (Section: Upalabdhi Vijnapti Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "6": 3,
+            "9": 4,
+            "12": 5,
+            "15": 6,
+            "18": 7,
+            "21": 8
+        }
     },
     "songbook-gopinathamarupaya": {
         "id": "songbook-gopinathamarupaya",
@@ -1972,7 +2490,26 @@
         "author": "",
         "bookName": "Kalyana Kalpataru (Section: Upalabdhi Vijnapti Song 3)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "6": 3,
+            "9": 4,
+            "12": 5,
+            "15": 6,
+            "18": 7,
+            "21": 8
+        }
     },
     "songbook-gurudevakrpabindudiya": {
         "id": "songbook-gurudevakrpabindudiya",
@@ -2021,7 +2558,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Bhajana Lalasa Song 11)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5,
+            9,
+            13
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2,
+            "9": 3,
+            "13": 4
+        }
     },
     "songbook-gurudevaborokrpakori": {
         "id": "songbook-gurudevaborokrpakori",
@@ -2070,7 +2618,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Bhajana Lalasa Song 10)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5,
+            9,
+            13
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2,
+            "9": 3,
+            "13": 4
+        }
     },
     "songbook-gurudevevrajavanevraja": {
         "id": "songbook-gurudevevrajavanevraja",
@@ -2117,7 +2676,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            7,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "7": 3,
+            "12": 4
+        }
     },
     "songbook-hariharikabemorahobeheno": {
         "id": "songbook-hariharikabemorahobeheno",
@@ -2170,7 +2740,20 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Ucchvasa: Prarthana Lalasmayi Song 6)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            7,
+            11,
+            15
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "7": 3,
+            "11": 4,
+            "15": 5
+        }
     },
     "songbook-haribolohariboloharibolo": {
         "id": "songbook-haribolohariboloharibolo",
@@ -2221,7 +2804,20 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Sri Nama Kirtana Song 3)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            6,
+            10,
+            14
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "6": 3,
+            "10": 4,
+            "14": 5
+        }
     },
     "songbook-jayajayaradhakrsna": {
         "id": "songbook-jayajayaradhakrsna",
@@ -2260,7 +2856,22 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Arati Kirtana Song 3)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6
+        }
     },
     "songbook-jivjagojivjago": {
         "id": "songbook-jivjagojivjago",
@@ -2295,7 +2906,20 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-kabegauravane": {
         "id": "songbook-kabegauravane",
@@ -2342,7 +2966,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitamala (Section: Siddhi Lalasa Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-kabehabebolo": {
         "id": "songbook-kabehabebolo",
@@ -2419,7 +3054,26 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Vijnapti Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "7": 3,
+            "11": 4,
+            "15": 5,
+            "19": 6,
+            "23": 7,
+            "27": 8
+        }
     },
     "songbook-kabehabehenodasamor": {
         "id": "songbook-kabehabehenodasamor",
@@ -2480,7 +3134,22 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Ucchvasa: Prarthana Lalasmayi Song 9)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            7,
+            11,
+            15,
+            19
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "7": 3,
+            "11": 4,
+            "15": 5,
+            "19": 6
+        }
     },
     "songbook-kabemuivaisnavacinibo": {
         "id": "songbook-kabemuivaisnavacinibo",
@@ -2541,7 +3210,22 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Ucchvasa: Prarthana Lalasmayi Song 7)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            7,
+            11,
+            15,
+            19
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "7": 3,
+            "11": 4,
+            "15": 5,
+            "19": 6
+        }
     },
     "songbook-kabesricaitanyamore": {
         "id": "songbook-kabesricaitanyamore",
@@ -2584,7 +3268,24 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Ucchvasa: Prarthana Dainyamayi Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7
+        }
     },
     "songbook-kalikukkurakadan": {
         "id": "songbook-kalikukkurakadan",
@@ -2637,7 +3338,20 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Ucchvasa: Ucchvasa Kirtana Nama Kirtana Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            7,
+            11,
+            15
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "7": 3,
+            "11": 4,
+            "15": 5
+        }
     },
     "songbook-kenoharekrsnanam": {
         "id": "songbook-kenoharekrsnanam",
@@ -2684,7 +3398,22 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            5,
+            8,
+            10,
+            14
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "5": 3,
+            "8": 4,
+            "10": 5,
+            "14": 6
+        }
     },
     "songbook-kesavatuwajagatavicitra": {
         "id": "songbook-kesavatuwajagatavicitra",
@@ -2729,7 +3458,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Bhakti Pratikula Bhava Varjanangikara Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            7,
+            11
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "7": 3,
+            "11": 4
+        }
     },
     "songbook-kijanikibale": {
         "id": "songbook-kijanikibale",
@@ -2792,7 +3532,22 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Goptritve Varana Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6
+        }
     },
     "songbook-krpakorovaisnavathakura": {
         "id": "songbook-krpakorovaisnavathakura",
@@ -2837,7 +3592,20 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Ucchvasa: Prarthana Lalasmayi Song 8)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            5,
+            9,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "5": 3,
+            "9": 4,
+            "12": 5
+        }
     },
     "songbook-mamamanamandire": {
         "id": "songbook-mamamanamandire",
@@ -2872,7 +3640,20 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-manasadehogehojokichu": {
         "id": "songbook-manasadehogehojokichu",
@@ -2919,7 +3700,26 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Atma Nivedana Song 3)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8
+        }
     },
     "songbook-nadiyagodrumenityananda": {
         "id": "songbook-nadiyagodrumenityananda",
@@ -2952,7 +3752,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Nagara Kirtana Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            5,
+            7
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "5": 3,
+            "7": 4
+        }
     },
     "songbook-naradamunibajayvina": {
         "id": "songbook-naradamunibajayvina",
@@ -3015,7 +3826,22 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Namastakam Song 8)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6
+        }
     },
     "songbook-nijakarmadosephale": {
         "id": "songbook-nijakarmadosephale",
@@ -3056,7 +3882,16 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitamala (Section: Yamuna Bhavavali Song 10)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5,
+            9
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2,
+            "9": 3
+        }
     },
     "songbook-nitainamhateokejabire": {
         "id": "songbook-nitainamhateokejabire",
@@ -3109,7 +3944,20 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            5,
+            11,
+            14
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "5": 3,
+            "11": 4,
+            "14": 5
+        }
     },
     "songbook-ohevaisnavathakura": {
         "id": "songbook-ohevaisnavathakura",
@@ -3158,7 +4006,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Bhajana Lalasa Song 7)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5,
+            9,
+            13
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2,
+            "9": 3,
+            "13": 4
+        }
     },
     "songbook-oremanabhalonahilagee": {
         "id": "songbook-oremanabhalonahilagee",
@@ -3227,7 +4086,24 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Upalabdhi: Nirveda-Laksana-Upalabdhi Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            7,
+            11,
+            15,
+            19,
+            23
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "7": 3,
+            "11": 4,
+            "15": 5,
+            "19": 6,
+            "23": 7
+        }
     },
     "songbook-prabhutavapadayuge": {
         "id": "songbook-prabhutavapadayuge",
@@ -3270,7 +4146,24 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Siksastakam Song 4)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7
+        }
     },
     "songbook-prapanceporiyaagati": {
         "id": "songbook-prapanceporiyaagati",
@@ -3319,7 +4212,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Bhajana Lalasa Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5,
+            9,
+            13
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2,
+            "9": 3,
+            "13": 4
+        }
     },
     "songbook-radhakrsnabolbol": {
         "id": "songbook-radhakrsnabolbol",
@@ -3360,7 +4264,16 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Nagara Kirtana Song 4)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5,
+            9
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2,
+            "9": 3
+        }
     },
     "songbook-radhakundatatakunjakutir": {
         "id": "songbook-radhakundatatakunjakutir",
@@ -3407,7 +4320,26 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Bhakti Anukula Matra Karyera Svikara Song 4)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8
+        }
     },
     "songbook-sarvasvatomarcarane": {
         "id": "songbook-sarvasvatomarcarane",
@@ -3462,7 +4394,20 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Goptritve Varana Song 3)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5
+        }
     },
     "songbook-srikrsnacaitanyaprabhujive": {
         "id": "songbook-srikrsnacaitanyaprabhujive",
@@ -3505,7 +4450,24 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Saranagati Introduction)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7
+        }
     },
     "songbook-srikrsnakirtanejadimanasa": {
         "id": "songbook-srikrsnakirtanejadimanasa",
@@ -3552,7 +4514,26 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Siksastakam Song 3)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8
+        }
     },
     "songbook-suddhabhakatacaranarenu": {
         "id": "songbook-suddhabhakatacaranarenu",
@@ -3631,7 +4612,26 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Bhakti Anukula Matra Karyera Svikara Song 3)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-tumisarveswareswara": {
         "id": "songbook-tumisarveswareswara",
@@ -3678,7 +4678,26 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Goptritve Varana Song 4)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8
+        }
     },
     "songbook-udiloarunapurababhage": {
         "id": "songbook-udiloarunapurababhage",
@@ -3757,7 +4776,26 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-vibhavarisesa": {
         "id": "songbook-vibhavarisesa",
@@ -3836,7 +4874,26 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Kalyana Kalpataru (Section: Ucchvasa: Ucchvasa Kirtana: Nama Kirtana Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-vidyaravilase": {
         "id": "songbook-vidyaravilase",
@@ -3899,7 +4956,22 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Saranagati (Section: Dainya Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6
+        }
     },
     "songbook-yasomatinandana": {
         "id": "songbook-yasomatinandana",
@@ -3944,7 +5016,18 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "Gitavali (Section: Nama Kirtana Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            7,
+            11
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "7": 3,
+            "11": 4
+        }
     },
     "songbook-yaditeharipadasarojasudha": {
         "id": "songbook-yaditeharipadasarojasudha",
@@ -4119,7 +5202,50 @@
         "author": "Bhaktivinoda Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            68,
+            72,
+            76
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9,
+            "36": 10,
+            "40": 11,
+            "44": 12,
+            "48": 13,
+            "52": 14,
+            "56": 15,
+            "60": 16,
+            "64": 17,
+            "68": 18,
+            "72": 19,
+            "76": 20
+        }
     },
     "songbook-arebhaibhajamoragauranga": {
         "id": "songbook-arebhaibhajamoragauranga",
@@ -4164,7 +5290,18 @@
         "author": "Narottama Dasa Thakura",
         "bookName": "Prarthana",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            7,
+            11
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "7": 3,
+            "11": 4
+        }
     },
     "songbook-dhanamornityananda": {
         "id": "songbook-dhanamornityananda",
@@ -4203,7 +5340,16 @@
         "author": "Narottama Dasa Thakura",
         "bookName": "Prarthana",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3
+        }
     },
     "songbook-eibarokarunakoro": {
         "id": "songbook-eibarokarunakoro",
@@ -4242,7 +5388,22 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Vaisnava Vijnapati Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6
+        }
     },
     "songbook-gaurangakarunakoro": {
         "id": "songbook-gaurangakarunakoro",
@@ -4277,7 +5438,20 @@
         "author": "Narottama Das Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-gaurangeradutipada": {
         "id": "songbook-gaurangeradutipada",
@@ -4324,7 +5498,18 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-gaurangabolitehabe": {
         "id": "songbook-gaurangabolitehabe",
@@ -4359,7 +5544,20 @@
         "author": "Narottama Dasa Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-gorapahun": {
         "id": "songbook-gorapahun",
@@ -4394,7 +5592,20 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Aksepa Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-hariharayenamahkrsna": {
         "id": "songbook-hariharayenamahkrsna",
@@ -4449,7 +5660,30 @@
         "author": "Narottama Das Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9,
+            "18": 10
+        }
     },
     "songbook-hariharibiphalejanama": {
         "id": "songbook-hariharibiphalejanama",
@@ -4494,7 +5728,18 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Dainya Bodhika Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            7,
+            11
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "7": 3,
+            "11": 4
+        }
     },
     "songbook-hariharikabemorehoibesu": {
         "id": "songbook-hariharikabemorehoibesu",
@@ -4533,7 +5778,22 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: adhaka Dehocita Sri Vrndavana Basa Lalasa Song 4)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6
+        }
     },
     "songbook-jeanilopremadhanakoruna": {
         "id": "songbook-jeanilopremadhanakoruna",
@@ -4568,7 +5828,20 @@
         "author": "Narottama Dasa Thakura",
         "bookName": "Prarthana (Section: Swa Parsada Bhagavad Viraha Janita Vilapa Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-jayajayasrikrsnacaitanya": {
         "id": "songbook-jayajayasrikrsnacaitanya",
@@ -4607,7 +5880,22 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Lalasa Song 9)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6
+        }
     },
     "songbook-kirupepaiboseva": {
         "id": "songbook-kirupepaiboseva",
@@ -4642,7 +5930,20 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Vaisnava Vijnapti Song 3)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-kusumitavrndavanenacata": {
         "id": "songbook-kusumitavrndavanenacata",
@@ -4719,7 +6020,26 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Swabhista Lalasa Song 6)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "7": 3,
+            "11": 4,
+            "15": 5,
+            "19": 6,
+            "23": 7,
+            "27": 8
+        }
     },
     "songbook-nitaipadakamala": {
         "id": "songbook-nitaipadakamala",
@@ -4766,7 +6086,18 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Nityananda Nistha Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-radhakrsnapranamora": {
         "id": "songbook-radhakrsnapranamora",
@@ -4805,7 +6136,22 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6
+        }
     },
     "songbook-srikrsnacaitanyaprabhudoya": {
         "id": "songbook-srikrsnacaitanyaprabhudoya",
@@ -4844,7 +6190,22 @@
         "author": "Narottama Dasa Thakura",
         "bookName": "Prarthana (Section: Punah Prarthana Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6
+        }
     },
     "songbook-srirupamanjaripadaseimora": {
         "id": "songbook-srirupamanjaripadaseimora",
@@ -4891,7 +6252,18 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Lalasa Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-suniyachisadhumukhebole": {
         "id": "songbook-suniyachisadhumukhebole",
@@ -4926,7 +6298,20 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Lalasa Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-thakuravaisnavagana": {
         "id": "songbook-thakuravaisnavagana",
@@ -4973,7 +6358,18 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Vaisnava Vijnapti Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-thakuravaisnavapada": {
         "id": "songbook-thakuravaisnavapada",
@@ -5020,7 +6416,18 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Vaisnava Mahima Song 1)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-vrndavanaramyasthana": {
         "id": "songbook-vrndavanaramyasthana",
@@ -5059,7 +6466,16 @@
         "author": "Narottama Das Thakura",
         "bookName": "Prarthana (Section: Mathura- virohcita Darsana Lalasa Song 3)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3
+        }
     },
     "songbook-borokrpakoilekrsna": {
         "id": "songbook-borokrpakoilekrsna",
@@ -5176,7 +6592,42 @@
         "author": "A.C. Bhaktivedanta Swami (at",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            36,
+            38,
+            40,
+            42,
+            44,
+            46,
+            49
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9,
+            "36": 10,
+            "38": 11,
+            "40": 12,
+            "42": 13,
+            "44": 14,
+            "46": 15,
+            "49": 16
+        }
     },
     "songbook-krsnatavapunyahabebhai": {
         "id": "songbook-krsnatavapunyahabebhai",
@@ -5263,7 +6714,28 @@
         "author": "A.C. Bhaktivedanta Swami (on",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9
+        }
     },
     "songbook-avatarasaragoraavatara": {
         "id": "songbook-avatarasaragoraavatara",
@@ -5310,7 +6782,20 @@
         "author": "Locana Das Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            6,
+            10,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "6": 3,
+            "10": 4,
+            "12": 5
+        }
     },
     "songbook-akrodhaparamananda": {
         "id": "songbook-akrodhaparamananda",
@@ -5345,7 +6830,20 @@
         "author": "Locana Das Thakura",
         "bookName": "Caitanya Mangala",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-nitaigunamani": {
         "id": "songbook-nitaigunamani",
@@ -5380,7 +6878,20 @@
         "author": "Locana Das Thakura",
         "bookName": "Caitanya Mangala",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-paramakarunapahuduijana": {
         "id": "songbook-paramakarunapahuduijana",
@@ -5427,7 +6938,18 @@
         "author": "Locana Das Thakura",
         "bookName": "Dhamali",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-dustamana": {
         "id": "songbook-dustamana",
@@ -5592,7 +7114,48 @@
         "author": "Bhaktisiddhanta Saraswati",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59,
+            63,
+            67,
+            71
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "7": 3,
+            "11": 4,
+            "15": 5,
+            "19": 6,
+            "23": 7,
+            "27": 8,
+            "31": 9,
+            "35": 10,
+            "39": 11,
+            "43": 12,
+            "47": 13,
+            "51": 14,
+            "55": 15,
+            "59": 16,
+            "63": 17,
+            "67": 18,
+            "71": 19
+        }
     },
     "songbook-krsnahoitecaturmukha": {
         "id": "songbook-krsnahoitecaturmukha",
@@ -5679,7 +7242,28 @@
         "author": "Bhaktisiddhanta Saraswti",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9
+        }
     },
     "songbook-namamisvaramsaccidananda": {
         "id": "songbook-namamisvaramsaccidananda",
@@ -5758,7 +7342,26 @@
         "author": "Vyasadeva",
         "bookName": "Padma Purana",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-jayatitedhikamjanmana": {
         "id": "songbook-jayatitedhikamjanmana",
@@ -5927,7 +7530,48 @@
         "author": "Vyasadeva",
         "bookName": "Bhagavata Purana (Section: Canto 10 Chapter 31 Verses 1 to 19)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5,
+            9,
+            13,
+            17,
+            21,
+            25,
+            29,
+            33,
+            37,
+            41,
+            45,
+            49,
+            53,
+            57,
+            61,
+            65,
+            69,
+            73
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2,
+            "9": 3,
+            "13": 4,
+            "17": 5,
+            "21": 6,
+            "25": 7,
+            "29": 8,
+            "33": 9,
+            "37": 10,
+            "41": 11,
+            "45": 12,
+            "49": 13,
+            "53": 14,
+            "57": 15,
+            "61": 16,
+            "65": 17,
+            "69": 18,
+            "73": 19
+        }
     },
     "songbook-gangeyacampeya": {
         "id": "songbook-gangeyacampeya",
@@ -6014,7 +7658,28 @@
         "author": "Visvanatha Cakravarti Thakura",
         "bookName": "Stavamrta Lahari",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9
+        }
     },
     "songbook-nayogasiddhirnamamastu": {
         "id": "songbook-nayogasiddhirnamamastu",
@@ -6101,7 +7766,28 @@
         "author": "Visvanatha Cakravarti Thakura",
         "bookName": "Stavamrta Lahari",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9
+        }
     },
     "songbook-gaurangatumimoredoyana": {
         "id": "songbook-gaurangatumimoredoyana",
@@ -6132,7 +7818,18 @@
         "author": "Vasudeva Ghosh",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4
+        }
     },
     "songbook-jayajayajagannathasacira": {
         "id": "songbook-jayajayajagannathasacira",
@@ -6167,7 +7864,20 @@
         "author": "Vasudeva Ghosh",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-yadigauranahoito": {
         "id": "songbook-yadigauranahoito",
@@ -6214,7 +7924,18 @@
         "author": "Vasudeva Ghosh",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-bhraturantakasyapattane": {
         "id": "songbook-bhraturantakasyapattane",
@@ -6301,7 +8022,28 @@
         "author": "Rupa Goswami",
         "bookName": "Stavamala",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9
+        }
     },
     "songbook-krsnadevabhavantamvande": {
         "id": "songbook-krsnadevabhavantamvande",
@@ -6340,7 +8082,16 @@
         "author": "Rupa Goswami",
         "bookName": "Stavamala (Section: Volume 6 Song 24)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3
+        }
     },
     "songbook-radhejayajayamadhava": {
         "id": "songbook-radhejayajayamadhava",
@@ -6367,7 +8118,16 @@
         "author": "Rupa Goswami",
         "bookName": "Stavamala (Section: Volume 6 Song 14)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3
+        }
     },
     "songbook-sakhekalayagauramudaram": {
         "id": "songbook-sakhekalayagauramudaram",
@@ -6408,7 +8168,18 @@
         "author": "Rupa Goswami",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            1,
+            5,
+            9
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "1": 2,
+            "5": 3,
+            "9": 4
+        }
     },
     "songbook-jayaradhejayakrsnajaya": {
         "id": "songbook-jayaradhejayakrsnajaya",
@@ -6467,7 +8238,32 @@
         "author": "Krsnadasa Kaviraj Goawami",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9,
+            "18": 10,
+            "20": 11
+        }
     },
     "songbook-jayaradhagirivaradhari": {
         "id": "songbook-jayaradhagirivaradhari",
@@ -6504,7 +8300,20 @@
         "author": "Krsna Dasa",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            5,
+            7,
+            9
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "5": 3,
+            "7": 4,
+            "9": 5
+        }
     },
     "songbook-ambudanjanendranila": {
         "id": "songbook-ambudanjanendranila",
@@ -6609,7 +8418,28 @@
         "author": "Krsnadasa Kaviraja",
         "bookName": "Govinda Lilamrta (Section: Suka Sari Stava Lila)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            5,
+            11,
+            16,
+            21,
+            26,
+            31,
+            36,
+            41
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "5": 2,
+            "11": 3,
+            "16": 4,
+            "21": 5,
+            "26": 6,
+            "31": 7,
+            "36": 8,
+            "41": 9
+        }
     },
     "songbook-krsnakrsnakrsnakrsna": {
         "id": "songbook-krsnakrsnakrsnakrsna",
@@ -6735,7 +8565,28 @@
         "author": "Krsnadasa Kaviraja",
         "bookName": "Suka Sari Stava (Section: Chapter 2 Verses 59-67)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9
+        }
     },
     "songbook-hegovindahegopalkesava": {
         "id": "songbook-hegovindahegopalkesava",
@@ -6770,7 +8621,20 @@
         "author": "Jayadeva Goswami",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-pralayapayodhijale": {
         "id": "songbook-pralayapayodhijale",
@@ -6867,7 +8731,34 @@
         "author": "Jayadeva Goswami",
         "bookName": "Gita Govinda",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            30,
+            33
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "6": 3,
+            "9": 4,
+            "12": 5,
+            "15": 6,
+            "18": 7,
+            "21": 8,
+            "24": 9,
+            "27": 10,
+            "30": 11,
+            "33": 12
+        }
     },
     "songbook-sritakamala": {
         "id": "songbook-sritakamala",
@@ -6918,7 +8809,28 @@
         "author": "Jayadeva Goswami",
         "bookName": "Gita Govinda (Section: Song 2)",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9
+        }
     },
     "songbook-krsnapremamayiradha": {
         "id": "songbook-krsnapremamayiradha",
@@ -6997,7 +8909,26 @@
         "author": "Jiva Goswami",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-huhunkaragarjanadiaho": {
         "id": "songbook-huhunkaragarjanadiaho",
@@ -7076,7 +9007,26 @@
         "author": "Sarvabhauma Bhattacarya",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-navagauravaram": {
         "id": "songbook-navagauravaram",
@@ -7155,7 +9105,26 @@
         "author": "Sarvabhauma Bhattacarya",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-ujjvalavarana": {
         "id": "songbook-ujjvalavarana",
@@ -7234,7 +9203,26 @@
         "author": "Sarvabhauma Bhattacarya",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-madanamohanatanu": {
         "id": "songbook-madanamohanatanu",
@@ -7265,7 +9253,18 @@
         "author": "Vrndavana Dasa Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4
+        }
     },
     "songbook-sriharivasareharikirtana": {
         "id": "songbook-sriharivasareharikirtana",
@@ -7396,7 +9395,68 @@
         "author": "Vrndavana Das Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24,
+            26,
+            28,
+            30,
+            32,
+            34,
+            36,
+            38,
+            40,
+            42,
+            44,
+            46,
+            48,
+            50,
+            52,
+            54,
+            56
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9,
+            "18": 10,
+            "20": 11,
+            "22": 12,
+            "24": 13,
+            "26": 14,
+            "28": 15,
+            "30": 16,
+            "32": 17,
+            "34": 18,
+            "36": 19,
+            "38": 20,
+            "40": 21,
+            "42": 22,
+            "44": 23,
+            "46": 24,
+            "48": 25,
+            "50": 26,
+            "52": 27,
+            "54": 28,
+            "56": 29
+        }
     },
     "songbook-guraugosthegosthalayisu": {
         "id": "songbook-guraugosthegosthalayisu",
@@ -7559,7 +9619,34 @@
         "author": "Raghunatha Dasa Goswami",
         "bookName": "Stavavali",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            6,
+            12,
+            19,
+            25,
+            31,
+            38,
+            45,
+            52,
+            57,
+            62,
+            68
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "6": 2,
+            "12": 3,
+            "19": 4,
+            "25": 5,
+            "31": 6,
+            "38": 7,
+            "45": 8,
+            "52": 9,
+            "57": 10,
+            "62": 11,
+            "68": 12
+        }
     },
     "songbook-nijapatibhuja": {
         "id": "songbook-nijapatibhuja",
@@ -7662,7 +9749,32 @@
         "author": "Raghunatha Dasa Goswami",
         "bookName": "Stavavali",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9,
+            "36": 10,
+            "40": 11
+        }
     },
     "songbook-krsnotkirtanagananartana": {
         "id": "songbook-krsnotkirtanagananartana",
@@ -7805,7 +9917,26 @@
         "author": "Srinivasa Acarya",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "8": 2,
+            "16": 3,
+            "24": 4,
+            "32": 5,
+            "40": 6,
+            "48": 7,
+            "56": 8
+        }
     },
     "songbook-bhajahuremana": {
         "id": "songbook-bhajahuremana",
@@ -7852,7 +9983,18 @@
         "author": "Govinda Das Kaviraja",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-vrndavanavasijatavaisnavera": {
         "id": "songbook-vrndavanavasijatavaisnavera",
@@ -7915,7 +10057,34 @@
         "author": "Devakinandana Das Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6,
+            "12": 7,
+            "14": 8,
+            "16": 9,
+            "18": 10,
+            "20": 11,
+            "22": 12
+        }
     },
     "songbook-devisuresvaribhagavati": {
         "id": "songbook-devisuresvaribhagavati",
@@ -8042,7 +10211,38 @@
         "author": "Adi Sankaracarya",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40,
+            44,
+            48,
+            52
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9,
+            "36": 10,
+            "40": 11,
+            "44": 12,
+            "48": 13,
+            "52": 14
+        }
     },
     "songbook-kadacitkalinditatavipina": {
         "id": "songbook-kadacitkalinditatavipina",
@@ -8139,7 +10339,28 @@
         "author": "Adi Sankaracarya",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            17,
+            23,
+            27,
+            33,
+            37
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "17": 5,
+            "23": 6,
+            "27": 7,
+            "33": 8,
+            "37": 9
+        }
     },
     "songbook-vrajeprasiddhamnavanita": {
         "id": "songbook-vrajeprasiddhamnavanita",
@@ -8218,7 +10439,26 @@
         "author": "Bilvamangala Thakura",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-adharammadhuram": {
         "id": "songbook-adharammadhuram",
@@ -8297,7 +10537,26 @@
         "author": "Sri Vallabhacarya",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-amarnitaimilena": {
         "id": "songbook-amarnitaimilena",
@@ -8346,7 +10605,18 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            9,
+            13
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "9": 3,
+            "13": 4
+        }
     },
     "songbook-antaramandirejagojago": {
         "id": "songbook-antaramandirejagojago",
@@ -8389,7 +10659,16 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            9
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "9": 3
+        }
     },
     "songbook-arkebajabebamsi": {
         "id": "songbook-arkebajabebamsi",
@@ -8426,7 +10705,16 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            6
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "6": 3
+        }
     },
     "songbook-arkotokal": {
         "id": "songbook-arkotokal",
@@ -8461,7 +10749,16 @@
         "author": "Mira Bhāi",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            6
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "6": 3
+        }
     },
     "songbook-bhajagaurangakaha": {
         "id": "songbook-bhajagaurangakaha",
@@ -8515,7 +10812,16 @@
         "author": "Sūra Dasa",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3
+        }
     },
     "songbook-dhuledhulegorachanda": {
         "id": "songbook-dhuledhulegorachanda",
@@ -8554,7 +10860,22 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6
+        }
     },
     "songbook-duhkhersagore": {
         "id": "songbook-duhkhersagore",
@@ -8581,7 +10902,16 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3
+        }
     },
     "songbook-harihedoyalmor": {
         "id": "songbook-harihedoyalmor",
@@ -8616,7 +10946,20 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5
+        }
     },
     "songbook-jayaradhejayaradheradhe": {
         "id": "songbook-jayaradhejayaradheradhe",
@@ -8703,7 +11046,32 @@
         "author": "Hari Vyasa Devacarya",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            6,
+            10,
+            13,
+            15,
+            19,
+            21,
+            24,
+            28,
+            32
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "6": 3,
+            "10": 4,
+            "13": 5,
+            "15": 6,
+            "19": 7,
+            "21": 8,
+            "24": 9,
+            "28": 10,
+            "32": 11
+        }
     },
     "songbook-jayaradhamadhavaradha": {
         "id": "songbook-jayaradhamadhavaradha",
@@ -8782,7 +11150,38 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            5,
+            7,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            25,
+            27,
+            29
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "5": 3,
+            "7": 4,
+            "10": 5,
+            "12": 6,
+            "14": 7,
+            "16": 8,
+            "18": 9,
+            "20": 10,
+            "22": 11,
+            "25": 12,
+            "27": 13,
+            "29": 14
+        }
     },
     "songbook-krsnajinakanamahai": {
         "id": "songbook-krsnajinakanamahai",
@@ -8845,7 +11244,22 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            5,
+            8,
+            11,
+            15
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "5": 3,
+            "8": 4,
+            "11": 5,
+            "15": 6
+        }
     },
     "songbook-maineratanalagairadha": {
         "id": "songbook-maineratanalagairadha",
@@ -8884,7 +11298,22 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4,
+            6,
+            8,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3,
+            "6": 4,
+            "8": 5,
+            "10": 6
+        }
     },
     "songbook-madhurammadhurebhyopi": {
         "id": "songbook-madhurammadhurebhyopi",
@@ -8963,7 +11392,26 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-mirarprabhuesogiridhari": {
         "id": "songbook-mirarprabhuesogiridhari",
@@ -9008,7 +11456,16 @@
         "author": "Mira Bai",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "8": 3
+        }
     },
     "songbook-namonamahtulasimaharani": {
         "id": "songbook-namonamahtulasimaharani",
@@ -9057,7 +11514,20 @@
         "author": "Candrasekhara Kavi",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            5,
+            9,
+            13
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "5": 3,
+            "9": 4,
+            "13": 5
+        }
     },
     "songbook-nandakeanandabhaiyo": {
         "id": "songbook-nandakeanandabhaiyo",
@@ -9084,7 +11554,16 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            4
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "4": 3
+        }
     },
     "songbook-navaniradanindita": {
         "id": "songbook-navaniradanindita",
@@ -9163,7 +11642,26 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8
+        }
     },
     "songbook-orevrndavanernandadulal": {
         "id": "songbook-orevrndavanernandadulal",
@@ -9210,7 +11708,18 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-pranamtomaighanasyam": {
         "id": "songbook-pranamtomaighanasyam",
@@ -9249,7 +11758,16 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3
+        }
     },
     "songbook-radheradhesyamasriradhe": {
         "id": "songbook-radheradhesyamasriradhe",
@@ -9321,7 +11839,18 @@
         "author": "Mira Bai",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            2,
+            6,
+            10
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "2": 2,
+            "6": 3,
+            "10": 4
+        }
     },
     "songbook-sujanarbudaradhitapada": {
         "id": "songbook-sujanarbudaradhitapada",
@@ -9424,7 +11953,32 @@
         "author": "Sri Srimad Bhakti Raksaka Sridhara",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6,
+            "24": 7,
+            "28": 8,
+            "32": 9,
+            "36": 10,
+            "40": 11
+        }
     },
     "songbook-sundarabalasacidulala": {
         "id": "songbook-sundarabalasacidulala",
@@ -9471,7 +12025,18 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            8,
+            12
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4
+        }
     },
     "songbook-sundarakundalanainavisala": {
         "id": "songbook-sundarakundalanainavisala",
@@ -9540,7 +12105,28 @@
         "author": "Sri Vāsudeva Ghosa",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "6": 3,
+            "9": 4,
+            "12": 5,
+            "15": 6,
+            "18": 7,
+            "21": 8,
+            "24": 9
+        }
     },
     "songbook-sundaramoramanakisora": {
         "id": "songbook-sundaramoramanakisora",
@@ -9581,7 +12167,16 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            3,
+            8
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "3": 2,
+            "8": 3
+        }
     },
     "songbook-tatalasaikate": {
         "id": "songbook-tatalasaikate",
@@ -9634,7 +12229,20 @@
         "author": "Srila Vidyapati",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4,
+            7,
+            11,
+            15
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2,
+            "7": 3,
+            "11": 4,
+            "15": 5
+        }
     },
     "songbook-vandekrsnanandakumara": {
         "id": "songbook-vandekrsnanandakumara",
@@ -9722,7 +12330,14 @@
         "author": "",
         "bookName": "",
         "language": "",
-        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf"
+        "sourceUrl": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+        "stanzaStarts": [
+            4
+        ],
+        "stanzaNumbers": {
+            "0": 1,
+            "4": 2
+        }
     },
     "song-jayasrilamaharaja": {
         "id": "song-jayasrilamaharaja",

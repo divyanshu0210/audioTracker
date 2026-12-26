@@ -298,6 +298,7 @@ function LibraryVerse({navigation, route}) {
   const current = index >= 0 ? records[index] : lookup(verseId);
   const [purport, setPurport] = useState('');
   const [purportState, setPurportState] = useState('idle');
+  const [songHindi, setSongHindi] = useState(false);
   const navigationRef = useRef(navigation);
   navigationRef.current = navigation;
 
@@ -343,12 +344,18 @@ function LibraryVerse({navigation, route}) {
     }), [records, index, bookKey]);
 
   if (!current) return <ScreenFrame><PageHeading title="Text unavailable" onBack={navigation.goBack} /></ScreenFrame>;
+  const stanzaStarts = bookKey === 'songbook' ? new Set(current.stanzaStarts || []) : null;
+  const stanzaNumbers = bookKey === 'songbook' ? current.stanzaNumbers || {} : {};
   const devanagari = Array.isArray(current.devanagari)
     ? current.devanagari
     : current.devanagari
       ? current.devanagari.replace(/(।)\s*/g, '$1\n').split('\n').map(line => line.trim()).filter(Boolean)
       : [];
-  const transliteration = Array.isArray(current.lines) ? current.lines.join('\n') : current.lines || '';
+  const transliteration = Array.isArray(current.lines)
+    ? current.lines.map((line, i) => `${stanzaStarts?.has(i) ? '\n' : ''}${stanzaNumbers[i] != null ? `(${stanzaNumbers[i]})\n` : ''}${line}`).join('\n')
+    : current.lines || '';
+  const isSongbook = bookKey === 'songbook';
+  const showHindi = isSongbook && !!devanagari.length && (songHindi || !transliteration);
   return (
     <ScreenFrame>
       <GestureDetector gesture={swipeGesture}>
@@ -356,14 +363,30 @@ function LibraryVerse({navigation, route}) {
       <View style={styles.detailHeader}>
         <TouchableOpacity onPress={navigation.goBack} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back"><MaterialCommunityIcons name="arrow-left" size={23} color="#27231e" /></TouchableOpacity>
         <View style={styles.headingCopy}><Text style={styles.detailRef}>{current.ref}</Text></View>
+        {isSongbook && !!devanagari.length && !!transliteration && (
+          <TouchableOpacity
+            style={styles.songScriptButton}
+            onPress={() => setSongHindi(value => !value)}
+            accessibilityRole="button"
+            accessibilityLabel={showHindi ? 'Show song in Roman script' : 'Show song in Devanagari'}>
+            <Text style={styles.songScriptButtonText}>{showHindi ? 'En' : 'Hi'}</Text>
+          </TouchableOpacity>
+        )}
         <View style={styles.detailArrows}>
           <TouchableOpacity disabled={index <= 0} onPress={() => move(-1)} style={styles.arrowButton}><MaterialCommunityIcons name="chevron-left" size={25} color={index <= 0 ? '#d6d0c8' : '#51493f'} /></TouchableOpacity>
           <TouchableOpacity disabled={index < 0 || index >= records.length - 1} onPress={() => move(1)} style={styles.arrowButton}><MaterialCommunityIcons name="chevron-right" size={25} color={index < 0 || index >= records.length - 1 ? '#d6d0c8' : '#51493f'} /></TouchableOpacity>
         </View>
       </View>
       <ScrollView style={styles.detailScroll} contentContainerStyle={styles.detailContent}>
-        {!!devanagari.length && <View style={styles.verseBlock}>{devanagari.map((line, i) => <Text key={i} style={styles.devanagari}>{line}</Text>)}</View>}
-        {!!transliteration && <View style={styles.verseBlock}><Text style={styles.detailSection}>Transliteration</Text><Text style={styles.transliteration}>{transliteration}</Text></View>}
+        {(!isSongbook || showHindi) && !!devanagari.length && <View style={styles.verseBlock}>{devanagari.map((line, i) => {
+          const aligned = devanagari.length === current.lines?.length;
+          const number = aligned ? stanzaNumbers[i] : null;
+          return <React.Fragment key={i}>
+            {number != null && <Text style={[styles.stanzaNumber, stanzaStarts?.has(i) && styles.stanzaStart]}>({number})</Text>}
+            <Text style={[styles.devanagari, aligned && number == null && stanzaStarts?.has(i) && styles.stanzaStart]}>{line}</Text>
+          </React.Fragment>;
+        })}</View>}
+        {(!isSongbook || !showHindi) && !!transliteration && <View style={styles.verseBlock}><Text style={styles.detailSection}>Transliteration</Text><Text style={styles.transliteration}>{transliteration}</Text></View>}
         {!!current.translation && <View style={styles.verseBlock}><Text style={styles.detailSection}>Translation</Text><Text style={styles.translation}>{formatTranslationStanzas(current.translation)}</Text></View>}
         {purportState !== 'none' && <View style={styles.verseBlock}><Text style={styles.detailSection}>Purport</Text>
           {purportState === 'loading' ? <View style={styles.purportLoading}><ActivityIndicator size="small" color="#806331" /><Text style={styles.purportHint}>Loading purport…</Text></View> : null}
@@ -452,6 +475,8 @@ const styles = StyleSheet.create({
   translationPreview: {fontSize: 14, lineHeight: 20, color: '#514b43', marginTop: 7},
   detailHeader: {minHeight: 64, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ebe7e1'},
   detailRef: {fontSize: 18, fontWeight: '700', color: '#302a23'},
+  songScriptButton: {minWidth: 38, height: 38, borderRadius: 9, backgroundColor: '#f4f1ed', alignItems: 'center', justifyContent: 'center', marginHorizontal: 4},
+  songScriptButtonText: {fontSize: 14, fontWeight: '700', color: '#51493f'},
   detailScreen: {flex: 1},
   detailArrows: {flexDirection: 'row'},
   arrowButton: {width: 39, height: 42, alignItems: 'center', justifyContent: 'center'},
@@ -460,6 +485,8 @@ const styles = StyleSheet.create({
   verseBlock: {paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ece8e2'},
   detailSection: {fontSize: 12, fontWeight: '700', color: '#8a7654', letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 11},
   devanagari: {fontSize: 22, lineHeight: 38, color: '#28231d', textAlign: 'center'},
+  stanzaNumber: {fontSize: 16, lineHeight: 27, color: '#423b33', textAlign: 'center'},
+  stanzaStart: {marginTop: 16},
   transliteration: {fontSize: 16, lineHeight: 27, color: '#423b33', textAlign: 'center'},
   translation: {fontSize: 16, lineHeight: 25, color: '#38332d'},
   purportLoading: {flexDirection: 'row', alignItems: 'center', gap: 9},

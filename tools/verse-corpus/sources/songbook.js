@@ -85,6 +85,8 @@ module.exports = async ({onProgress} = {}) => {
       ref: song.ref,
       title: song.ref,
       lines,
+      ...(song.stanzaStarts?.length ? {stanzaStarts: song.stanzaStarts} : {}),
+      ...(song.stanzaNumbers ? {stanzaNumbers: song.stanzaNumbers} : {}),
       // Where each prayer starts, for the one record that is a sequence rather
       // than a song - see combine_prayers in songbook.py. Absent on everything
       // else, and the panel renders nothing when it is.

@@ -55,6 +55,7 @@ import useFocusSession, {CHECK_GRACE_MS} from './useFocusSession';
 import useFocusSignals, {FocusSignal, isAlwaysSignal} from './useFocusSignals';
 import FocusCheck from './FocusCheck';
 import VersePanel, {
+  VerseSheet,
   VersePanelMotion,
   VersePanelToolbar,
   useVersePanelController,
@@ -655,21 +656,9 @@ const BacePlayer = () => {
   // pauses itself only when its page is actually hidden.
   const {isInPip, armPip} = usePipMode();
   const versePanel = useVersePanelController({
-    navigation,
     sourceId: currentItem?.source_id,
     sheetEnabled: showNotes && !isInPip,
-    editorRef: notesSectionRef,
-    onSeek: seekToSeconds,
-    playbackStarted: hasPlaybackStarted,
-    isPaused: isPausedNow,
   });
-  useEffect(() => {
-    if (navigationRef.getCurrentRoute()?.name !== 'VersePanelScreen') return;
-    navigationRef.setParams({
-      playbackStarted: hasPlaybackStarted,
-      isPaused: isPausedNow,
-    });
-  }, [hasPlaybackStarted, isPausedNow]);
   const {
     isInlineExpanded: showVersePanel,
     isSheetOpen: isVerseSheetOpen,
@@ -680,6 +669,7 @@ const BacePlayer = () => {
     measureAiButton: measureVerseAiButton,
     toggleInline: toggleInlineVersePanel,
     openSheet: openVerseSheet,
+    closeSheet: closeVerseSheet,
     closeInline: closeVersePanel,
   } = versePanel;
   // Shadow ref so reconcileKeepAlive can read PiP state without becoming a
@@ -1857,6 +1847,15 @@ const BacePlayer = () => {
 
           {!isInPip && renderPersistentBackButton()}
           {!isInPip && renderDragHandle()}
+
+          {isVerseSheetOpen && !isInPip && (
+            <VerseSheet
+              onClose={closeVerseSheet}
+              onSeek={seekToSeconds}
+              playbackStarted={hasPlaybackStarted}
+              isPaused={isPausedNow}
+            />
+          )}
 
           {!showNotes && autoplay && !isInPip && !isVlcFullscreen && (
             <PlayerQueue

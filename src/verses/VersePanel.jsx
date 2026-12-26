@@ -14,18 +14,19 @@
 // indexed acquires a table of contents as it plays - and every entry is a seek.
 
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {useFocusEffect} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ActivityIndicator,
   Animated,
   Dimensions,
-  Keyboard,
+  Modal,
+  Platform,
+  Pressable,
+  requireNativeComponent,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -34,6 +35,10 @@ import {useShallow} from 'zustand/react/shallow';
 
 import useVerseStore from './useVerseStore';
 import {fetchPurport, mayHavePurport} from './purport';
+
+const VerseSheetHost = Platform.OS === 'android'
+  ? requireNativeComponent('VerseSheetHost')
+  : null;
 
 // The panel takes what is left of the screen below the player, and no more.
 //
@@ -305,21 +310,14 @@ export const VersePanelToolbar = ({
 
 /** Owns presentation state and the measured AI-button anchor for this panel. */
 export const useVersePanelController = ({
-  navigation,
   sourceId,
   sheetEnabled,
-  editorRef,
-  onSeek,
-  playbackStarted,
-  isPaused,
 }) => {
   const [isInlineExpanded, setIsInlineExpanded] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const aiButtonRef = useRef(null);
   const [sourcePointerX, setSourcePointerX] = useState(null);
   const entrance = useRef(new Animated.Value(1)).current;
-  const sheetEditorSnapshotRef = useRef(null);
-  const pendingSheetOpenTimeoutRef = useRef(null);
   const verseLabel = useVerseStore(state => {
     const current = state.current;
     if (!current) return null;
@@ -349,19 +347,10 @@ export const useVersePanelController = ({
     }).start();
   }, [entrance]);
 
-  const cancelPendingSheetOpen = useCallback(() => {
-    clearTimeout(pendingSheetOpenTimeoutRef.current);
-    pendingSheetOpenTimeoutRef.current = null;
-  }, []);
-
-  useEffect(() => () => cancelPendingSheetOpen(), [cancelPendingSheetOpen]);
-
   useEffect(() => {
-    cancelPendingSheetOpen();
-    sheetEditorSnapshotRef.current = null;
     setIsInlineExpanded(false);
     setIsSheetOpen(false);
-  }, [cancelPendingSheetOpen, sourceId]);
+  }, [sourceId]);
 
   useEffect(() => {
     if (!verseLabel) setIsInlineExpanded(false);
@@ -369,30 +358,9 @@ export const useVersePanelController = ({
 
   useEffect(() => {
     if (!sheetEnabled) {
-      cancelPendingSheetOpen();
-      sheetEditorSnapshotRef.current = null;
       setIsSheetOpen(false);
     }
-  }, [cancelPendingSheetOpen, sheetEnabled]);
-
-  const restoreEditorAfterSheetClose = useCallback(() => {
-    const snapshot = sheetEditorSnapshotRef.current;
-    if (!snapshot) return;
-    sheetEditorSnapshotRef.current = null;
-    editorRef?.current?.restoreCursorPosition?.(
-      snapshot.cursor,
-      snapshot.keyboardWasVisible,
-    );
-  }, [editorRef]);
-
-  // A native-stack form sheet returns focus to BacePlayer after its dismissal
-  // animation. Restore the note editor only then, not while the sheet is moving.
-  useFocusEffect(
-    useCallback(() => {
-      setIsSheetOpen(false);
-      restoreEditorAfterSheetClose();
-    }, [restoreEditorAfterSheetClose]),
-  );
+  }, [sheetEnabled]);
 
   const toggleInline = useCallback(() => {
     if (!verseLabel) return;
@@ -402,36 +370,11 @@ export const useVersePanelController = ({
 
   const openSheet = useCallback(() => {
     if (!verseLabel) return;
-    cancelPendingSheetOpen();
-    const keyboardWasVisible = Keyboard.isVisible();
-    sheetEditorSnapshotRef.current = {
-      keyboardWasVisible,
-      cursor: editorRef?.current?.saveCursorPosition?.(),
-    };
-    if (keyboardWasVisible) {
-      Keyboard.dismiss();
-      editorRef?.current?.blurActiveInput?.();
-    }
     setIsSheetOpen(true);
-    pendingSheetOpenTimeoutRef.current = setTimeout(() => {
-      pendingSheetOpenTimeoutRef.current = null;
-      navigation?.navigate('VersePanelScreen', {
-        onSeek,
-        playbackStarted,
-        isPaused,
-      });
-    }, keyboardWasVisible ? 150 : 0);
-  }, [
-    cancelPendingSheetOpen,
-    editorRef,
-    isPaused,
-    navigation,
-    onSeek,
-    playbackStarted,
-    verseLabel,
-  ]);
+  }, [verseLabel]);
 
   const closeInline = useCallback(() => setIsInlineExpanded(false), []);
+  const closeSheet = useCallback(() => setIsSheetOpen(false), []);
 
   return {
     isInlineExpanded,
@@ -444,8 +387,33 @@ export const useVersePanelController = ({
     animateEntrance,
     toggleInline,
     openSheet,
+    closeSheet,
     closeInline,
   };
+};
+
+export const VerseSheet = ({onClose, onSeek, playbackStarted, isPaused}) => {
+  const SheetHost = Platform.OS === 'android' ? VerseSheetHost : Modal;
+  const hostProps = Platform.OS === 'android'
+    ? {style: styles.dialogHost}
+    : {visible: true, transparent: true, animationType: 'slide'};
+
+  return (
+    <SheetHost {...hostProps} onRequestClose={onClose}>
+      <View collapsable={false} style={styles.dialogRoot}>
+        <Pressable style={styles.dialogBackdrop} onPress={onClose} accessibilityLabel="Close verse panel" />
+        <View style={styles.dialogSheet}>
+          <VersePanel
+            sheet
+            onSeek={onSeek}
+            onClose={onClose}
+            playbackStarted={playbackStarted}
+            isPaused={isPaused}
+          />
+        </View>
+      </View>
+    </SheetHost>
+  );
 };
 
 export const VersePanelMotion = ({children, entrance, style}) => (
@@ -475,62 +443,10 @@ export const VersePanelMotion = ({children, entrance, style}) => (
   </Animated.View>
 );
 
-export const VersePanelScreen = ({navigation, route}) => {
-  const {height} = useWindowDimensions();
-  const sheetRef = useRef(null);
-  const [availableHeight, setAvailableHeight] = useState(null);
-  const measureAvailableHeight = useCallback(() => {
-    sheetRef.current?.measureInWindow((_x, y) => {
-      // The native sheet is anchored at the bottom of the window, but can be
-      // raised by the keyboard or dragged to a different position.
-      // Leave room below the controls for the system navigation area and for
-      // small differences between window and screen coordinates on Android.
-      const next = Math.max(0, height - Math.max(0, y) - 48);
-      if (next > 0) {
-        setAvailableHeight(previous =>
-          previous != null && Math.abs(previous - next) < 1 ? previous : next,
-        );
-      }
-    });
-  }, [height]);
-  useEffect(() => {
-    const unsubscribe = navigation.addListener('transitionEnd', measureAvailableHeight);
-    const keyboardSubscription = Keyboard.addListener('keyboardDidHide', measureAvailableHeight);
-    measureAvailableHeight();
-    return () => {
-      unsubscribe();
-      keyboardSubscription.remove();
-    };
-  }, [measureAvailableHeight, navigation]);
-  const sheetHeight = availableHeight ?? height * 0.72;
-  const {
-    onSeek,
-    playbackStarted,
-    isPaused,
-  } = route.params || {};
-
-  return (
-    <View
-      ref={sheetRef}
-      onLayout={measureAvailableHeight}
-      style={[styles.nativeVerseSheet, {height: sheetHeight}]}>
-      <VersePanel
-        sheet
-        sheetHeight={sheetHeight}
-        onSeek={onSeek}
-        onClose={() => navigation.goBack()}
-        playbackStarted={playbackStarted}
-        isPaused={isPaused}
-      />
-    </View>
-  );
-};
-
 const VersePanel = ({
   onSeek,
   onClose,
   sheet = false,
-  sheetHeight,
   sourcePointerX = null,
   playbackStarted = true,
   isPaused = false,
@@ -1060,7 +976,7 @@ const VersePanel = ({
         style={[
           styles.container,
           expanded && !sheet && styles.containerExpanded,
-          sheet && {maxHeight: Math.max(0, sheetHeight - 20)},
+          sheet && styles.sheetContainer,
           isLightPanel && styles.lightContainer,
         ]}>
       <View style={styles.header}>
@@ -1568,11 +1484,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#7f1d1d',
   },
   versePanelEntrance: {flexShrink: 1},
-  nativeVerseSheet: {
-    backgroundColor: '#0f172a',
-    paddingBottom: 12,
-  },
-  sheetPanelRoot: {flexShrink: 1},
+  dialogHost: {position: 'absolute'},
+  dialogRoot: {flex: 1, justifyContent: 'flex-end'},
+  dialogBackdrop: {...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0, 0, 0, 0.45)'},
+  dialogSheet: {height: '75%', backgroundColor: '#0f172a', borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden', paddingBottom: 12},
+  sheetPanelRoot: {flexShrink: 1, maxHeight: '100%'},
+  sheetContainer: {maxHeight: '100%'},
   collapsedVerseStatusPill: {
     minHeight: 34,
     maxWidth: 142,

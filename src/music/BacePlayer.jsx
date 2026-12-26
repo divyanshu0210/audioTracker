@@ -600,14 +600,15 @@ const BacePlayer = () => {
   const MINIMIZED_HEIGHT = useRef(
     new Animated.Value(SCREEN_HEIGHT * VIDEO_MINIMIZED_RATIO),
   ).current;
+  const openedWithNote = useRef(route.params?.currentNoteId != null).current;
   // Animations
   const playerHeight = useRef(
-    new Animated.Value(MINIMIZED_HEIGHT._value),
+    new Animated.Value(openedWithNote ? 0 : MINIMIZED_HEIGHT._value),
   ).current;
   const pan = useRef(new Animated.Value(0)).current;
   // const [isDragging, setIsDragging] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(true);
-  const [isHidden, setIsHidden] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(!openedWithNote);
+  const [isHidden, setIsHidden] = useState(openedWithNote);
   const [playerViewportHeight, setPlayerViewportHeight] = useState(0);
   const previousWindowHeight = useRef(SCREEN_HEIGHT);
 
@@ -777,12 +778,6 @@ const BacePlayer = () => {
       // A new track measures its own length - carrying the last one's over
       // would resolve the lock against the wrong duration.
       setKnownDuration(0);
-    }
-
-    if (route.params?.currentNoteId) {
-      setActiveNoteId(route.params?.currentNoteId);
-      setShowNotes(true);
-      hidePlayer();
     }
 
     navigationRef.getParent()?.setOptions({tabBarStyle: {display: 'none'}});
@@ -1413,14 +1408,28 @@ const BacePlayer = () => {
   useEffect(() => {
     const isLandscape = SCREEN_WIDTH > SCREEN_HEIGHT;
     if (wasLandscapeRef.current === isLandscape) return;
+    const initialLayout = wasLandscapeRef.current === null;
     wasLandscapeRef.current = isLandscape;
+    if (initialLayout && openedWithNote) return;
     if (isLandscape) {
       setShowNotes(false);
       maximizePlayer();
     } else {
       minimizePlayer();
     }
-  }, [SCREEN_HEIGHT, SCREEN_WIDTH, maximizePlayer, minimizePlayer]);
+  }, [SCREEN_HEIGHT, SCREEN_WIDTH, maximizePlayer, minimizePlayer, openedWithNote]);
+
+  // Opening a note from outside the player hides it immediately, including
+  // when navigation reuses an existing player screen.
+  useEffect(() => {
+    if (route.params?.currentNoteId == null) return;
+    setActiveNoteId(route.params.currentNoteId);
+    setShowNotes(true);
+    playerHeight.stopAnimation();
+    playerHeight.setValue(0);
+    setIsHidden(true);
+    setIsMinimized(false);
+  }, [route.params?.currentNoteId, setActiveNoteId, playerHeight]);
 
   // Pan responder for drag gestures
   const panResponder = useRef(
@@ -1463,10 +1472,10 @@ const BacePlayer = () => {
           {isHidden && <View style={styles.dragHandle} />}
           <Icon
             name={isHidden ? 'keyboard-arrow-down' : 'keyboard-arrow-up'}
-            size={20}
+            size={15}
             color="#666"
           />
-          {!isHidden && <View style={styles.dragHandle} />}
+          {!isHidden && <View style={[styles.dragHandle, styles.dragHandleBelowArrow]} />}
         </Animated.View>
       );
     }
@@ -1678,7 +1687,7 @@ const BacePlayer = () => {
             )}
 
             <View
-              style={[styles.btnContainer, isInPip && styles.hidden]}
+              style={[styles.btnContainer, (isInPip || isHidden) && styles.hidden]}
               // How far past the player the buttons reach, which is where the
               // verse panel has to start. Measured rather than assumed: the row
               // wraps to two lines on a narrow screen, and it collapses upward
@@ -1980,7 +1989,10 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     backgroundColor: '#666',
-    marginBottom: 4,
+    marginBottom: 1,
+  },
+  dragHandleBelowArrow: {
+    marginTop: -3,
   },
   persistentBackButton: {
     top: 10,

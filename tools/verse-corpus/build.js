@@ -24,6 +24,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const {writeSongbookIndex} = require('./songbook-index');
 
 // The app's own modules are ESM. Reading the same phonetic rules the device
 // will use is the entire point - an index built under different rules than it
@@ -621,6 +622,7 @@ async function main() {
   for (const [shard, contents] of shards) {
     const file = path.join(TEXT_DIR, `${shard}.json`);
     fs.writeFileSync(file, JSON.stringify(contents));
+    if (shard === 'songs') writeSongbookIndex(contents);
     manifest[shard] = {count: Object.keys(contents).length, bytes: fs.statSync(file).size};
   }
   fs.writeFileSync(path.join(TEXT_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2));

@@ -21,9 +21,11 @@ export const LIBRARY_BOOKS = [
     {key: 'cc-madhya', short: 'Madhya-līlā', number: 2},
     {key: 'cc-antya', short: 'Antya-līlā', number: 3},
   ].map(part => ({...part, shard: part.key, group: 'cc', title: 'Caitanya-caritāmṛta', color: '#6b5b95'})),
+  {key: 'songbook', shard: 'songs', group: 'songbook', title: 'Vaishnava Songbook', short: 'SONGS', color: '#9a6747'},
 ];
 
 const idParts = id => {
+  if (id.startsWith('songbook-')) return {bookKey: 'songbook', chapter: 1, text: id.slice('songbook-'.length)};
   const bg = id.match(/^bg-(\d+)\.(\d+(?:-\d+)?)$/);
   if (bg) return {bookKey: 'bg', chapter: Number(bg[1]), text: bg[2]};
   const sb = id.match(/^sb-(\d+)\.(\d+)\.(\d+(?:-\d+)?)$/);
@@ -57,9 +59,17 @@ const compareRecords = (a, b) => {
 
 export const getBook = key => LIBRARY_BOOKS.find(book => book.key === key) || null;
 
+// The list needs only titles and authors; defer the much larger text shard
+// until a song is actually opened.
+export const getSongbookIndex = () => require('./verses/corpus/songbook-index.json');
+
 export const getBookRecords = key => {
   const book = getBook(key);
   if (!book) return [];
+  if (key === 'songbook') {
+    const records = new Map(recordsInShard(book.shard).map(record => [record.id, record]));
+    return getSongbookIndex().map(entry => records.get(entry.id)).filter(Boolean);
+  }
   return recordsInShard(book.shard)
     .filter(record => idParts(record.id)?.bookKey === book.key)
     .sort(compareRecords);

@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
@@ -20,6 +21,7 @@ import {
   getBookRecords,
   getChapterRecords,
   getChapterTextCount,
+  getSongbookIndex,
   getTextNumber,
   LIBRARY_BOOKS,
 } from './scriptureLibraryData';
@@ -32,9 +34,13 @@ function ScreenFrame({children}) {
   return <SafeAreaView style={styles.screen}>{children}</SafeAreaView>;
 }
 
-function PageHeading({title, subtitle, onBack}) {
+function formatTranslationStanzas(value) {
+  return String(value || '').replace(/\s+(?=\d+\s*\))/g, '\n');
+}
+
+function PageHeading({title, subtitle, meta, onBack}) {
   return (
-    <View style={styles.pageHeading}>
+    <View style={[styles.pageHeading, meta && styles.pageHeadingDetailed]}>
       {onBack ? (
         <TouchableOpacity onPress={onBack} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
           <MaterialCommunityIcons name="arrow-left" size={23} color="#27231e" />
@@ -42,7 +48,8 @@ function PageHeading({title, subtitle, onBack}) {
       ) : null}
       <View style={styles.headingCopy}>
         <Text style={styles.pageTitle}>{title}</Text>
-        {!!subtitle && <Text style={styles.pageSubtitle}>{subtitle}</Text>}
+        {!!subtitle && <Text numberOfLines={meta ? 2 : undefined} style={styles.pageSubtitle}>{subtitle}</Text>}
+        {!!meta && <Text numberOfLines={1} style={styles.pageMeta}>{meta}</Text>}
       </View>
     </View>
   );
@@ -115,7 +122,106 @@ function LibraryHome({navigation}) {
         </TouchableOpacity>
         <BookShelf title="Śrīmad-Bhāgavatam" books={LIBRARY_BOOKS.filter(book => book.group === 'sb')} navigation={navigation} />
         <BookShelf title="Caitanya-caritāmṛta" books={LIBRARY_BOOKS.filter(book => book.group === 'cc')} navigation={navigation} />
+        <TouchableOpacity
+          activeOpacity={0.84}
+          style={styles.songbookCard}
+          onPress={() => navigation.navigate('LibrarySongbook')}
+          accessibilityRole="button"
+          accessibilityLabel="Vaishnava Songbook, songs in alphabetical order">
+          <View style={styles.songbookIcon}>
+            <MaterialCommunityIcons name="music-note" size={23} color="#477887" />
+          </View>
+          <View style={styles.songbookCopy}>
+            <Text style={styles.songbookTitle}>Vaishnava Songbook</Text>
+          </View>
+          <MaterialCommunityIcons name="chevron-right" size={25} color="#477887" />
+        </TouchableOpacity>
       </ScrollView>
+    </ScreenFrame>
+  );
+}
+
+function LibrarySongbook({navigation}) {
+  const records = useMemo(() => getSongbookIndex(), []);
+  const {fontScale} = useWindowDimensions();
+  const sections = useMemo(() => {
+    const grouped = new Map();
+    for (const record of records) {
+      const title = String(record.title || record.ref || '').trim();
+      const first = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase();
+      const letter = /^[A-Z]$/.test(first) ? first : '#';
+      if (!grouped.has(letter)) grouped.set(letter, []);
+      grouped.get(letter).push(record);
+    }
+    return [...grouped.entries()]
+      .sort(([a], [b]) => a.localeCompare(b, 'en'))
+      .map(([title, data]) => ({title, data}));
+  }, [records]);
+  const listRef = useRef(null);
+  const rowHeight = 60 * Math.max(1, fontScale);
+  const headerHeight = 28 * Math.max(1, fontScale);
+  const {rows, sectionOffsets, stickyIndices} = useMemo(() => {
+    const items = [];
+    const offsets = [];
+    const sticky = [];
+    let offset = 0;
+    for (const section of sections) {
+      offsets.push(offset);
+      sticky.push(items.length);
+      items.push({type: 'header', key: `header-${section.title}`, title: section.title, offset, height: headerHeight});
+      offset += headerHeight;
+      for (const record of section.data) {
+        items.push({type: 'song', key: record.id, record, offset, height: rowHeight});
+        offset += rowHeight;
+      }
+    }
+    return {rows: items, sectionOffsets: offsets, stickyIndices: sticky};
+  }, [sections, headerHeight, rowHeight]);
+  const jumpToSection = sectionIndex => {
+    if (sectionOffsets[sectionIndex] == null) return;
+    listRef.current?.scrollToOffset({offset: sectionOffsets[sectionIndex], animated: false});
+  };
+  return (
+    <ScreenFrame>
+      <PageHeading title="Vaishnava Songbook" subtitle={``} onBack={navigation.goBack} />
+      <View style={styles.songbookListBody}>
+        <FlatList
+          ref={listRef}
+          style={styles.songList}
+          data={rows}
+          keyExtractor={item => item.key}
+          getItemLayout={(_data, index) => ({length: rows[index].height, offset: rows[index].offset, index})}
+          contentContainerStyle={styles.songListContent}
+          stickyHeaderIndices={stickyIndices}
+          renderItem={({item}) => item.type === 'header' ? (
+            <View style={[styles.songSectionHeader, {height: headerHeight}]}><Text style={styles.songSectionLetter}>{item.title}</Text></View>
+          ) : (
+            <TouchableOpacity
+              style={[styles.songRow, {height: rowHeight}]}
+              onPress={() => navigation.navigate('LibraryVerse', {bookKey: 'songbook', verseId: item.record.id})}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.record.title || item.record.ref}${item.record.author ? `, ${item.record.author}` : ''}`}>
+              <View style={styles.songRowCopy}>
+                <Text numberOfLines={1} style={styles.songTitle}>{item.record.title || item.record.ref}</Text>
+                {!!item.record.author && <Text numberOfLines={1} style={styles.songAuthor}>{item.record.author}</Text>}
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={23} color="#aaa39a" />
+            </TouchableOpacity>
+          )}
+        />
+        <View style={styles.alphabetRail}>
+          {sections.map((section, index) => (
+            <TouchableOpacity
+              key={section.title}
+              style={styles.alphabetLetterTouch}
+              accessibilityRole="button"
+              accessibilityLabel={`Jump to ${section.title}`}
+              onPress={() => jumpToSection(index)}>
+              <Text style={styles.alphabetLetter}>{section.title}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
     </ScreenFrame>
   );
 }
@@ -124,9 +230,17 @@ function LibraryChapters({navigation, route}) {
   const book = getBook(route.params?.bookKey);
   const chapters = useMemo(() => (book ? getBookChapters(book.key) : []), [book?.key]);
   if (!book) return <ScreenFrame><PageHeading title="Book unavailable" onBack={navigation.goBack} /></ScreenFrame>;
+  const headingTitle = book.group === 'sb'
+    ? `${book.short}: ${book.cantoName}`
+    : book.title;
+  const headingSubtitle = book.group === 'sb'
+    ? book.title
+    : book.group === 'cc'
+      ? book.short
+      : 'As It Is';
   return (
     <ScreenFrame>
-      <PageHeading title={book.title} subtitle={book.group === 'sb' || book.group === 'cc' ? book.short : 'As It Is'} onBack={navigation.goBack} />
+      <PageHeading title={headingTitle} subtitle={headingSubtitle} onBack={navigation.goBack} />
       <FlatList
         data={chapters}
         keyExtractor={item => String(item.number)}
@@ -153,7 +267,11 @@ function LibraryTexts({navigation, route}) {
   const chapterTitle = book ? getChapterTitle(book.key, chapter) : null;
   return (
     <ScreenFrame>
-      <PageHeading title={`Chapter ${chapter}`} subtitle={book ? `${chapterTitle ? `${chapterTitle} · ` : ''}${book.title} · ${records.length} texts` : ''} onBack={navigation.goBack} />
+      <PageHeading
+        title={`Chapter ${chapter}${chapterTitle ? ` · ${chapterTitle}` : ''}`}
+        meta={book ? `${book.title} · ${records.length} texts` : ''}
+        onBack={navigation.goBack}
+      />
       <FlatList
         data={records}
         keyExtractor={item => item.id}
@@ -246,7 +364,7 @@ function LibraryVerse({navigation, route}) {
       <ScrollView style={styles.detailScroll} contentContainerStyle={styles.detailContent}>
         {!!devanagari.length && <View style={styles.verseBlock}>{devanagari.map((line, i) => <Text key={i} style={styles.devanagari}>{line}</Text>)}</View>}
         {!!transliteration && <View style={styles.verseBlock}><Text style={styles.detailSection}>Transliteration</Text><Text style={styles.transliteration}>{transliteration}</Text></View>}
-        {!!current.translation && <View style={styles.verseBlock}><Text style={styles.detailSection}>Translation</Text><Text style={styles.translation}>{current.translation}</Text></View>}
+        {!!current.translation && <View style={styles.verseBlock}><Text style={styles.detailSection}>Translation</Text><Text style={styles.translation}>{formatTranslationStanzas(current.translation)}</Text></View>}
         {purportState !== 'none' && <View style={styles.verseBlock}><Text style={styles.detailSection}>Purport</Text>
           {purportState === 'loading' ? <View style={styles.purportLoading}><ActivityIndicator size="small" color="#806331" /><Text style={styles.purportHint}>Loading purport…</Text></View> : null}
           {purportState === 'ready' ? <Text style={styles.translation}>{purport}</Text> : null}
@@ -263,6 +381,7 @@ export default function ScriptureLibrary() {
   return (
     <Stack.Navigator screenOptions={{headerShown: false, animation: 'slide_from_right'}}>
       <Stack.Screen name="LibraryHome" component={LibraryHome} />
+      <Stack.Screen name="LibrarySongbook" component={LibrarySongbook} />
       <Stack.Screen name="LibraryChapters" component={LibraryChapters} />
       <Stack.Screen name="LibraryTexts" component={LibraryTexts} />
       <Stack.Screen
@@ -282,14 +401,28 @@ const styles = StyleSheet.create({
   screen: {flex: 1, backgroundColor: '#fff'},
   homeContent: {paddingHorizontal: 17, paddingTop: 13, paddingBottom: 30},
   pageHeading: {minHeight: 62, flexDirection: 'row', alignItems: 'center', marginBottom: 16},
+  pageHeadingDetailed: {minHeight: 96, paddingVertical: 10, marginBottom: 12},
   backButton: {width: 42, height: 42, alignItems: 'center', justifyContent: 'center', marginRight: 6},
   headingCopy: {flex: 1},
-  pageTitle: {fontSize: 24, fontWeight: '700', color: '#28231d'},
+  pageTitle: {fontSize: 19, lineHeight: 24, fontWeight: '700', color: '#28231d'},
   pageSubtitle: {fontSize: 13, color: '#82796e', marginTop: 3},
+  pageMeta: {fontSize: 12, color: '#9a9187', marginTop: 3},
   sectionTitle: {fontSize: 17, fontWeight: '700', color: '#302a23', marginBottom: 10, marginTop: 3},
   featureBook: {borderRadius: 16, minHeight: 72, paddingHorizontal: 15, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', marginBottom: 24},
   featureCopy: {flex: 1},
   featureTitle: {fontSize: 19, fontWeight: '700', color: '#322a20'},
+  songbookCard: {minHeight: 76, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: '#eaf3f4', borderRadius: 14, flexDirection: 'row', alignItems: 'center', marginTop: 1, marginBottom: 8},
+  songbookIcon: {width: 42, height: 42, borderRadius: 12, backgroundColor: '#d6e8ea', alignItems: 'center', justifyContent: 'center'},
+  songbookCopy: {flex: 1, marginHorizontal: 12},
+  songbookTitle: {fontSize: 16, fontWeight: '700', color: '#29434a'},
+  songbookListBody: {flex: 1, flexDirection: 'row'},
+  songList: {flex: 1},
+  songListContent: {paddingLeft: 16, paddingBottom: 24},
+  songSectionHeader: {height: 28, justifyContent: 'center', paddingHorizontal: 2, backgroundColor: '#f7f5f2'},
+  songSectionLetter: {fontSize: 13, fontWeight: '700', color: '#8a5a3c'},
+  alphabetRail: {width: 32, alignItems: 'stretch', borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: '#ece8e2'},
+  alphabetLetterTouch: {flex: 1, alignItems: 'center', justifyContent: 'center'},
+  alphabetLetter: {fontSize: 10, fontWeight: '600', color: '#5b5146'},
   shelf: {marginBottom: 24},
   shelfContent: {paddingRight: 16, gap: 10},
   bookTile: {width: 158, minHeight: 158, borderRadius: 14, borderWidth: 1, padding: 12, backgroundColor: '#fff', justifyContent: 'space-between'},
@@ -306,6 +439,10 @@ const styles = StyleSheet.create({
   chapterRow: {minHeight: 76, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#e9e5e0'},
   chapterNumber: {width: 42, height: 42, borderRadius: 12, backgroundColor: '#f4f1ed', alignItems: 'center', justifyContent: 'center'},
   chapterNumberText: {fontSize: 16, fontWeight: '700', color: '#51493f'},
+  songRow: {minHeight: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 8, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#e9e5e0'},
+  songRowCopy: {flex: 1, marginRight: 8},
+  songTitle: {fontSize: 15, fontWeight: '600', color: '#302a23'},
+  songAuthor: {fontSize: 11, color: '#8b8379', marginTop: 2},
   rowCopy: {flex: 1, marginHorizontal: 13},
   rowTitle: {fontSize: 15, fontWeight: '600', color: '#302a23'},
   rowSubtitle: {fontSize: 12, color: '#8b8379', marginTop: 4},

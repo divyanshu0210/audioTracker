@@ -304,9 +304,9 @@ const MainApp = track(function MainApp() {
           name="Library"
           component={ScriptureLibrary}
           options={{
-            tabBarIcon: ({color, focused}) => (
+            tabBarIcon: ({color}) => (
               <MaterialCommunityIcons
-                name={focused ? 'bookshelf' : 'book-open-page-variant-outline'}
+                name="bookshelf"
                 size={23}
                 color={color}
               />
